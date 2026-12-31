@@ -1,7 +1,7 @@
 """GenRank.com API에서 생존 가방 답변과 품목별 추천을 받아 data/genrank.json을 만든다.
 
 키는 환경 변수 GENRANK_API_KEY로 받는다. 저장소와 화면에는 키를 두지 않는다.
-  python3 scripts/fetch_genrank.py            새로 받기 (질문 26개)
+  python3 scripts/fetch_genrank.py            새로 받기 (질문 27개)
   python3 scripts/fetch_genrank.py --cached   마지막으로 받은 raw.json을 다시 정리
 한국 자료는 매주 일요일에 바뀌므로 일주일에 한 번이면 된다.
 """
@@ -12,6 +12,10 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "genrank.json"
 BASE = os.environ.get("GENRANK_BASE", "https://www.genrank.com/api/v2")
 BAG = "disaster-survival-bags"
+SAFETY = [BAG, "fire-escape-smoke-masks", "home-fire-extinguishers", "home-fire-detectors"]  # 방재용품 카테고리의 질문 전부
+# 있는지가 아니라 찾을 수 있는지를 연습하라는 말
+DRILL = r"찾[^\n.]{0,20}(연습|훈련)|(연습|훈련)[^\n.]{0,20}(찾|꺼내)|(어두운|불을 끄고|정전)[^\n.]{0,20}찾아\s*보|찾는\s*데\s*걸리|시간을\s*재"
+PLACE = r"현관|신발장"
 ITEMS = {  # 물건: (GenRank.com 질문, 화면에 쓰는 이름)
     "water": ("small-bottled-water-guests", "생수"), "power": ("power-banks-ko", "보조배터리"),
     "aid": ("over-counter-medicines-family-medicine-cabinet-ko", "가정 상비약"), "tool": ("home-tools-best-multi-tool", "멀티툴"),
@@ -120,10 +124,24 @@ def build(res):
         top = [title[i] for i, _ in sorted(n.items(), key=lambda x: -x[1])][:3]
         if top:
             out[k] = [slug, label, top, {a: min(v)[2] for a, v in by_ai.items()}]
+    # 방재용품 질문의 답을 모두 읽어 '집에서 찾아보는 연습'을 권한 답을 센다
+    said, answers, who_said = 0, 0, []
+    for s in SAFETY:
+        for r in by.get(s, {"responses": []})["responses"]:
+            if r.get("status") != "ok":
+                continue
+            answers += 1
+            if re.search(DRILL, r["response_text"]):
+                said += 1
+                a = who(names.get(r["model_id"], {"model_id": r["model_id"]}))
+                if a and a[1] not in who_said:
+                    who_said.append(a[1])
+    drill = {"qs": [s for s in SAFETY if s in by], "answers": answers, "said": said, "who": who_said,
+             "place": sum(bool(re.search(PLACE, r["response_text"])) for r in bag["responses"] if r.get("status") == "ok")}
     # 라면은 비상식량으로 알맞지 않다고 말한 AI
     noramen = [who(names.get(r["model_id"], {"model_id": r["model_id"]}))[1] for r in bag["responses"] if re.search(r"라면[^\n]{0,60}(부적합|적합하지|피하)", r["response_text"])]
     sets = [[who(names.get(r["model_id"], {"model_id": r["model_id"]}))[1], e["name"], e["slug"]] for r in bag["responses"] for e in r["entities"] if e.get("role") == "answer"]
-    return {"week": bag["week_start"], "source": "GenRank.com", "bags": bags, "items": out, "sets": sets, "noramen": noramen}
+    return {"week": bag["week_start"], "source": "GenRank.com", "bags": bags, "items": out, "sets": sets, "noramen": noramen, "drill": drill}
 
 
 def main():
@@ -131,7 +149,7 @@ def main():
     if "--cached" in sys.argv:
         res = json.loads(raw.read_text("utf-8"))
     else:
-        slugs = [BAG, *[s for s, _ in ITEMS.values()]]
+        slugs = list(dict.fromkeys([*SAFETY, *[s for s, _ in ITEMS.values()]]))
         res = {"results": [], "missing": []}
         for i in range(0, len(slugs), 10):
             part = get(slugs[i:i + 10])
@@ -141,6 +159,12 @@ def main():
     data = build(res)
     if len(data["bags"]) < 6:
         sys.exit(f"AI 6곳 중 {len(data['bags'])}곳만 읽었습니다. 앞서 받은 자료를 그대로 둡니다.")
+    # 주가 바뀌면 앞선 주에 몇 곳이 챙기라고 했는지 남겨, 화면에서 달라진 물건을 보여 준다
+    old = json.loads(OUT.read_text("utf-8")) if OUT.exists() else {}
+    if old.get("week", data["week"]) < data["week"]:
+        data["prev"] = {"week": old["week"], "count": {k: sum(k in b["has"] for b in old["bags"]) for k in WORDS}}
+    elif old.get("prev"):
+        data["prev"] = old["prev"]
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", "utf-8")
     print("저장:", OUT.relative_to(ROOT), data["week"])
 

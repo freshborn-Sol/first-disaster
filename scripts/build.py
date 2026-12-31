@@ -4,7 +4,7 @@
   python3 -m http.server -d dist 8000
 """
 import hashlib
-import html, json, os, shutil
+import html, json, os, re, shutil
 from pathlib import Path
 from urllib.parse import quote
 
@@ -134,6 +134,9 @@ shutil.copytree(ROOT / "src" / "og", DIST / "og")
 shutil.copy(ROOT / "data" / "genrank.json", DIST / "data" / "genrank.json")
 
 intro = (ROOT / "src" / "intro.html").read_text("utf-8").replace("{{WEEK}}", WEEK)
+# 첫 화면의 숫자도 이번 주 자료로 바꾼다. 자바스크립트가 돌기 전에도 맞는 숫자가 보인다
+for key, val in {"light": f"{sum('light' in b['has'] for b in D['bags'])}곳", "who": f"{len(D['drill']['who'])}곳", "ans": f"{D['drill']['answers']}편", "said": f"{D['drill']['said']}편"}.items():
+    intro = re.sub(rf'(data-n="{key}">)[^<]*', rf"\g<1>{val}", intro)
 page("", f"{NAME} | 72시간 비상 가방 게임", "지금 정전되면 손전등을 찾을 수 있나요? 가족과 비상 가방을 싸고, 진짜 집에서 물건을 찾아오며 태풍, 지진, 산불의 72시간을 겪어 보세요. 무엇을 더 챙길지 알려 줍니다.",
      f'<main id="app" tabindex="-1">{intro}</main><noscript><p class="page">게임을 하려면 브라우저에서 자바스크립트를 켜 주세요. 물건별 안내는 아래에서 바로 읽을 수 있습니다.</p></noscript>', "", f'<script src="game.js?v={ver("game.js")}" defer></script>')
 

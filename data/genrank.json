@@ -1258,5 +1258,17 @@
  ],
  "noramen": [
   "Gemini"
- ]
+ ],
+ "drill": {
+  "qs": [
+   "disaster-survival-bags",
+   "fire-escape-smoke-masks",
+   "home-fire-extinguishers",
+   "home-fire-detectors"
+  ],
+  "answers": 24,
+  "said": 0,
+  "who": [],
+  "place": 4
+ }
 }
