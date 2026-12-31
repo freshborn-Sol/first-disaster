@@ -109,7 +109,7 @@ def page(path, title, desc, body, up, js=""):
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{SITE}{og}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#174f54">
+<meta name="theme-color" content="#ffd93b">
 <link rel="icon" href="{up}icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="{up}style.css?v={ver("style.css")}">
