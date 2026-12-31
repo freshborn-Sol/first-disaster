@@ -2,7 +2,7 @@
 
 태풍 예보를 본 저녁, 비상 가방을 처음 싸는 사람을 위한 72시간 게임입니다.
 
-1. 매일 먹는 약, 안경, 아기, 반려동물처럼 내 상황을 고르고 가방을 쌉니다. 무게는 12kg까지입니다.
+1. 매일 먹는 약, 안경, 아기, 반려동물처럼 내 상황을 고르고 가방을 쌉니다. 멜 수 있는 무게(10kg 또는 15kg)를 넘으면 걸을 때 지칩니다.
 2. 태풍, 지진, 좀비(가상 훈련) 가운데 하나를 골라 9시간씩 8구간, 장면 10개를 겪습니다.
 3. AI 6곳이 추천한 가방이 내 선택을 똑같이 따라갑니다. 필요한 물건이 그 가방에 없으면 물건 없이 버팁니다.
 4. 끝나면 어느 AI의 가방이 살아남았는지, 내 가방에 무엇을 더하고 뺄지 근거와 함께 보여 줍니다.
@@ -47,13 +47,14 @@ python3 scripts/fetch_genrank.py
 
 ## 게임이 정한 것
 
-물건의 무게, 하루 물 2L, 배터리와 체력이 줄어드는 속도는 게임 규칙입니다. 물의 양을 말하지 않은 AI의 가방은 물 2L로 시작합니다. 결과는 AI의 성능 순위가 아닙니다.
+물건 하나하나의 무게, 하루 물 2L, 배터리와 체력이 줄어드는 속도는 게임 규칙입니다. 물의 양을 말하지 않은 AI의 가방은 물 2L로 시작합니다. 결과는 AI의 성능 순위가 아닙니다.
 
 ## 자료
 
 - [강동구 비상용품 목록](https://gangdong.go.kr/web/newportal/contents/gdp_005_006_004_001_002), [인천시 비상용품 목록](https://www.incheon.go.kr/safe/SAFE020501), [인천시 지진 행동요령](https://www.incheon.go.kr/safe/SAFE020106)
 - [기상청 태풍 행동요령](https://www.weather.go.kr/w/hazard/typhoon/safety-guide.do)
 - [일본 총리관저 비축 안내](https://www.kantei.go.jp/jp/headline/bousai/sonae.html), [일본 내각부 고베 지진 자료](https://www.bousai.go.jp/kyoiku/kyokun/hanshin_awaji/download/pdf/1-4-1.pdf)
+- 멜 수 있는 무게: [고베시](https://www.city.kobe.lg.jp/documents/18487/bichiku.pdf), [나가노시](https://www.city.nagano.nagano.jp/n024000/contents/p000062.html), [니시노미야시](https://www.nishi.or.jp/kurashi/anshin/bosaijoho/kateinotaisaku/higoro.html) 비상 가방 안내 (남성 15kg, 여성 10kg)
 - 글꼴: Black Han Sans, IBM Plex Sans KR (Google Fonts, OFL)
 
 ## AI를 쓴 범위

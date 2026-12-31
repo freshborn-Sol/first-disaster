@@ -35,7 +35,8 @@ const G=GR.items;
 const WEEK=(([y,m,d])=>`${+y}년 ${+m}월 ${+d}일`)(GR.week.split('-'));
 // GenRank 질문 「재난 대비 생존 가방 추천해 줘」, 2026-12-27 답. w가 0이 아닌 값은 게임에서 쓰는 물의 양
 const B=GR.bags;
-const MAX=12, heavyAt=()=>S.high?8:10;
+// 멜 수 있는 무게는 일본 지자체의 비상 가방 안내(여성 10kg, 남성 15kg)를 따른다. 물건 하나하나의 무게는 게임이 정한 어림값
+const MAX=15, heavyAt=()=>S.lim, KOBE='https://www.city.kobe.lg.jp/documents/18487/bichiku.pdf';
 const cnt=k=>k==='water'?6:B.filter(b=>b.has.includes(k)).length;
 const kg=(has,w,f=3)=>Math.round((w+has.reduce((a,k)=>a+(k==='food'?f*.5:W[k][1]),0))*10)/10;
 
@@ -216,7 +217,7 @@ const svg=k=>`<svg class="pic" viewBox="0 0 760 400" aria-hidden="true">${pic[k]
 
 // ---------- 상태 ----------
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let S={ver:4,v:'intro',c:'#ff5b35',who:[],high:false,dz:'t',has:[],w:0,f:0,room:0,hint:'ai',said:'',runs:[],picks:[],out:null}, H=Object.assign({n:2,have:[],w:0,dz:'t',wd:'',fd:''},get('jaenan-home',{}));H.f??=H.have.includes('food')?3:0;
+let S={ver:5,v:'intro',c:'#ff5b35',who:[],lim:10,dz:'t',has:[],w:0,f:0,room:0,hint:'ai',said:'',runs:[],picks:[],out:null}, H=Object.assign({n:2,have:[],w:0,dz:'t',wd:'',fd:''},get('jaenan-home',{}));H.f??=H.have.includes('food')?3:0;
 const $=q=>document.querySelector(q), app=$('#app');
 const show=v=>{S.v=v;draw();scrollTo(0,0);app.focus({preventScroll:true})};
 // 규칙: 내 가방과 AI 가방에 똑같이 적용
@@ -258,11 +259,11 @@ function fixes(){const o=[],L=[...S.log].sort((a,b)=>a[1]-b[1]),at=k=>L.find(l=>
  for(const k of Object.keys(I).filter(k=>!S.has.includes(k)&&cnt(k)>=5).sort((a,b)=>cnt(b)-cnt(a)))add(k,NAME(k),'이번 재난에서는 쓸 일이 없었지만 AI 대부분이 챙기라고 한 물건입니다.','AI 다수');
  return o}
 // 물을 더 넣을 자리가 없을 때 먼저 뺄 만한 것: 이번에 꺼내지 않았고 AI도 적게 말한 무거운 물건
-function swap(){const f=fixes(),need=f.some(x=>x.k==='water')?6-S.w:0;let over=kg(S.has.filter(k=>!(k in J)),S.w+need,S.f)-MAX;if(!need||over<=0)return[];const o=[];for(const k of S.has.filter(k=>k in I&&!S.used.includes(k)&&W[k][1]>=.3&&!mine().includes(k)&&!['food','light','power','aid','helmet'].includes(k)).sort((a,b)=>cnt(a)-cnt(b)||W[b][1]-W[a][1])){if(over<=0||o.length>4)break;o.push(k);over-=W[k][1]}return o}
+function swap(){const f=fixes(),need=f.some(x=>x.k==='water')?6-S.w:0;let over=kg(S.has.filter(k=>!(k in J)),S.w+need,S.f)-heavyAt();if(!need||over<=0)return[];const o=[];for(const k of S.has.filter(k=>k in I&&!S.used.includes(k)&&W[k][1]>=.3&&!mine().includes(k)&&!['food','light','power','aid','helmet'].includes(k)).sort((a,b)=>cnt(a)-cnt(b)||W[b][1]-W[a][1])){if(over<=0||o.length>4)break;o.push(k);over-=W[k][1]}return o}
 const junk=()=>S.has.filter(k=>k in J);
 function better(){const fx=fixes(),sw=swap();S.has=S.has.filter(k=>!(k in J)&&!sw.includes(k));for(const {k} of fx)if(k!=='water'){if(k==='food')S.f=3;if(!S.has.includes(k))S.has.push(k)}
  const w0=S.w;S.w=0;while(kg(S.has,0,S.f)>MAX-1)S.has.pop();S.w=Math.max(0,Math.min(Math.max(6,w0),Math.floor(MAX-kg(S.has,0,S.f))));S.said=`${sw.length?`뺀 것: ${sw.map(NAME).join(', ')}. `:''}${fx.some(x=>x.k!=='water')?'빠진 물건을 넣고 ':''}물을 ${S.w}L로 맞췄습니다. ${kg(S.has,S.w,S.f)>heavyAt()?`${heavyAt()}kg가 넘어 걸을 때 지칩니다. 더 뺄 것이 있는지 보세요.`:''}`;S.better=1;S.room=0;show('pack')}
-function official(){S.has=[...Object.keys(I),...mine().filter(k=>!(k in I))];S.f=3;S.w=0;const full=kg(S.has,6,3);S.w=Math.max(0,Math.floor(MAX-kg(S.has,0,3)));S.said=`공식 목록의 물건을 모두 넣었습니다. 물까지 하루 2L씩 3일치를 넣으면 ${full}kg라서, 물은 ${S.w}L만 들어갔습니다. 무엇을 뺄지 골라 보세요.`;keep()}
+function official(){S.has=[...Object.keys(I),...mine().filter(k=>!(k in I))];S.f=3;S.w=Math.max(0,Math.min(6,Math.floor(MAX-kg(S.has,0,3))));S.said=`공식 목록의 물건을 모두 넣고 물을 ${S.w}L 담으니 ${kg(S.has,S.w,3)}kg입니다. ${kg(S.has,S.w,3)>heavyAt()?`${heavyAt()}kg를 넘어 걸을 때 지칩니다. 무엇을 뺄지 골라 보세요.`:'멜 수 있는 무게 안에 들어왔습니다.'}`;keep()}
 
 // ---------- 화면 ----------
 const why=()=>`<details><summary>왜 72시간일까요?</summary><p>국내 지자체 목록은 비상용품을 <b>최소 3일분</b> 준비하라고 합니다. 구조와 도움이 닿기 전까지 스스로 버틸 시간입니다.</p>
@@ -277,12 +278,12 @@ intro:()=>svg('hero')+`<div class="in dark"><h1>이번 생에 재난은 처음�
 <p class="note">AI 6곳의 추천은 ${WEEK} 주에 <a href="${Q}">GenRank 질문</a>에 달린 답입니다. 무게와 줄어드는 속도는 게임 규칙입니다.</p>${why()}</div>`,
 who:()=>`<div class="top"><h2>나는 어떤 사람인가요?</h2><button class="alt" style="width:auto;min-height:44px" data-a="intro">처음으로</button></div><div class="in pale"><p>공식 목록은 모두에게 같은 기본 물건입니다. 여기에 내 상황에만 필요한 것을 더합니다. 해당하는 것을 모두 고르세요.</p>
 <div class="tog">${WHO.map(([k,n,d])=>`<button data-a="who1" data-k="${k}" aria-pressed="${S.who.includes(k)}">${n}<small>${d}</small></button>`).join('')}</div>
-<h3>사는 곳</h3><div class="tog"><button data-a="high" data-k="" aria-pressed="${!S.high}">낮은 층<small>10kg까지는 거뜬함</small></button><button data-a="high" data-k="1" aria-pressed="${S.high}">높은 층<small>계단이 길어 8kg부터 지침</small></button></div>
+<h3>멜 수 있는 무게</h3><div class="tog"><button data-a="lim" data-k="10" aria-pressed="${S.lim===10}">10kg까지<small>여성에게 안내하는 무게</small></button><button data-a="lim" data-k="15" aria-pressed="${S.lim===15}">15kg까지<small>남성에게 안내하는 무게</small></button></div><p class="note"><a href="${KOBE}">일본 고베시</a> 같은 지자체의 비상 가방 안내를 따랐습니다. 사람마다 다르니 편한 쪽을 고르세요. 이보다 무거우면 게임에서 걸을 때 지칩니다.</p>
 <button class="go" data-a="pack">가방 싸러 가기</button><p class="note">해당하는 것이 없으면 그대로 넘어가세요. 고른 내용은 어디에도 보내지 않습니다.</p></div>`,
 pack:()=>{const w=kg(S.has,S.w,S.f),R=ROOM[S.room],list=[...s(R[2]),...(S.room===2?mine().filter(k=>k in X):[])];return `<div class="top"><h2>${['무엇을 챙길까요?','가방을 보완했습니다','우리 집 가방','다시 싸 볼까요?'][S.better||0]}</h2><span class="big">${w}kg</span></div>
 <div class="rooms" role="group" aria-label="방 옮기기">${ROOM.map((x,i)=>`<button data-a="room" data-k="${i}" aria-pressed="${i===S.room}">${x[0]}</button>`).join('')}</div>
 <div class="room" style="background:${R[1]}">${list.map(k=>{const many=k==='water'?[S.w,9,'L',1]:k==='food'?[S.f,3,'일치',.5]:null,got=many?many[0]>=many[1]:S.has.includes(k),kgv=many?many[3]:W[k][1];return `<button class="${got?'got':''}" data-a="take" data-k="${k}" ${got||w+kgv>MAX?'disabled':''}>${spr(k)}<span>${NAME(k)}</span><small>${many&&many[0]?`${many[0]}${many[2]} 담음`:got?'담음':kgv+'kg'}</small>${tip(k)}</button>`}).join('')}</div>
-<div class="in pale"><div class="row"><h3>내 가방 ${w}kg</h3><p>최대 ${MAX}kg, ${heavyAt()}kg 넘으면 지침</p></div><div class="load"><i style="width:${Math.min(100,w/MAX*100)}%"></i></div>
+<div class="in pale"><div class="row"><h3>내 가방 ${w}kg</h3><p>${heavyAt()<MAX?`${heavyAt()}kg 넘으면 지침, `:''}최대 ${MAX}kg</p></div><div class="load"><i style="width:${Math.min(100,w/MAX*100)}%"></i></div>
 <p role="status" class="note">${S.said||'시간제한은 없습니다. 무게 안에서 무엇을 넣고 뺄지가 전부입니다.'}</p>
 <div class="seg" role="group" aria-label="물건에 표시할 힌트">${[['ai','AI 6곳'],['of','공식 목록'],['off','힌트 끄기']].map(([k,n])=>`<button data-a="hint" data-k="${k}" aria-pressed="${S.hint===k}">${n}</button>`).join('')}</div>
 ${S.has.length||S.w?`<div class="chips">${S.w?`<button data-a="drop" data-k="water">물 ${S.w}L<small>빼기</small></button>`:''}${S.has.map(k=>`<button data-a="drop" data-k="${k}">${NAME(k)}${k==='food'?` ${S.f}일치`:''}<small>빼기</small></button>`).join('')}</div>`:''}
@@ -334,7 +335,7 @@ const keep=()=>{if(S.v==='home')put('jaenan-home',H);const y=scrollY,id=document
 const A={intro(){show('intro')},home(){if(DZ[S.dz]&&S.dz!=='z')H.dz=S.dz;show('home')},who(){S.better=0;show('who')},pack(){S.room=0;S.said='';show('pack')},pick(){S.said='';show('pick')},
  homego(){S.has=[...ksOf().filter(k=>H.have.includes(k)),...(H.f?['food']:[])];S.f=H.f;const per=Math.floor(H.w/H.n);S.w=Math.max(0,Math.min(6,per,Math.floor(MAX-kg(S.has,0,S.f))));S.better=2;S.said=`우리 집 가방을 한 사람 몫으로 담았습니다. 물 ${S.w}L, 먹을 것 ${S.f}일치, 물건 ${S.has.filter(k=>k!=='food').length}가지입니다.${per>S.w?' 남는 물은 집에 두고 나갑니다.':''}`;show('pick')},
  edit(){const f=fixes();S.better=3;S.room=0;S.said=f.length?`지난번에 아쉬웠던 것: ${f.slice(0,5).map(x=>x.t).join(', ')}`:'무엇을 바꿔 볼지 골라 보세요.';show('pack')},better,official,next,start(d){start(d.k)},act(d){act(+d.i)},
- who1(d){S.who=S.who.includes(d.k)?S.who.filter(k=>k!==d.k):[...S.who,d.k];S.has=S.has.filter(k=>!(k in X)||S.who.includes(k));keep()},high(d){S.high=!!d.k;keep()},hint(d){S.hint=d.k;keep()},
+ who1(d){S.who=S.who.includes(d.k)?S.who.filter(k=>k!==d.k):[...S.who,d.k];S.has=S.has.filter(k=>!(k in X)||S.who.includes(k));keep()},lim(d){S.lim=+d.k;keep()},hint(d){S.hint=d.k;keep()},
  room(d){S.room=+d.k;keep()},
  take(d){const k=d.k;if(k==='water')S.w++;else{if(k==='food')S.f++;if(!S.has.includes(k))S.has.push(k)}S.said=k==='candle'?'양초를 넣었습니다. 어두울 때 쓸 수 있을까요?':`${NAME(k)} 담음.`;keep()},
  drop(d){const k=d.k;if(k==='water')S.w--;else if(k==='food'&&S.f>1)S.f--;else{S.has=S.has.filter(x=>x!==k);if(k==='food')S.f=0}S.said='';keep()},
