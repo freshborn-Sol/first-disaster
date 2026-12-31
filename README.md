@@ -4,10 +4,29 @@ AI 6곳은 모두 비상 가방에 손전등을 챙기라고 합니다. 하지�
 
 작품: https://freshborn-sol.github.io/first-disaster/
 
-| 휴대폰 (390px) | 태블릿 (820px) | 컴퓨터 (1366px) |
-|---|---|---|
-| ![휴대폰 첫 화면](docs/phone.png) | ![태블릿 첫 화면](docs/tablet.png) | ![컴퓨터 첫 화면](docs/desktop.png) |
-| ![휴대폰 결과](docs/phone-done.png) | ![태블릿 가방 싸기](docs/tablet-pack.png) | ![컴퓨터 끝 화면](docs/desktop-end.png) |
+## 휴대폰 화면
+
+폭 390px에서 찍은 실제 화면입니다. 첫 화면에서 바로 찾기를 시작하고, 버튼은 엄지로 누르기 쉽게 한 줄로 이어집니다.
+
+| 첫 화면 | 손전등을 찾은 뒤 | 가방 싸기 | 정전 장면 | 보완할 것 |
+|---|---|---|---|---|
+| ![휴대폰 첫 화면](docs/phone.png) | ![휴대폰 찾기 결과와 가족 임무](docs/phone-done.png) | ![휴대폰 가방 싸기](docs/phone-pack.png) | ![휴대폰 정전 장면](docs/phone-scene.png) | ![휴대폰 끝 화면](docs/phone-end.png) |
+
+| 태블릿 (820px) | 컴퓨터 (1366px) |
+|---|---|
+| ![태블릿 첫 화면](docs/tablet.png) | ![컴퓨터 첫 화면](docs/desktop.png) |
+| ![태블릿 가방 싸기](docs/tablet-pack.png) | ![컴퓨터 끝 화면](docs/desktop-end.png) |
+
+## 코드에서 바로 확인하는 곳
+
+| 무엇 | 어디 |
+|---|---|
+| 매주 자료를 다시 받는 예약 (일요일 12:00, 월요일 09:00) | [`.github/workflows/site.yml` 5번째 줄](.github/workflows/site.yml#L5-L7) |
+| 받은 자료를 저장하고 배포하는 단계 | [`.github/workflows/site.yml` 23번째 줄](.github/workflows/site.yml#L23-L41), [직접 실행해 성공한 기록](https://github.com/freshborn-Sol/first-disaster/actions/runs/52889422654) |
+| GenRank.com API 호출 | [`scripts/fetch_genrank.py`의 `get`](scripts/fetch_genrank.py#L49) |
+| "찾는 연습 0편"을 세는 규칙과 계산 | [`DRILL`](scripts/fetch_genrank.py#L17), [세는 곳](scripts/fetch_genrank.py#L128) |
+| 첫 화면의 숫자, 근거, 원문 링크 | [`src/game.js`의 `intro`](src/game.js#L413) |
+| 휴대폰, 태블릿, 컴퓨터 배치 | [휴대폰](src/style.css#L199), [700px부터](src/style.css#L123), [1040px부터](src/style.css#L132) |
 
 ## GenRank.com의 답에서 찾은 것
 
@@ -52,7 +71,7 @@ AI 6곳은 모두 비상 가방에 손전등을 챙기라고 합니다. 하지�
 
 | 폭 | 배치 |
 |---|---|
-| 699px까지 | 한 줄로 이어지고, 물건은 3칸 |
+| 699px까지 | 한 줄로 이어지고, 물건은 3칸. 첫 화면의 그림과 글을 줄여 시작 버튼이 바로 보임 |
 | 700px부터 | 물건 4칸, 재난과 다시 하기 버튼은 3칸, 선택지는 2칸 |
 | 1040px부터 | 그림과 물건은 왼쪽, 읽고 고르는 것은 오른쪽 |
 
