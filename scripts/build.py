@@ -43,21 +43,21 @@ ITEM = {
     "docs": ("신분증 복사본", "휴대폰이 꺼졌을 때 대피소에서 신분을 확인합니다."),
     "cash": ("현금", "정전으로 카드 단말기가 멈추면 물도 현금으로만 살 수 있습니다."),
     "whistle": ("호루라기", "목이 쉬도록 외치지 않고 구조대원에게 위치를 알립니다."),
-    "mask": ("마스크", "무너진 담의 먼지와 연기를 막습니다."),
+    "mask": ("마스크", "날리는 먼지나 재를 덜 마시게 합니다. 산불 연기의 해로운 기체는 막지 못합니다."),
     "gloves": ("장갑", "무너진 돌을 치우거나 철망을 넘을 때 손을 보호합니다."),
     "helmet": ("헬멧", "지진 뒤 계단을 내려올 때 떨어지는 부스러기를 막습니다."),
     "hygiene": ("물티슈와 위생용품", "씻을 물이 없는 대피소에서 손과 얼굴을 닦습니다."),
     "toilet": ("휴대용 화장실 봉투", "물이 나오지 않는 대피소에서 한 시간 줄을 서지 않아도 됩니다."),
     "tool": ("멀티툴", "따개 없는 통조림을 열고, 녹슨 나사를 풉니다."),
-    "rope": ("밧줄이나 방수 천", "베란다의 화분을 묶고, 문손잡이를 고정합니다."),
-    "smoke": ("화재 대피용 마스크", "산불 연기가 덮은 길을 지날 때 씁니다. 일반 마스크는 굵은 재만 막습니다."),
+    "rope": ("밧줄이나 방수 천", "태풍이 오기 전에 베란다의 화분을 묶습니다. 바람이 세진 뒤에는 밖에 나가지 않습니다."),
+    "smoke": ("화재 대피용 마스크", "산불을 피해 다른 길로 돌아갈 때 연기를 덜 마시게 합니다. 제품마다 막는 것이 다르고, 써도 짙은 연기 속으로 들어가면 안 됩니다."),
     "shoes": ("발 편한 등산화", "대피소까지 40분을 걸어야 할 때 발을 지킵니다."),
     "tent": ("텐트", "칸막이가 없는 대피소에서 바람을 막고 옷을 갈아입습니다. 2.5kg이라 물과 저울질해야 합니다."),
     "goggle": ("수경", "재가 날리는 마당에서 눈을 뜰 수 있게 합니다."),
     "tumbler": ("텀블러", "물차가 왔을 때 물을 받아 옵니다."),
     "choco": ("초콜릿", "조리 없이 먹고, 필요한 물건과 바꾸기도 합니다."),
     "tears": ("인공눈물", "재가 들어간 눈을 마실 물 없이 씻습니다."),
-    "pain": ("진통제", "연기를 마시고 잠을 못 자 머리가 아플 때 씁니다."),
+    "pain": ("진통제", "대피소에서 아플 때 씁니다. 연기를 마신 뒤 머리가 아프면 약부터 먹지 말고 의료진에게 먼저 알리세요."),
     "thermo": ("체온계", "여럿이 모인 대피소에서 열이 나는지 확인합니다."),
     "paper": ("두루마리 휴지", "대피소 화장실에서 가장 먼저 떨어지는 물건입니다."),
     "pad": ("생리용품", "대피소에 늘 있는 물건이 아니라서, 필요한 사람은 꼭 따로 챙겨야 합니다."),
@@ -71,7 +71,7 @@ OWN = ("pad", "baby", "pet")
 KIRI = "http://www.kiri.or.kr/pdf/%EC%97%B0%EA%B5%AC%EC%9E%90%EB%A3%8C/%EC%97%B0%EA%B5%AC%EB%B3%B4%EA%B3%A0%EC%84%9C/nre2024-16_3.pdf"
 # 재난: 주소, 이름, 고른 근거, 근거 링크, 행동요령 링크, 먼저 챙길 물건
 DIS = [
-    ("typhoon", "태풍·호우", "2013~2022년 자연재난 재산피해의 약 93%가 태풍과 호우였습니다. 보고서 표의 10년 평균으로 계산한 값입니다.", KIRI, "https://www.weather.go.kr/w/hazard/typhoon/safety-guide.do", "나가기 전에 화분을 들여놓고 창문을 잠급니다. 정전되면 양초 대신 손전등을 씁니다.", "water food light battery radio power raincoat clothes blanket toilet"),
+    ("typhoon", "태풍·호우", "2013~2022년 자연재난 재산피해의 약 93%가 태풍과 호우였습니다. 보고서 표의 10년 평균으로 계산한 값입니다.", KIRI, "https://www.weather.go.kr/w/hazard/typhoon/safety-guide.do", "태풍이 오기 전에 화분을 들여놓고 창문을 잠급니다. 바람이 세지면 창문에서 떨어져 안쪽 방에 있습니다. 정전되면 양초 대신 손전등을 씁니다.", "water food light battery radio power raincoat clothes blanket toilet"),
     ("earthquake", "지진", "2017년 규모 5.4 포항 지진으로 1,797명이 집을 떠났습니다.", "https://www.koreajoongangdaily.com/korea/pohang-quake-leaves-1797-people-displaced/10213065", "https://www.incheon.go.kr/safe/SAFE020106", "흔들릴 때는 탁자 아래에서 머리를 보호하고, 멈추면 계단으로 나갑니다.", "water food light radio aid helmet gloves whistle mask shoes"),
     ("wildfire", "산불", "2025년 3월 산불로 75명이 죽거나 다쳤고, 3월 30일까지 5,581명이 집에 돌아가지 못했습니다.", "https://www.newsis.com/view/NISX20250330_0003119114", "https://www.yeonsu.go.kr/safety/cyber/act/fire_forest.asp", "문과 창문을 닫고 옆집에 알린 뒤, 산에서 먼 논밭이나 학교로 갑니다. 불보다 높은 곳은 피합니다.", "water food light radio power smoke mask tears clothes meds docs"),
 ]
@@ -136,7 +136,7 @@ shutil.copy(ROOT / "data" / "genrank.json", DIST / "data" / "genrank.json")
 
 intro = (ROOT / "src" / "intro.html").read_text("utf-8").replace("{{WEEK}}", WEEK)
 # 첫 화면의 숫자도 이번 주 자료로 바꾼다. 자바스크립트가 돌기 전에도 맞는 숫자가 보인다
-for key, val in {"light": f"{sum('light' in b['has'] for b in D['bags'])}곳", "who": f"{len(D['drill']['who'])}곳", "ans": f"{len(D['bags'])}편", "all": f"{D['drill']['answers']}편", "said": f"{D['drill']['said']}편", "helmet": f"{sum('helmet' in b['has'] for b in D['bags'])}곳"}.items():
+for key, val in {"light": f"{sum('light' in b['has'] for b in D['bags'])}곳", "who": f"{sum(bool(b.get('drill')) for b in D['bags'])}곳", "ans": f"{len(D['bags'])}편", "all": f"{D['drill']['answers']}편", "said": f"{D['drill']['said']}편", "helmet": f"{sum('helmet' in b['has'] for b in D['bags'])}곳"}.items():
     intro = re.sub(rf'(data-n="{key}">)[^<]*', rf"\g<1>{val}", intro)
 said6 = "".join(f'<li><b>{e(b["ai"])}</b><span>{chr(34) + e(b["lampq"]) + chr(34) if b.get("lampq") else "조명을 말하지 않음"}</span><small>찾는 연습 {"권함" if b.get("drill") else "없음"}</small></li>' for b in D["bags"])
 intro = re.sub(r'(<details class="proof".*?<ul>).*?(</ul>)', lambda m: m[1] + said6 + m[2], intro, count=1, flags=re.S)
@@ -185,7 +185,7 @@ for q in D["qs"]:
     src = f'<p class="note">근거: <a href="{Q}{s}">GenRank.com에서 질문과 답 원문 보기</a> ({day(q["to"])} 주{"" if s in D["drill"]["qs"] else "까지 4주"} 측정). 많은 AI가 말한 순서이며 품질이나 판매 순위가 아닙니다.</p>'
     if s == "disaster-survival-bags":
         cnt = sorted(((len(named(x)), v[0], x) for x, v in ITEM.items() if x not in OWN), key=lambda x: -x[0])
-        desc = f"AI 6곳에 물었습니다. 손전등은 {len(named('light'))}곳, 헬멧은 {len(named('helmet'))}곳이 권했습니다. 물건 {len(cnt)}가지를 몇 곳이 권했는지 모았습니다."
+        desc = f"AI 6곳에 물었습니다. 손전등이나 랜턴은 {len(named('light'))}곳, 헬멧은 {len(named('helmet'))}곳이 권했습니다. 물건 {len(cnt)}가지를 몇 곳이 권했는지 모았습니다."
         main = '<h2>물건마다 몇 곳이 권했을까요?</h2><ul class="by">' + "".join(f'<li><b>{g}곳</b><span>' + "".join(f'<a href="../../item/{x}/">{e(n)}</a>' for c, n, x in cnt if c == g) + '</span></li>' for g in range(6, -1, -1) if any(c == g for c, _, _ in cnt)) + f'</ul><p>손전등을 집에서 미리 찾아보라고 권한 답은 {q["answers"]}편 중 {q["said"]}편입니다. 찾는 연습은 첫 화면에서 바로 해 볼 수 있습니다.</p>'
     else:
         lead = f"가장 많은 AI가 말한 이름은 {q['top'][0][0]}({q['top'][0][2]}곳)입니다. " if q["top"] else ""

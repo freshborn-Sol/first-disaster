@@ -50,20 +50,21 @@ const KIRI='http://www.kiri.or.kr/pdf/%EC%97%B0%EA%B5%AC%EC%9E%90%EB%A3%8C/%EC%9
 // away: 가족과 갈 때, 함께 쓰는 물건을 가장 많이 든 사람이 자리를 비우는 장면
 const DZ={
 t:{n:'태풍·호우',h:'태풍',why:'2013~2022년 자연재난 재산피해의 약 93%가 태풍과 호우였습니다. 보고서 표의 10년 평균으로 계산했습니다.',wu:KIRI,d:'미리 알고 준비할 수 있지만, 비와 정전이 길게 이어집니다.',pic:'road',rumor:'둑이 터졌대!',url:KMA,away:7,ev:[
- {pic:'home',t:'수도가 곧 끊길 수 있다고 합니다',d:'바람이 창문을 때립니다. 나가기 전에 딱 한 가지만 할 수 있습니다.',ch:[
+ {pic:'home',t:'태풍이 곧 온다고 합니다',d:'아직 바람은 약하지만 수도가 끊길 수 있습니다. 지금 딱 한 가지만 할 수 있습니다.',ch:[
   {t:'욕조에 물을 받아 둔다',r:'씻을 물과 변기에 부을 물이 생겼습니다. 덕분에 마실 물 1L를 아꼈습니다.',water:1,src:'기상청 태풍 행동요령도 물이 끊길 때를 대비해 욕조에 물을 받아 두라고 안내합니다.'},
-  {t:'휴대폰을 끝까지 충전한다',r:'배터리가 가득 찼습니다. 잠시 뒤 수도꼭지에서는 바람 소리만 납니다.',batt:1}]},
- {pic:'home',t:'베란다 창문이 덜컹거립니다',d:'밖에 둔 화분이 흔들리고, 유리에서 삐걱 소리가 납니다.',ch:[
-  {t:'밧줄로 화분과 의자를 묶는다',need:'rope',r:'이제 날아갈 물건이 없습니다. 마음 놓고 눈을 붙였습니다.',body:1},
-  {t:'창문을 잠그고 안쪽 방으로 간다',r:'무언가 유리에 부딪혔지만 안쪽 방은 무사했습니다.'},
-  {t:'창가에서 밖을 지켜본다',bad:1,r:'화분이 유리를 깨고 들어왔습니다. 팔을 베였습니다.',body:-2}]},
+  {t:'휴대폰을 끝까지 충전한다',r:'배터리가 가득 찼습니다. 잠시 뒤 수도꼭지에서는 바람 소리만 납니다.',batt:1},
+  {t:'밧줄로 베란다 화분을 묶어 둔다',need:'rope',r:'바람이 세지기 전에 끝냈습니다. 날아갈 걱정이 하나 줄었습니다.',body:1}]},
+ {pic:'home',t:'베란다 창문이 덜컹거립니다',d:'바람이 세졌습니다. 밖에 둔 의자가 흔들리고, 유리에서 삐걱 소리가 납니다.',ch:[
+  {t:'밖으로 나가 의자를 묶는다',bad:1,r:'돌풍에 밀려 넘어졌습니다. 무릎을 다쳐 겨우 들어왔습니다.',body:-2,src:'기상청은 태풍 특보가 내려지면 바깥일을 멈추고 실내로 들어가, 창문에서 떨어져 있으라고 안내합니다.'},
+  {t:'창문에서 떨어져 안쪽 방으로 간다',r:'무언가 유리에 부딪혔지만 안쪽 방은 무사했습니다.'},
+  {t:'창가에서 밖을 지켜본다',bad:1,r:'의자가 유리를 깨고 들어왔습니다. 팔을 베였습니다.',body:-2}]},
  {pic:'dark',t:'불이 모두 꺼졌습니다',d:'아파트 전체가 정전입니다. 무엇으로 집 안을 밝힐까요?',ch:[
   {t:'손전등을 켠다',need:'light',r:'복도까지 환해져 가방을 바로 찾았습니다.'},
   {t:'양초를 켠다',need:'candle',bad:1,r:'커튼이 촛불 쪽으로 날렸습니다. 놀라서 끄다가 손을 데었습니다.',body:-2,src:'지자체 비상용품 목록에는 양초가 있지만, 기상청은 정전 때 양초 대신 손전등이나 휴대폰을 쓰라고 안내합니다.'},
   {t:'휴대폰 불빛으로 버틴다',r:'집 안은 밝아졌지만 배터리가 빠르게 줄었습니다.',batt:-1}]},
  {pic:'road',t:'대피소로 가라는 문자가 왔습니다',d:'골목에 물이 차오릅니다. 대피소까지 길이 두 개입니다.',ch:[
   {t:'지하차도로 가로지른다',sub:'5분',bad:1,r:'입구부터 물이 차 있어 되돌아 나왔습니다. 온몸이 젖고 물병 하나를 놓쳤습니다.',body:-2,water:-.5,src:'기상청은 침수된 도로와 지하차도로 다니지 말라고 안내합니다.'},
-  {t:'높은 길로 돌아간다',sub:'25분',walk:1,alt:'raincoat',r:'우비를 꺼내 입고 걸었습니다. 옷이 거의 젖지 않았습니다.',no:'우비가 없어 25분 동안 비를 그대로 맞았습니다.',nob:-2}]},
+  {t:'높은 길로 돌아간다',sub:'25분',walk:1,alt:'raincoat',r:'우비를 꺼내 입고 걸었습니다. 옷이 거의 젖지 않았습니다.',no:'우비가 없어 25분 동안 비를 그대로 맞았습니다.',nob:-1}]},
  {pic:'gym',t:'대피소 입구에서 이름을 적습니다',d:'휴대폰이 꺼져 신분을 확인하지 못한 사람들 때문에 줄이 길어집니다.',ch:[
   {t:'신분증 복사본을 보여 준다',need:'docs',r:'바로 자리를 받았습니다. 벽 쪽이라 등을 기댈 수 있습니다.',body:1},
   {t:'휴대폰에 저장한 사진을 찾는다',r:'한참 뒤져서 찾았습니다. 그사이 배터리가 줄었습니다.',batt:-1},
@@ -152,11 +153,11 @@ f:{n:'산불',h:'산불',why:'2025년 3월 산불로 75명이 죽거나 다쳤�
   {t:'인공눈물을 넣는다',need:'tears',r:'재가 씻겨 나왔습니다. 쓰던 안약은 다른 사람과 나눠 쓰지 않습니다.'},
   {t:'다음부터 쓰려고 수경을 꺼낸다',need:'goggle',r:'다들 웃었지만, 재가 날리는 마당에서 혼자 눈을 뜰 수 있었습니다.'},
   {t:'마실 물로 씻는다',r:'시원해졌지만 물 0.5L를 썼습니다.',water:-.5},
-  {t:'눈을 비빈다',bad:1,r:'더 따갑고 빨개졌습니다.',body:-1}]},
+  {t:'눈을 비빈다',bad:1,r:'더 따갑고 빨개졌습니다.',body:-2}]},
  {pic:'gym',t:'머리가 지끈거립니다',d:'연기를 마신 데다 거의 자지 못했습니다.',ch:[
-  {t:'진통제를 먹는다',need:'pain',r:'한 시간 뒤 가라앉아 눈을 붙였습니다.'},
-  {t:'구급상자를 연다',need:'aid',r:'파스를 찾아 뻐근한 목덜미에 붙였습니다. 조금 낫습니다.'},
-  {t:'그냥 눕는다',r:'밤새 뒤척였습니다.',body:-1}]},
+  {t:'의료진에게 연기를 마셨고 머리가 아프다고 알린다',r:'의료진이 숨 쉬는 것과 몸 상태를 살펴 주었습니다. 공기가 맑은 자리로 옮겨 쉬었습니다.',src:'연기를 마신 뒤의 두통은 일산화탄소 때문일 수도 있으니, 참지 말고 알려야 합니다.'},
+  {t:'의료진에게 알리고, 챙겨 온 진통제를 먹어도 되는지 묻는다',need:'pain',r:'상태를 살핀 의료진이 괜찮다고 했습니다. 약을 먹고 눈을 붙였습니다.',body:1},
+  {t:'말하지 않고 그냥 눕는다',bad:1,r:'두통이 심해지고 속이 울렁거렸습니다. 옆 사람이 의료진을 불러 주었습니다.',body:-2}]},
  {pic:'dark',t:'밤중에 대피소를 옮기라고 합니다',d:'바람이 바뀌어 불이 이쪽으로 온답니다. 전기도 끊겼습니다.',ch:[
   {t:'손전등을 켜고 나선다',need:'light',r:'발밑이 보이니 서두르지 않아도 됩니다.'},
   {t:'휴대폰 불빛으로 나선다',r:'길은 보였지만 배터리가 빠르게 줄었습니다.',batt:-1},
@@ -295,7 +296,9 @@ const over=()=>mem().map((m,i)=>[m,i]).filter(([m])=>wt(m)>m.lim);
 const init=(has,w,f)=>({water:won(w),food:has('food')?Math.round(f*2):0,batt:(has('light')?2:0)+(has('power')?2:0)+(has('battery')?3:0),body:8});
 function check(m,h,log){for(const k in M){m[k]=Math.min(M[k][2]+1,Math.max(0,m[k]));if(!m[k]&&h<72&&!log.some(l=>l[0]===k))log.push([k,h])}}
 // have(k): 지금 쓸 수 있는 개수. 사람마다 필요한 물건이 모자라면 체력이 한 칸 준다
-function step(m,have,heavy,c){const u=c.need||c.alt,ok=!c.alt||have(c.alt)>0,h=c.walk&&heavy,few=u&&EACH.has(u)&&have(u)>0&&have(u)<S.n;for(const k of['water','batt','body'])m[k]+=c[k]||0;if(c.food)m.food+=c.food;if(!ok)m.body+=c.nob;if(h)m.body-=1;if(few)m.body-=1;return{ok,heavy:h,few}}
+// 위험한 선택이 있는 장면에서 안전한 선택은, 물건이 없고 가방이 무거워도 체력을 한 칸까지만 잃고 그 때문에 게임이 끝나지 않는다.
+// 그래서 같은 상태라면 위험한 선택(-2칸)이 더 낫거나 같은 일이 없다. scripts/check_rules.js가 모든 장면을 확인한다
+function step(m,have,heavy,c,ch){const b0=m.body,u=c.need||c.alt,ok=!c.alt||have(c.alt)>0,h=c.walk&&heavy,few=u&&EACH.has(u)&&have(u)>0&&have(u)<S.n;for(const k of['water','batt','body'])m[k]+=c[k]||0;if(c.food)m.food+=c.food;if(!ok)m.body+=c.nob;if(h)m.body-=1;if(few)m.body-=1;if(!c.bad&&ch.some(x=>x.bad))m.body=Math.max(m.body,b0-1,Math.min(b0,1));return{ok,heavy:h,few}}
 // 9시간이 지날 때: 물은 0.75L(하루 2L). 식량, 배터리는 잠자는 두 구간(18, 45시간)을 빼고 한 칸씩. 물이나 식량이 없으면 체력이 준다
 function pass(m,h){const dry=['water','food'].filter(k=>!m[k]).length;m.water-=.75;if(h!==18&&h!==45){m.food-=1;m.batt-=1;m.body-=dry}}
 const score=x=>(x.out??999)*10+x.body;
@@ -305,7 +308,7 @@ const top1=log=>log.length?[...log].sort((a,b)=>a[1]-b[1])[0]:null;
 function sim(b,picks,ended){const have=k=>b.has.includes(k)?S.n:0,m=init(have,b.w,b.f/2),log=[],miss=[],w=kg(b.has,b.w,b.f/2),E=EVS(),hv=w>S.mem[0].lim;let out=null;check(m,0,log);
  for(let i=0;i<picks.length;i++){const can=c=>!c.need||b.has.includes(c.need);let c=E[i].ch[picks[i]];
   if(!can(c)){miss.push(c.need);c=E[i].ch.find(x=>!x.need&&!x.bad)||E[i].ch.find(can)}
-  if(!step(m,have,hv,c).ok)miss.push(c.alt);check(m,T[i],log);if(!m.body){out=T[i];break}
+  if(!step(m,have,hv,c,E[i].ch).ok)miss.push(c.alt);check(m,T[i],log);if(!m.body){out=T[i];break}
   const to=T[i+1]??END;if(to!==T[i]&&(i<picks.length-1||ended)){pass(m,T[i]);check(m,to,log);if(!m.body){out=to;break}}}
  return{m,log,miss:[...new Set(miss)],kg:w,out}}
 // 내가 중간에 멈추면 남은 장면은 물건 없이 할 수 있는 나쁘지 않은 행동으로 채운다
@@ -367,7 +370,7 @@ function found(ok){const {k,back}=S.fs,s=ok?spent():null,was=rec(k).filter(x=>x.
  S.fs=null;if(back==='ev'&&!S.m.body){S.out=S.h;S.runs.push({n:bagName(),dz:S.dz,out:S.h,body:0});show('end')}else show(back==='intro'?'done':back)}
 setInterval(()=>{const x=$('#tm');if(x&&S.fs)x.textContent=clock()},500);
 function start(k){S.dz=k;S.picks=[];S.out=null;S.away=-1;S.lost=[];S.finds=[];S.out0=false;S.q=null;S.fr='';S.lit=false;S.m=init(any,per('w'),per('f'));S.h=0;S.e=0;S.log=[];S.used=[];S.lack=[];S.split=[];S.few=[];S.res=null;S.me=null;if(S.boost){const [k,s]=S.boost,g=s<=60?1:s>180?-1:0;S.m.body+=g;S.finds.push([k,s]);S.fr=`우리 집 ${jo(NAME(k),'을','를')} ${took(s)} 만에 찾아 ${g>0?'체력 1칸을 더 갖고':g<0?'체력 1칸을 잃고':'원래 체력으로'} 시작합니다.`;S.had=k;S.boost=null}else S.had='';check(S.m,0,S.log);show('ev')}
-function act(i){const e=EVS()[S.e],c=e.ch[i],b={...S.m},ov=over().filter(([,i])=>i!==S.away);S.picks.push(i);const {ok,heavy,few}=step(S.m,here,ov.length>0,c),u=c.need||(ok&&c.alt);if(u&&!S.used.includes(u))S.used.push(u);
+function act(i){const e=EVS()[S.e],c=e.ch[i],b={...S.m},ov=over().filter(([,i])=>i!==S.away);S.picks.push(i);const {ok,heavy,few}=step(S.m,here,ov.length>0,c,e.ch),u=c.need||(ok&&c.alt);if(u&&!S.used.includes(u))S.used.push(u);
  for(const x of e.ch){const k=x.need||x.alt;if(!k||k in J||here(k)||S.lost.includes(k))continue;const L=any(k)?S.split:S.lack;if(!L.includes(k)&&(x.need||x===c))L.push(k)}
  if(few&&!S.few.includes(u))S.few.push(u);check(S.m,S.h,S.log);
  S.res={r:(ok?c.r:c.no)+(few?` 그런데 ${jo(NAME(u),'은','는')} ${here(u)}명 몫뿐이라 나머지는 고생했습니다.`:'')+(heavy?` ${S.n>1?ov.map(([,i])=>nm(i)).join(', ')+'의 가방이':'가방이'} 너무 무거워 자주 쉬어야 했습니다.`:''),src:c.src,d:Object.keys(M).filter(k=>S.m[k]!==b[k]).map(k=>`${M[k][0]} ${S.m[k]>b[k]?'+':'-'}${won(Math.abs(S.m[k]-b[k]))}${M[k][1]}`).join(', ')};draw();$('#next')?.focus({preventScroll:true});$('#res')?.scrollIntoView({block:'nearest'})}
@@ -421,7 +424,8 @@ const cap=m=>`${wt(m)} / ${m.lim}kg`;
 const total=()=>won(mem().reduce((a,m)=>a+wt(m),0));
 const BQ=GR.qs.find(q=>Q.endsWith(q.slug));
 // 방재용품 질문 4개의 답에서 '찾는 연습'과 '두는 곳'을 센 결과. scripts/fetch_genrank.py가 매주 다시 센다
-const D0=GR.drill, DR=['light','aid','mask','power','radio','whistle'];
+// DW는 생존 가방 답 6편에서 찾는 연습을 권한 AI. D0은 방재용품 질문 4개의 답을 모두 센 보조 자료
+const DW=B.filter(b=>b.drill).map(b=>b.ai), D0=GR.drill, DR=['light','aid','mask','power','radio','whistle'];
 const six=x=>`<span class="dots" aria-hidden="true">${B.map(b=>`<svg viewBox="0 0 84 96" class="${(Array.isArray(x)?x.includes(b.ai):b.has.includes(x))?'':'off'}">${bag(b.c)}</svg>`).join('')}</span>`;
 // 지난주와 달라진 추천. 새 주의 답을 받으면 앞선 주의 개수를 prev에 남겨 비교한다
 const news=()=>{const p=GR.prev,L=p?[...Object.keys(I),...Object.keys(N)].map(k=>[k,p.count[k]||0,cnt(k)]).filter(x=>x[1]!==x[2]).sort((a,b)=>Math.abs(b[2]-b[1])-Math.abs(a[2]-a[1])).slice(0,3):[];
@@ -431,13 +435,13 @@ const board=()=>{const R=DR.filter(k=>rec(k).length);return `<h2>우리 집 기�
 const todo=(k,n=1)=>{if(k&&TASK.includes(k))H.ms[n]=k;return `<div class="todo"><div class="send"><label for="ms${n}">${S.n>1||H.n>1?nm(n):'가족'}</label><select id="ms${n}" data-m="${n}">${TASK.map(x=>`<option value="${x}" ${x===H.ms[n]?'selected':''}>${NAME(x)}</option>`).join('')}</select><button data-a="task" data-k="${n}">찾기 임무 보내기</button></div>${S.hm?`<p role="status"><b>${S.hm}</b></p>`:''}<div class="send plan"><label for="nx">다음 연습</label><input type="date" id="nx" min="${today()}" value="${H.nx>today()?H.nx:day(30)}"><button data-a="plan">달력에 넣기</button></div><p id="plm" role="status" class="note"></p></div>`};
 // 실제 재난에서 벌어진 일 옆에 AI의 답을 놓는다. 개수는 매주 새 답에서 다시 센다
 const HIN='https://www.khan.co.kr/article/202209080745001', TFD='https://www.tfd.metro.tokyo.lg.jp/content/000010466.pdf', GDL='https://gangdong.go.kr/web/newportal/contents/gdp_005_006_004_001_002';
-const twist=()=>`<section class="in twist"><h2>실제 재난을 보면 더 챙길 것이 보입니다</h2><div class="pair"><div>${spr('helmet')}<p><b class="big">다친 사람의 약 30~50%</b>최근 일본 지진에서 넘어지거나 떨어지거나 움직인 가구 때문에 다쳤습니다. <a href="${TFD}">도쿄소방청</a></p><p class="ans">헬멧을 권한 AI <b data-n="helmet">${cnt('helmet')}곳</b></p><p><a href="${GDL}">구청 목록</a>에는 있습니다. 가구도 벽에 고정해 두세요.</p></div><div>${spr('light')}<p><b class="big">8만 9,743가구</b>2022년 태풍 힌남노 때 전기가 끊긴 집입니다. <a href="${HIN}">경향신문</a></p><p class="ans">손전등을 미리 찾아보라고 권한 AI <b data-n="who">${D0.who.length}곳</b></p><p>손전등이나 랜턴을 챙기라고 한 AI는 <b data-n="light">${cnt('light')}곳</b>입니다.</p></div></div><p class="why">GenRank.com에 모인 생존 가방 답 6편을 견주어 찾은 빈틈입니다. (${WEEK} 주)</p></section>`;
+const twist=()=>`<section class="in twist"><h2>실제 재난을 보면 더 챙길 것이 보입니다</h2><div class="pair"><div>${spr('helmet')}<p><b class="big">다친 사람의 약 30~50%</b>최근 일본 지진에서 넘어지거나 떨어지거나 움직인 가구 때문에 다쳤습니다. <a href="${TFD}">도쿄소방청</a></p><p class="ans">헬멧을 권한 AI <b data-n="helmet">${cnt('helmet')}곳</b></p><p><a href="${GDL}">구청 목록</a>에는 있습니다. 가구도 벽에 고정해 두세요.</p></div><div>${spr('light')}<p><b class="big">8만 9,743가구</b>2022년 태풍 힌남노 때 전기가 끊긴 집입니다. <a href="${HIN}">경향신문</a></p><p class="ans">손전등을 미리 찾아보라고 권한 AI <b data-n="who">${DW.length}곳</b></p><p>손전등이나 랜턴을 챙기라고 한 AI는 <b data-n="light">${cnt('light')}곳</b>입니다.</p></div></div><p class="why">GenRank.com에 모인 생존 가방 답 6편을 견주어 찾은 빈틈입니다. (${WEEK} 주)</p></section>`;
 // 첫 화면의 숫자를 AI마다 어떤 말에서 셌는지 보여 준다. 매주 새 답에서 다시 뽑는다
 const proof=()=>`<details class="proof" id="o-proof"><summary>AI마다 뭐라고 했을까요?</summary><ul>${B.map(b=>`<li><b>${b.ai}</b><span>${b.lampq?`"${b.lampq}"`:'조명을 말하지 않음'}</span><small>찾는 연습 ${b.drill?'권함':'없음'}</small></li>`).join('')}</ul><p class="note">「${BQ.text}」의 답에서 뽑은 말입니다. 챙길 물건을 물었으니 연습 이야기는 빠질 수 있습니다. 다른 방재용품 질문까지 모두 <span data-n="all">${D0.answers}편</span>을 봐도 찾는 연습을 권한 답은 <span data-n="said">${D0.said}편</span>이었습니다. 원문: ${D0.qs.slice(1).map((q,i)=>`<a href="${GQ+q}">${['방연 마스크','소화기','화재 감지기'][i]}</a>`).join(', ')}</p></details>`;
 const V={
 intro:()=>`<div class="cover">${svg('hero')}<h1><span>이번 생에</span> <span>재난은</span> <span>처음이라</span></h1><p class="cap">한밤중, 온 집이 캄캄해졌다</p></div><div class="in first">
 <h2 class="aim">우리 집 비상 가방으로 72시간을 버틸 수 있을까요?</h2>
-<div class="gap"><div class="line"><p>손전등이나 랜턴을 챙기라고 한 AI</p>${six('light')}<b data-n="light">${cnt('light')}곳</b></div><div class="line zero"><p>집에서 미리 찾아보라고 한 AI</p>${six(D0.who)}<b data-n="who">${D0.who.length}곳</b></div></div>
+<div class="gap"><div class="line"><p>손전등이나 랜턴을 챙기라고 한 AI</p>${six('light')}<b data-n="light">${cnt('light')}곳</b></div><div class="line zero"><p>집에서 미리 찾아보라고 한 AI</p>${six(DW)}<b data-n="who">${DW.length}곳</b></div></div>
 <p class="wk">${WEEK} 주, GenRank.com의 생존 가방 답 <b data-n="ans">${BQ.answers}편</b>. <a href="${Q}">원문</a></p>
 <button class="go" data-a="drill" data-k="light">지금 손전등 찾기<small>찾아서 비추면 만화 속 방에 불이 켜집니다</small></button><button class="alt" data-a="who">가방 싸고 72시간 버티기<small>가족과 겪어 보고, 빠뜨린 물건을 찾습니다</small></button>
 <p class="note">손전등이나 카메라가 없어도 할 수 있습니다. 손전등을 1분 안에 찾으면 게임에서 체력이 1칸 늘어납니다.</p>${proof()}</div>

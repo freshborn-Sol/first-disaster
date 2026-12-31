@@ -36,10 +36,11 @@ GenRank.com에서 AI 6곳의 답을 모아 보니, 6곳 모두 비상 가방에 
 | 받은 자료를 저장하고 배포하는 단계 | [`.github/workflows/site.yml` 23번째 줄](.github/workflows/site.yml#L23-L41), [직접 실행해 성공한 기록](https://github.com/freshborn-Sol/first-disaster/actions/runs/52889422654) |
 | GenRank.com API 호출 | [`scripts/fetch_genrank.py`의 `get`](scripts/fetch_genrank.py#L73) |
 | "찾는 연습 0곳"을 세는 규칙과 계산 | [`DRILL`](scripts/fetch_genrank.py#L17), [세는 곳](scripts/fetch_genrank.py#L133) |
-| 첫 화면의 숫자, 근거, 원문 링크 | [`src/game.js`의 `intro`](src/game.js#L438), AI마다 한 말은 [`proof`](src/game.js#L436) |
-| 손전등 빛을 알아채는 카메라 | [`camOn`](src/game.js#L342) |
-| 실제 재난 자료와 AI의 답 | [`twist`](src/game.js#L434) |
+| 첫 화면의 숫자, 근거, 원문 링크 | [`src/game.js`의 `intro`](src/game.js#L442), AI마다 한 말은 [`proof`](src/game.js#L440) |
+| 손전등 빛을 알아채는 카메라 | [`camOn`](src/game.js#L345) |
+| 실제 재난 자료와 AI의 답 | [`twist`](src/game.js#L438) |
 | 질문 27개의 쪽을 만드는 곳 | [`scripts/build.py`](scripts/build.py#L183), [예: 보조배터리 질문](https://freshborn-sol.github.io/first-disaster/question/power-banks-ko/) |
+| 위험한 선택이 안전한 선택보다 낫거나 같지 않은지 확인 | [`step`](src/game.js#L301), [`scripts/check_rules.js`](scripts/check_rules.js) (`node scripts/check_rules.js`) |
 | 휴대폰 배치 | [`src/phone.css`](src/phone.css), [폭별로 잰 결과](docs/phone-check.md) |
 | 태블릿, 컴퓨터 배치 | [700px부터](src/style.css#L122), [1040px부터](src/style.css#L130) |
 
@@ -140,7 +141,7 @@ python3 scripts/fetch_genrank.py
 
 ## 게임이 정한 것
 
-물건 하나하나의 무게, 하루 물 2L, 배터리와 체력이 줄어드는 속도, 물건 찾기의 1분과 3분 기준, 한 달 뒤 다시 연습하라는 날짜, 예보로 재난을 권하는 기준은 게임 규칙입니다. 물의 양을 말하지 않은 AI의 가방은 물 2L로 시작합니다. 결과는 AI의 성능 순위가 아닙니다.
+물건 하나하나의 무게, 하루 물 2L, 배터리와 체력이 줄어드는 속도, 물건 찾기의 1분과 3분 기준, 한 달 뒤 다시 연습하라는 날짜, 예보로 재난을 권하는 기준은 게임 규칙입니다. 물의 양을 말하지 않은 AI의 가방은 물 2L로 시작합니다. 위험한 선택이 있는 장면에서 안전한 선택은, 물건이 없거나 가방이 무거워도 체력을 한 칸까지만 잃습니다. 결과는 AI의 성능 순위가 아닙니다.
 
 ## 자료
 
