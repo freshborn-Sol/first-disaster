@@ -3,6 +3,7 @@
   python3 scripts/build.py
   python3 -m http.server -d dist 8000
 """
+import hashlib
 import html, json, os, shutil
 from pathlib import Path
 from urllib.parse import quote
@@ -12,6 +13,13 @@ DIST = ROOT / "dist"
 owner, _, repo = os.environ.get("GITHUB_REPOSITORY", "").partition("/")
 SITE = os.environ.get("SITE_URL", f"https://{owner.lower()}.github.io/{repo}/" if repo else "http://localhost:8000/")
 NAME = "이번 생에 재난은 처음이라"
+
+
+def ver(name):
+    """파일이 바뀌면 주소도 바뀌게 해, 브라우저가 예전 파일을 쓰지 않게 한다."""
+    return hashlib.md5((ROOT / "src" / name).read_bytes()).hexdigest()[:8]
+
+
 D = json.loads((ROOT / "data" / "genrank.json").read_text("utf-8"))
 Y, M, DAY = map(int, D["week"].split("-"))
 WEEK = f"{Y}년 {M}월 {DAY}일"
@@ -104,7 +112,7 @@ def page(path, title, desc, body, up, js=""):
 <meta name="theme-color" content="#174f54">
 <link rel="icon" href="{up}icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="{up}style.css">
+<link rel="stylesheet" href="{up}style.css?v={ver("style.css")}">
 </head>
 <body>
 {body}
@@ -127,7 +135,7 @@ shutil.copy(ROOT / "data" / "genrank.json", DIST / "data" / "genrank.json")
 
 intro = (ROOT / "src" / "intro.html").read_text("utf-8").replace("{{WEEK}}", WEEK)
 page("", f"{NAME} | 72시간 비상 가방 게임", "지금 정전되면 손전등을 찾을 수 있나요? 가족과 비상 가방을 싸고, 진짜 집에서 물건을 찾아오며 태풍, 지진, 산불의 72시간을 겪어 보세요. 무엇을 더 챙길지 알려 줍니다.",
-     f'<main id="app" tabindex="-1">{intro}</main><noscript><p class="page">게임을 하려면 브라우저에서 자바스크립트를 켜 주세요. 물건별 안내는 아래에서 바로 읽을 수 있습니다.</p></noscript>', "", '<script src="game.js" defer></script>')
+     f'<main id="app" tabindex="-1">{intro}</main><noscript><p class="page">게임을 하려면 브라우저에서 자바스크립트를 켜 주세요. 물건별 안내는 아래에서 바로 읽을 수 있습니다.</p></noscript>', "", f'<script src="game.js?v={ver("game.js")}" defer></script>')
 
 for k, (name, use) in ITEM.items():
     n = named(k)
