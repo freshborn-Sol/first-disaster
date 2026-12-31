@@ -84,7 +84,7 @@ named = lambda k: [b["ai"] for b in D["bags"] if k == "water" or k in b["has"]]
 def links(up):
     items = "".join(f'<a href="{up}item/{k}/">{e(v[0])}</a>' for k, v in ITEM.items())
     ais = "".join(f'<a href="{up}ai/{AI[b["ai"]]}/">{e(b["ai"])}의 가방</a>' for b in D["bags"])
-    return f'<footer class="foot"><h2>물건별로 보기</h2><nav aria-label="물건별로 보기">{items}</nav><h2>재난별로 보기</h2><nav aria-label="재난별로 보기">{"".join(f'<a href="{up}disaster/{d[0]}/">{d[1]} 가방</a>' for d in DIS)}</nav><h2>GenRank.com 질문별로 보기</h2><nav aria-label="질문별로 보기">{"".join(f'<a href="{up}question/{q["slug"]}/">{e(q["text"])}</a>' for q in D["qs"])}</nav><h2>AI별 가방 보기</h2><nav aria-label="AI별 가방 보기">{ais}</nav><p class="note">출처: GenRank.com, {WEEK} 주 측정. AI가 자주 말한 순서이며 품질이나 판매 순위가 아닙니다.</p></footer>'
+    return f'<footer class="foot"><details><summary>물건별로 보기</summary><nav aria-label="물건별로 보기">{items}</nav></details><details><summary>재난별로 보기</summary><nav aria-label="재난별로 보기">{"".join(f'<a href="{up}disaster/{d[0]}/">{d[1]} 가방</a>' for d in DIS)}</nav></details><details><summary>GenRank.com 질문별로 보기</summary><nav aria-label="질문별로 보기">{"".join(f'<a href="{up}question/{q["slug"]}/">{e(q["text"])}</a>' for q in D["qs"])}</nav></details><details><summary>AI별 가방 보기</summary><nav aria-label="AI별 가방 보기">{ais}</nav></details><p class="note">출처: GenRank.com, {WEEK} 주 측정. AI가 자주 말한 순서이며 품질이나 판매 순위가 아닙니다.</p></footer>'
 
 
 def page(path, title, desc, body, up, js=""):
@@ -184,7 +184,7 @@ for q in D["qs"]:
     if s == "disaster-survival-bags":
         cnt = sorted(((len(named(x)), v[0], x) for x, v in ITEM.items() if x not in OWN), key=lambda x: -x[0])
         desc = f"AI 6곳에 물었습니다. 손전등은 {len(named('light'))}곳, 헬멧은 {len(named('helmet'))}곳이 권했습니다. 물건 {len(cnt)}가지를 몇 곳이 권했는지 모았습니다."
-        main = '<h2>물건마다 몇 곳이 권했을까요?</h2><ul>' + "".join(f'<li><a href="../../item/{x}/">{e(n)}</a>: AI {c}곳</li>' for c, n, x in cnt) + f'</ul><p>손전등을 집에서 미리 찾아보라고 권한 답은 {q["answers"]}편 중 {q["said"]}편입니다. 찾는 연습은 첫 화면에서 바로 해 볼 수 있습니다.</p>'
+        main = '<h2>물건마다 몇 곳이 권했을까요?</h2><ul class="by">' + "".join(f'<li><b>{g}곳</b><span>' + "".join(f'<a href="../../item/{x}/">{e(n)}</a>' for c, n, x in cnt if c == g) + '</span></li>' for g in range(6, -1, -1) if any(c == g for c, _, _ in cnt)) + f'</ul><p>손전등을 집에서 미리 찾아보라고 권한 답은 {q["answers"]}편 중 {q["said"]}편입니다. 찾는 연습은 첫 화면에서 바로 해 볼 수 있습니다.</p>'
     else:
         lead = f"가장 많은 AI가 말한 이름은 {q['top'][0][0]}({q['top'][0][2]}곳)입니다. " if q["top"] else ""
         name, use = (ITEM.get(k) or WHY.get(k) or ("화재 감지기", "불이 난 것을 먼저 알려 주는 물건입니다. 가방이 아니라 집에 달아 두는 것이라 게임의 물건에는 넣지 않았습니다."))[:2]

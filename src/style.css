@@ -211,3 +211,7 @@ main{background:var(--ink)}
 .folds{display:grid}.folds details{padding-top:0}.folds details:last-child{border-bottom:1px solid #cdbf98}.folds summary{padding:11px 0}
 @media(min-width:700px){.chks{grid-template-columns:repeat(5,1fr)}.rows{grid-template-columns:1fr 1fr;column-gap:32px}}
 @media(min-width:1040px){.chks{grid-template-columns:repeat(7,1fr)}}
+/* 접어 둔 칸과 간결한 목록 */
+summary small{display:block;font-weight:400;font-size:14px;color:var(--soft);padding-left:1.1em}.fold2{padding:4px 0 16px}.folds .note{margin-bottom:14px}.prods{margin:0}
+.foot{display:block}.foot details{border-color:#6b6459;padding-top:0}.foot summary{padding:11px 0}.foot nav{padding-bottom:14px}.foot .note{margin-top:16px}main:has(>.page){min-height:0}
+.by{list-style:none;padding:0;margin:0}.by li{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:8px 0;margin:0;border-top:1px solid #cdbf98}.by b{font:400 24px/1.6 'Black Han Sans',sans-serif}.by a{display:inline-block;margin-right:14px;padding:8px 0}
