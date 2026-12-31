@@ -194,3 +194,4 @@ main{background:var(--ink)}
 }
 .room{background-color:#d5f0ff}
 .cover{overflow:hidden}
+.cover .pic{overflow:visible}
