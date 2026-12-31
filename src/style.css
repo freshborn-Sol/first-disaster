@@ -216,3 +216,8 @@ summary small{display:block;font-weight:400;font-size:14px;color:var(--soft);pad
 .foot{display:block}.foot details{border-color:#6b6459;padding-top:0}.foot summary{padding:11px 0}.foot nav{padding-bottom:14px}.foot .note{margin-top:16px}main:has(>.page){min-height:0}
 .by{list-style:none;padding:0;margin:0}.by li{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:8px 0;margin:0;border-top:1px solid #cdbf98}.by b{font:400 24px/1.6 'Black Han Sans',sans-serif}.by a{display:inline-block;margin-right:14px;padding:8px 0}
 .lims{display:grid;gap:10px}.lims .row{margin:0}
+/* 첫 화면: 목적, 발견, 두 버튼 순서 */
+.aim{font-size:clamp(21px,5.9vw,34px);line-height:1.25;margin:0;text-wrap:balance}.wk{font-size:14px;color:var(--soft);line-height:1.5;margin:0}.wkbar{font-size:14px;margin:0;color:var(--soft);background:#fff;padding:7px 14px;border-bottom:3px solid var(--ink)}
+.first button small{display:block;font-weight:500;font-size:14px;line-height:1.35}
+.proof{border:0;padding:0;margin:0}.proof ul{list-style:none;margin:0;padding:0}.proof li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin:0;padding:9px 0;border-top:2px solid #cfc3a0}.proof li span{grid-column:1/-1;font-size:15px}.proof li small{font-size:14px;color:var(--soft);grid-row:1;grid-column:2}
+@media(min-width:700px) and (max-width:1039px){.cover .pic{width:100%;height:min(50vh,560px);aspect-ratio:auto}}

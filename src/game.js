@@ -49,7 +49,7 @@ const kg=(has,w,f=3)=>Math.round((w+has.reduce((a,k)=>a+(k==='food'?f*.5:W[k][1]
 const KIRI='http://www.kiri.or.kr/pdf/%EC%97%B0%EA%B5%AC%EC%9E%90%EB%A3%8C/%EC%97%B0%EA%B5%AC%EB%B3%B4%EA%B3%A0%EC%84%9C/nre2024-16_3.pdf';
 // away: 가족과 갈 때, 함께 쓰는 물건을 가장 많이 든 사람이 자리를 비우는 장면
 const DZ={
-t:{n:'태풍·호우',h:'태풍',why:'2013~2022년 자연재난 재산피해의 93%가 태풍과 호우였습니다.',wu:KIRI,d:'미리 알고 준비할 수 있지만, 비와 정전이 길게 이어집니다.',pic:'road',rumor:'둑이 터졌대!',url:KMA,away:7,ev:[
+t:{n:'태풍·호우',h:'태풍',why:'2013~2022년 자연재난 재산피해의 약 93%가 태풍과 호우였습니다. 보고서 표의 10년 평균으로 계산했습니다.',wu:KIRI,d:'미리 알고 준비할 수 있지만, 비와 정전이 길게 이어집니다.',pic:'road',rumor:'둑이 터졌대!',url:KMA,away:7,ev:[
  {pic:'home',t:'수도가 곧 끊길 수 있다고 합니다',d:'바람이 창문을 때립니다. 나가기 전에 딱 한 가지만 할 수 있습니다.',ch:[
   {t:'욕조에 물을 받아 둔다',r:'씻을 물과 변기에 부을 물이 생겼습니다. 덕분에 마실 물 1L를 아꼈습니다.',water:1,src:'기상청 태풍 행동요령도 물이 끊길 때를 대비해 욕조에 물을 받아 두라고 안내합니다.'},
   {t:'휴대폰을 끝까지 충전한다',r:'배터리가 가득 찼습니다. 잠시 뒤 수도꼭지에서는 바람 소리만 납니다.',batt:1}]},
@@ -131,24 +131,25 @@ q:{n:'지진',h:'지진',why:'2017년 규모 5.4 포항 지진으로 1,797명이
  {pic:'rumor',t:'"더 큰 게 온대!" 누군가 외칩니다',d:'메신저로 받은 글이라고 합니다. 사람들이 술렁입니다.',ch:[
   {t:'라디오를 켜 확인한다',need:'radio',r:'그런 발표는 없었습니다. 자리로 돌아와 쉬었습니다.',src:'행동요령은 라디오나 공공기관의 안내에 따라 움직이라고 합니다.'},
   {t:'휴대폰으로 찾아본다',r:'느린 화면을 한 시간 붙잡고서야 헛소문인 걸 알았습니다.',batt:-2}]}]},
-f:{n:'산불',h:'산불',why:'2025년 3월 산불로 75명이 죽거나 다쳤고, 3월 30일까지 5,581명이 집에 돌아가지 못했습니다.',wu:'https://www.newsis.com/view/NISX20250330_0003119114',d:'바람을 타고 빠르게 번집니다. 연기와 재를 뚫고 산에서 멀어져야 합니다.',pic:'fire',rumor:'불 다 꺼졌대!',url:YS,away:6,ev:[
+f:{n:'산불',h:'산불',why:'2025년 3월 산불로 75명이 죽거나 다쳤고, 3월 30일까지 5,581명이 집에 돌아가지 못했습니다.',wu:'https://www.newsis.com/view/NISX20250330_0003119114',d:'바람을 타고 빠르게 번집니다. 연기와 재를 피해 산에서 멀어져야 합니다.',pic:'fire',rumor:'불 다 꺼졌대!',url:YS,away:6,ev:[
  {pic:'fire',t:'산 너머가 붉게 보입니다',d:'강한 바람이 이쪽으로 붑니다. 나가기 전에 딱 한 가지만 할 수 있습니다.',ch:[
   {t:'문과 창문을 모두 닫는다',r:'집 안으로 들어오는 연기가 줄어 숨을 고를 수 있었습니다.',body:1,src:'산불이 주택가로 번지면 문과 창문을 닫으라고 안내합니다.'},
   {t:'물병에 물을 더 받는다',r:'물 1L를 더 챙겼습니다. 창틈으로 탄내가 들어옵니다.',water:1}]},
  {pic:'fire',t:'대피하라는 문자가 왔습니다',d:'재가 눈처럼 날립니다. 옆집은 아직 불이 켜져 있습니다.',ch:[
-  {t:'옆집 문을 두드리고 함께 나선다',r:'문자를 못 본 어르신과 함께 나왔습니다. 차를 얻어 타 힘을 아꼈습니다.',body:1,src:'대피하지 않은 사람이 있을 수 있으니 옆집을 확인하고 위험을 알리라고 안내합니다.'},
+  {t:'나가는 길에 옆집에도 알린다',r:'문자를 못 본 어르신과 함께 바로 빠져나왔습니다.',src:'대피하지 않은 사람이 있을 수 있으니 옆집을 확인하고 위험을 알리라고 안내합니다.'},
   {t:'가방만 메고 바로 나선다',r:'늦지 않게 골목을 빠져나왔습니다.'},
   {t:'남아서 지붕에 물을 뿌린다',bad:1,r:'불티가 순식간에 담을 넘었습니다. 겨우 빠져나왔습니다.',body:-2,water:-1,src:'대피령이 내려지면 공무원의 지시에 따라 대피하라고 안내합니다.'}]},
- {pic:'fire',t:'연기가 길을 덮었습니다',d:'앞이 흐리고 목이 따갑습니다. 100미터쯤 지나야 합니다.',ch:[
-  {t:'화재 대피용 마스크를 쓴다',need:'smoke',r:'기침 없이 연기를 지났습니다.',body:1},
-  {t:'일반 마스크를 쓴다',need:'mask',r:'굵은 재는 막았습니다. 연기까지 막지는 못해 서둘러 지나왔습니다.'},
-  {t:'수건에 물을 적셔 입을 가린다',r:'조금 낫지만 마실 물을 썼습니다.',water:-.5},
-  {t:'숨을 참고 뛴다',bad:1,r:'중간에 숨이 터져 연기를 크게 마셨습니다.',body:-2}]},
+ {pic:'fire',t:'연기가 대피로를 덮었습니다',d:'앞이 잘 보이지 않고 목이 따갑습니다. 어떻게 할까요?',ch:[
+  {t:'화재 대피용 마스크를 쓰고 다른 길로 돌아간다',need:'smoke',r:'연기를 덜 마시며 안내받은 길로 돌아갔습니다. 이 마스크가 있어도 짙은 연기 속으로는 들어가지 않습니다.',src:'대피령이 내려지면 공무원의 지시에 따라 대피하라고 안내합니다.'},
+  {t:'일반 마스크를 쓰고 다른 길로 돌아간다',need:'mask',r:'날리는 재를 막으며 안내받은 길로 돌아갔습니다. 일반 마스크는 연기까지 막지는 못합니다.'},
+  {t:'안내를 듣고 다른 길로 돌아간다',r:'연기는 피했지만 목이 따가워 물을 마셨습니다.',water:-.5},
+  {t:'연기 없는 곳에서 119에 위치를 알린다',r:'전화로 위치를 알리고, 안내받은 길로 빠져나왔습니다.',batt:-1},
+  {t:'마스크를 믿고 연기 속으로 들어간다',bad:1,r:'앞이 보이지 않아 되돌아 나왔습니다. 그사이 연기를 많이 마셨습니다.',body:-2}]},
  {pic:'fire',t:'대피소까지 걸어가야 합니다',d:'차가 막혀 움직이지 않습니다. 길은 두 개입니다.',ch:[
   {t:'산등성이 지름길로 간다',sub:'10분',bad:1,r:'불이 아래에서 치고 올라왔습니다. 되돌아 뛰었습니다.',body:-2,src:'산불보다 높은 곳은 피하고, 산에서 멀리 떨어진 논밭이나 학교로 가라고 안내합니다.'},
   {t:'논길로 돌아간다',sub:'40분',walk:1,alt:'shoes',r:'발이 편한 신발 덕분에 쉬지 않고 걸었습니다.',no:'급히 신고 나온 신발에 뒤꿈치가 까졌습니다.',nob:-1}]},
  {pic:'gym',t:'눈이 따가워 뜰 수 없습니다',d:'재가 들어갔습니다. 비비고 싶지만 참아야 합니다.',ch:[
-  {t:'인공눈물을 넣는다',need:'tears',r:'재가 씻겨 나왔습니다. 옆 사람에게도 건넸습니다.'},
+  {t:'인공눈물을 넣는다',need:'tears',r:'재가 씻겨 나왔습니다. 쓰던 안약은 다른 사람과 나눠 쓰지 않습니다.'},
   {t:'다음부터 쓰려고 수경을 꺼낸다',need:'goggle',r:'다들 웃었지만, 재가 날리는 마당에서 혼자 눈을 뜰 수 있었습니다.'},
   {t:'마실 물로 씻는다',r:'시원해졌지만 물 0.5L를 썼습니다.',water:-.5},
   {t:'눈을 비빈다',bad:1,r:'더 따갑고 빨개졌습니다.',body:-1}]},
@@ -411,13 +412,14 @@ const DRUG=['aid','pain','tears'], GE='https://www.genrank.com/ko-kr/e/';
 const goods=(k,ai)=>{const g=G[k];if(!g)return null;const own=ai&&g[3]?.[ai],x=own||g[2][0];return x&&{n:x[0],e:x[1],own:!!own,q:g[0],label:g[1]}};
 const buy=x=>`<a href="${SHOP+encodeURIComponent(x.n)}">쇼핑에서 찾기</a>`;
 // 재난마다 꼭 쓰는 물건 가운데 AI가 가장 적게 말한 것 하나를 끝 화면에 크게 보여 준다
-const FACT={t:[['toilet','물이 끊긴 화장실에서 쓸'],['raincoat','비바람 속을 걸을 때 입을'],['docs','휴대폰이 꺼졌을 때 나를 증명할']],q:[['helmet','떨어지는 것에서 머리를 지킬'],['gloves','깨진 유리를 치울 때 낄'],['whistle','갇혔을 때 위치를 알릴']],f:[['shoes','대피소까지 걸어갈 때 신을'],['smoke','연기 속에서 숨을 지킬'],['mask','날리는 재를 막을'],['docs','급히 나온 뒤 나를 증명할']]};
-const fact=()=>{const [k,use]=[...FACT[S.dz]].sort((a,b)=>cnt(a[0])-cnt(b[0]))[0],n=cnt(k);return `<div class="fact"><div class="bags" role="img" aria-label="AI 6곳 중 ${n}곳">${B.map(b=>`<svg viewBox="0 0 84 96" class="${b.has.includes(k)?'':'off'}">${bag(b.c)}</svg>`).join('')}</div><p>이번 재난에서 놓치기 쉬운 물건</p><p class="big">${NAME(k)}</p><p>${use} 물건입니다. AI 6곳 중 ${n?`${n}곳만 권했습니다`:'권한 곳이 아직 없습니다'}.${k in I?' 구청 안내에는 있으니 함께 챙겨 보세요.':''} <a href="${Q}">${WEEK} 답 보기</a></p></div>`};
+const FACT={t:[['toilet','물이 끊긴 화장실에서 쓸'],['raincoat','비바람 속을 걸을 때 입을'],['docs','휴대폰이 꺼졌을 때 나를 증명할']],q:[['helmet','떨어지는 것에서 머리를 지킬'],['gloves','깨진 유리를 치울 때 낄'],['whistle','갇혔을 때 위치를 알릴']],f:[['shoes','대피소까지 걸어갈 때 신을'],['smoke','대피하면서 연기를 덜 마시게 도와줄'],['mask','날리는 재를 막을'],['docs','급히 나온 뒤 나를 증명할']]};
+const fact=()=>{const [k,use]=[...FACT[S.dz]].sort((a,b)=>cnt(a[0])-cnt(b[0]))[0],n=cnt(k);return `<div class="fact"><div class="bags" role="img" aria-label="AI 6곳 중 ${n}곳">${B.map(b=>`<svg viewBox="0 0 84 96" class="${b.has.includes(k)?'':'off'}">${bag(b.c)}</svg>`).join('')}</div><p>${any(k)?'놓치기 쉬운데 잘 챙겼습니다':'우리 가방에 없었습니다'}</p><p class="big">${NAME(k)}</p><p>${use} 물건입니다. AI 6곳 중 ${n?`${n}곳만 권했습니다`:'권한 곳이 아직 없습니다'}.${k in I?' 구청 안내에는 있습니다.':''}</p><p class="wk">${WEEK} 주, 생존 가방 답 6편. <a href="${Q}">원문</a> 재난마다 살펴볼 물건은 게임이 골랐습니다.</p></div>`};
 const names=k=>{const g=G[k];return g?`<p class="note">AI가 자주 말한 ${g[1]}: ${g[2].map(x=>DRUG.includes(k)?x[0]:`<a href="${SHOP+encodeURIComponent(x[0])}">${x[0]}</a>`).join(', ')}. <a href="${GQ+g[0]}">GenRank에서 보기</a>${DRUG.includes(k)?' 약은 약사와 상의하세요.':''}</p>`:''};
 const tip=k=>!S.hint?'':`<span class="tips">${k in X?'<small>우리 상황</small>':k==='water'||cnt(k)?`<a href="${Q}">AI ${k==='water'?6:cnt(k)}곳 추천</a>`:`<a class="no" href="${Q}">AI 추천 없음</a>`}${k==='candle'?'<small class="no">주의할 물건</small>':''}</span>`;
 const stepper=(l,v,a)=>`<div class="step"><button data-a="${a}-" aria-label="${l} 줄이기">-</button><b>${v}</b><button data-a="${a}+" aria-label="${l} 늘리기">+</button></div>`;
 const cap=m=>`${wt(m)} / ${m.lim}kg`;
 const total=()=>won(mem().reduce((a,m)=>a+wt(m),0));
+const BQ=GR.qs.find(q=>Q.endsWith(q.slug));
 // 방재용품 질문 4개의 답에서 '찾는 연습'과 '두는 곳'을 센 결과. scripts/fetch_genrank.py가 매주 다시 센다
 const D0=GR.drill, DR=['light','aid','mask','power','radio','whistle'];
 const six=x=>`<span class="dots" aria-hidden="true">${B.map(b=>`<svg viewBox="0 0 84 96" class="${(Array.isArray(x)?x.includes(b.ai):b.has.includes(x))?'':'off'}">${bag(b.c)}</svg>`).join('')}</span>`;
@@ -429,16 +431,19 @@ const board=()=>{const R=DR.filter(k=>rec(k).length);return `<h2>우리 집 기�
 const todo=(k,n=1)=>{if(k&&TASK.includes(k))H.ms[n]=k;return `<div class="todo"><div class="send"><label for="ms${n}">${S.n>1||H.n>1?nm(n):'가족'}</label><select id="ms${n}" data-m="${n}">${TASK.map(x=>`<option value="${x}" ${x===H.ms[n]?'selected':''}>${NAME(x)}</option>`).join('')}</select><button data-a="task" data-k="${n}">찾기 임무 보내기</button></div>${S.hm?`<p role="status"><b>${S.hm}</b></p>`:''}<div class="send plan"><label for="nx">다음 연습</label><input type="date" id="nx" min="${today()}" value="${H.nx>today()?H.nx:day(30)}"><button data-a="plan">달력에 넣기</button></div><p id="plm" role="status" class="note"></p></div>`};
 // 실제 재난에서 벌어진 일 옆에 AI의 답을 놓는다. 개수는 매주 새 답에서 다시 센다
 const HIN='https://www.khan.co.kr/article/202209080745001', TFD='https://www.tfd.metro.tokyo.lg.jp/content/000010466.pdf', GDL='https://gangdong.go.kr/web/newportal/contents/gdp_005_006_004_001_002';
-const twist=()=>`<section class="in twist"><h2>실제 재난을 보면 더 챙길 것이 보입니다</h2><div class="pair"><div>${spr('helmet')}<p><b class="big">다친 사람의 약 30~50%</b>최근 일본 지진에서 넘어지거나 떨어지거나 움직인 가구 때문에 다쳤습니다. <a href="${TFD}">도쿄소방청</a></p><p class="ans">머리를 지킬 헬멧을 권한 AI <b data-n="helmet">${cnt('helmet')}곳</b></p><p><a href="${GDL}">구청 목록</a>에는 헬멧이 있습니다.</p></div><div>${spr('light')}<p><b class="big">8만 9,743가구</b>2022년 태풍 힌남노 때 전기가 끊긴 집입니다. <a href="${HIN}">경향신문</a></p><p class="ans">손전등을 미리 찾아보라고 권한 AI <b data-n="who">${D0.who.length}곳</b></p><p>챙기라고 권한 AI는 <b data-n="light">${cnt('light')}곳</b>입니다.</p></div></div><p class="why">AI에게는 챙길 물건을 물었으니 연습 이야기는 빠질 수 있습니다. GenRank.com에 모인 답을 견주어 보고 찾은 빈틈입니다.</p></section>`;
+const twist=()=>`<section class="in twist"><h2>실제 재난을 보면 더 챙길 것이 보입니다</h2><div class="pair"><div>${spr('helmet')}<p><b class="big">다친 사람의 약 30~50%</b>최근 일본 지진에서 넘어지거나 떨어지거나 움직인 가구 때문에 다쳤습니다. <a href="${TFD}">도쿄소방청</a></p><p class="ans">헬멧을 권한 AI <b data-n="helmet">${cnt('helmet')}곳</b></p><p><a href="${GDL}">구청 목록</a>에는 있습니다. 가구도 벽에 고정해 두세요.</p></div><div>${spr('light')}<p><b class="big">8만 9,743가구</b>2022년 태풍 힌남노 때 전기가 끊긴 집입니다. <a href="${HIN}">경향신문</a></p><p class="ans">손전등을 미리 찾아보라고 권한 AI <b data-n="who">${D0.who.length}곳</b></p><p>손전등이나 랜턴을 챙기라고 한 AI는 <b data-n="light">${cnt('light')}곳</b>입니다.</p></div></div><p class="why">GenRank.com에 모인 생존 가방 답 6편을 견주어 찾은 빈틈입니다. (${WEEK} 주)</p></section>`;
+// 첫 화면의 숫자를 AI마다 어떤 말에서 셌는지 보여 준다. 매주 새 답에서 다시 뽑는다
+const proof=()=>`<details class="proof" id="o-proof"><summary>AI마다 뭐라고 했을까요?</summary><ul>${B.map(b=>`<li><b>${b.ai}</b><span>${b.lampq?`"${b.lampq}"`:'조명을 말하지 않음'}</span><small>찾는 연습 ${b.drill?'권함':'없음'}</small></li>`).join('')}</ul><p class="note">「${BQ.text}」의 답에서 뽑은 말입니다. 챙길 물건을 물었으니 연습 이야기는 빠질 수 있습니다. 다른 방재용품 질문까지 모두 <span data-n="all">${D0.answers}편</span>을 봐도 찾는 연습을 권한 답은 <span data-n="said">${D0.said}편</span>이었습니다. 원문: ${D0.qs.slice(1).map((q,i)=>`<a href="${GQ+q}">${['방연 마스크','소화기','화재 감지기'][i]}</a>`).join(', ')}</p></details>`;
 const V={
 intro:()=>`<div class="cover">${svg('hero')}<h1><span>이번 생에</span> <span>재난은</span> <span>처음이라</span></h1><p class="cap">한밤중, 온 집이 캄캄해졌다</p></div><div class="in first">
-<p class="ask">GenRank.com에서 AI 6곳의 답을 모아 봤습니다</p><div class="gap"><div class="line"><p>손전등을 챙기라는 조언</p>${six('light')}<b data-n="light">${cnt('light')}곳</b></div><div class="line zero"><p>어디 있는지 미리 찾아보라는 조언</p>${six(D0.who)}<b data-n="who">${D0.who.length}곳</b></div></div>
-<p class="proof"><b>근거</b> 방재용품 답 <b data-n="ans">${D0.answers}편</b> 중 찾는 연습까지 권한 답은 <b data-n="said">${D0.said}편</b>입니다. (${WEEK} 주) <span>원문: ${D0.qs.map((q,i)=>`<a href="${GQ+q}">${['생존 가방','방연 마스크','소화기','화재 감지기'][i]}</a>`).join(', ')}</span></p>
-<p class="lead">그 연습, 여기서 해 보세요. 진짜 손전등을 찾아 휴대폰에 비추면 만화 속 방에 불이 켜집니다.</p>
-<button class="go" data-a="drill" data-k="light">지금 손전등 찾기</button><button class="alt" data-a="who">가방 싸고 72시간 버티기</button><p class="note">손전등을 찾은 시간은 게임 속 우리 가족의 체력이 됩니다.</p></div>
+<h2 class="aim">우리 집 비상 가방으로 72시간을 버틸 수 있을까요?</h2>
+<div class="gap"><div class="line"><p>손전등이나 랜턴을 챙기라고 한 AI</p>${six('light')}<b data-n="light">${cnt('light')}곳</b></div><div class="line zero"><p>집에서 미리 찾아보라고 한 AI</p>${six(D0.who)}<b data-n="who">${D0.who.length}곳</b></div></div>
+<p class="wk">${WEEK} 주, GenRank.com의 생존 가방 답 <b data-n="ans">${BQ.answers}편</b>. <a href="${Q}">원문</a></p>
+<button class="go" data-a="drill" data-k="light">지금 손전등 찾기<small>찾아서 비추면 만화 속 방에 불이 켜집니다</small></button><button class="alt" data-a="who">가방 싸고 72시간 버티기<small>가족과 겪어 보고, 빠뜨린 물건을 찾습니다</small></button>
+<p class="note">손전등이나 카메라가 없어도 할 수 있습니다. 손전등을 1분 안에 찾으면 게임에서 체력이 1칸 늘어납니다.</p>${proof()}</div>
 ${twist()}<div class="in pale board">${board()}<button class="alt" data-a="home">${H.have.length?`우리 집 가방 이어서 점검하기 (${H.have.length}가지 있음)`:'우리 집에 있는 것부터 점검하기'}</button>${why()}</div>`,
 done:()=>{const {k,s,cmp}=S.dn,rest=DR.filter(x=>x!==k);return `<div class="who won"><p>진짜 우리 집에서</p><h1 class="big">${s?`${NAME(k)} ${took(s)}`:`${jo(NAME(k),'을','를')} 못 찾았습니다`}</h1><p>${s?(cmp.trim()||(s<=60?'1분 안에 찾았습니다.':'1분을 넘겼습니다. 자리를 정해 두면 다음에는 빨라집니다.')):'지금 가족과 함께 찾아서 자리를 정해 두세요.'}</p></div><div class="in pale">
-<p>AI 6곳 중 ${D0.place}곳은 비상 가방을 <b>현관이나 신발장 근처</b>에 두라고 했습니다. <a href="${Q}">AI의 답 보기</a></p>
+<p>AI 6곳 중 ${D0.place}곳은 비상 가방을 <b>현관이나 신발장 근처</b>에 두라고 권했습니다. <span class="wk">${WEEK} 주, 생존 가방 답 6편. <a href="${Q}">원문</a></span></p>
 <h2>이어서 할 일</h2>${todo(k)}
 <button class="go" data-a="carry">${s?`이 ${NAME(k)} 넣고 72시간 버티기`:'가방 싸고 72시간 버티기'}</button>
 <details id="o-rest"><summary>다른 물건도 찾아보기</summary><div class="tog fold2">${rest.map(k=>`<button data-a="drill" data-k="${k}">${NAME(k)}<small>${last(k)?.s?`지난 기록 ${took(last(k).s)}`:last(k)?'지난번에 못 찾음':'아직 기록 없음'}</small></button>`).join('')}</div></details><button class="alt" data-a="intro">처음 화면으로</button></div>`},
@@ -456,7 +461,7 @@ const chip=(k,l)=>{const to=giveTo(k);return `<span class="chip"><button data-a=
 return `<div class="top"><h2>${['무엇을 챙길까요?','가방을 보완했습니다','우리 집 가방','다시 싸 볼까요?',`${S.bagAI}의 가방`][S.better||0]}</h2><span class="big">${fam?`${S.n}명`:wt(C)+'kg'}</span></div>
 ${fam?`<div class="fam" role="group" aria-label="누구 가방에 넣을까요">${mem().map((m,i)=>`<button data-a="cur" data-k="${i}" aria-pressed="${i===S.cur}"><svg viewBox="-86 -166 172 176" aria-hidden="true">${one(i,0,0,1,S.c,0)}</svg><b>${nm(i)}</b><span class="${wt(m)>m.lim?'hot':''}">${cap(m)}</span></button>`).join('')}</div>`:''}
 <div class="rooms" role="group" aria-label="방 옮기기">${ROOM.map((x,i)=>`<button data-a="room" data-k="${i}" aria-pressed="${i===S.room}">${x[0]}</button>`).join('')}</div>
-<div class="room" style="background:${R[1]}">${list.map(card).join('')}</div>
+${S.hint?`<p class="wkbar">AI 추천은 ${WEEK} 주의 답입니다. <a href="${Q}">원문</a></p>`:''}<div class="room" style="background:${R[1]}">${list.map(card).join('')}</div>
 <div class="in pale"><p role="status" class="said">${S.said||(fam?'물건을 누르면 가방에 들어갑니다. 손전등처럼 함께 쓰는 것은 위에서 고른 사람이 듭니다.':'물건을 누르면 가방에 들어갑니다. 시간제한은 없습니다.')}</p>
 <div class="row"><h3>${fam?`${nm(S.cur)}의 가방`:'내 가방'} ${wt(C)}kg</h3><p>${C.lim}kg이 넘으면 지칩니다</p></div><div class="load"><i style="width:${Math.min(100,wt(C)/top(C)*100)}%"></i><b style="left:${C.lim/top(C)*100}%"></b></div>
 ${C.has.length||C.w?`<details id="o-bag" ${wt(C)>C.lim?'open':''}><summary>가방에 든 것 ${C.has.length+(C.w?1:0)}가지 <small>빼거나 넘기기</small></summary><div class="chips">${C.w?chip('water',`물 ${C.w}L`):''}${C.has.map(k=>chip(k,NAME(k)+(k==='food'?` ${C.f}일치`:''))).join('')}</div></details>`:''}

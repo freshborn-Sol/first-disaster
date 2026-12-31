@@ -71,7 +71,7 @@ OWN = ("pad", "baby", "pet")
 KIRI = "http://www.kiri.or.kr/pdf/%EC%97%B0%EA%B5%AC%EC%9E%90%EB%A3%8C/%EC%97%B0%EA%B5%AC%EB%B3%B4%EA%B3%A0%EC%84%9C/nre2024-16_3.pdf"
 # 재난: 주소, 이름, 고른 근거, 근거 링크, 행동요령 링크, 먼저 챙길 물건
 DIS = [
-    ("typhoon", "태풍·호우", "2013~2022년 자연재난 재산피해의 93%가 태풍과 호우였습니다.", KIRI, "https://www.weather.go.kr/w/hazard/typhoon/safety-guide.do", "나가기 전에 화분을 들여놓고 창문을 잠급니다. 정전되면 양초 대신 손전등을 씁니다.", "water food light battery radio power raincoat clothes blanket toilet"),
+    ("typhoon", "태풍·호우", "2013~2022년 자연재난 재산피해의 약 93%가 태풍과 호우였습니다. 보고서 표의 10년 평균으로 계산한 값입니다.", KIRI, "https://www.weather.go.kr/w/hazard/typhoon/safety-guide.do", "나가기 전에 화분을 들여놓고 창문을 잠급니다. 정전되면 양초 대신 손전등을 씁니다.", "water food light battery radio power raincoat clothes blanket toilet"),
     ("earthquake", "지진", "2017년 규모 5.4 포항 지진으로 1,797명이 집을 떠났습니다.", "https://www.koreajoongangdaily.com/korea/pohang-quake-leaves-1797-people-displaced/10213065", "https://www.incheon.go.kr/safe/SAFE020106", "흔들릴 때는 탁자 아래에서 머리를 보호하고, 멈추면 계단으로 나갑니다.", "water food light radio aid helmet gloves whistle mask shoes"),
     ("wildfire", "산불", "2025년 3월 산불로 75명이 죽거나 다쳤고, 3월 30일까지 5,581명이 집에 돌아가지 못했습니다.", "https://www.newsis.com/view/NISX20250330_0003119114", "https://www.yeonsu.go.kr/safety/cyber/act/fire_forest.asp", "문과 창문을 닫고 옆집에 알린 뒤, 산에서 먼 논밭이나 학교로 갑니다. 불보다 높은 곳은 피합니다.", "water food light radio power smoke mask tears clothes meds docs"),
 ]
@@ -136,8 +136,10 @@ shutil.copy(ROOT / "data" / "genrank.json", DIST / "data" / "genrank.json")
 
 intro = (ROOT / "src" / "intro.html").read_text("utf-8").replace("{{WEEK}}", WEEK)
 # 첫 화면의 숫자도 이번 주 자료로 바꾼다. 자바스크립트가 돌기 전에도 맞는 숫자가 보인다
-for key, val in {"light": f"{sum('light' in b['has'] for b in D['bags'])}곳", "who": f"{len(D['drill']['who'])}곳", "ans": f"{D['drill']['answers']}편", "said": f"{D['drill']['said']}편", "helmet": f"{sum('helmet' in b['has'] for b in D['bags'])}곳"}.items():
+for key, val in {"light": f"{sum('light' in b['has'] for b in D['bags'])}곳", "who": f"{len(D['drill']['who'])}곳", "ans": f"{len(D['bags'])}편", "all": f"{D['drill']['answers']}편", "said": f"{D['drill']['said']}편", "helmet": f"{sum('helmet' in b['has'] for b in D['bags'])}곳"}.items():
     intro = re.sub(rf'(data-n="{key}">)[^<]*', rf"\g<1>{val}", intro)
+said6 = "".join(f'<li><b>{e(b["ai"])}</b><span>{chr(34) + e(b["lampq"]) + chr(34) if b.get("lampq") else "조명을 말하지 않음"}</span><small>찾는 연습 {"권함" if b.get("drill") else "없음"}</small></li>' for b in D["bags"])
+intro = re.sub(r'(<details class="proof".*?<ul>).*?(</ul>)', lambda m: m[1] + said6 + m[2], intro, count=1, flags=re.S)
 page("", f"{NAME} | 72시간 비상 가방 게임", "지금 정전되면 손전등을 찾을 수 있나요? 가족과 비상 가방을 싸고, 진짜 집에서 물건을 찾아오며 태풍, 지진, 산불의 72시간을 겪어 보세요. 무엇을 더 챙길지 알려 줍니다.",
      f'<main id="app" tabindex="-1">{intro}</main><noscript><p class="page">게임을 하려면 브라우저에서 자바스크립트를 켜 주세요. 물건별 안내는 아래에서 바로 읽을 수 있습니다.</p></noscript>', "", f'<script src="game.js?v={ver("game.js")}" defer></script>')
 

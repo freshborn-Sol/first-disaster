@@ -16,6 +16,30 @@ SAFETY = [BAG, "fire-escape-smoke-masks", "home-fire-extinguishers", "home-fire-
 # 있는지가 아니라 찾을 수 있는지를 연습하라는 말
 DRILL = r"찾[^\n.]{0,20}(연습|훈련)|(연습|훈련)[^\n.]{0,20}(찾|꺼내)|(어두운|불을 끄고|정전)[^\n.]{0,20}찾아\s*보|찾는\s*데\s*걸리|시간을\s*재"
 PLACE = r"현관|신발장"
+LAMP = r"손전등|헤드랜턴|헤드램프|랜턴|플래시"
+NOT = r"[^\n.]{0,12}(대신|말고|없어도|빼도|빼세요)"  # 물건 이름 바로 뒤에 오면 챙기라는 말이 아니다
+
+
+# 완제품 세트에 들어 있다는 소개는 그 물건을 권한 말로 세지 않는다
+def NOSET(t):
+    return "\n".join(x for x in t.split("\n") if "세트" not in x)
+
+
+def says(p, t):
+    """물건을 챙기라고 한 글인지 본다. 대신하거나 빼라는 말은 세지 않는다."""
+    return re.search(rf"(?:{p})(?!{NOT})", t)
+
+
+def quote(p, t):
+    """근거로 보여 줄 짧은 글. 그 말이 든 줄 가운데 가장 짧은 것에서 앞뒤를 조금만 남긴다."""
+    lines = [re.sub(r"[|#]+|\[\d+\]", " ", x.replace("*", "")) for x in re.split(r"\n|(?<=[.!?])\s", t) if says(p, x)]
+    if not lines:
+        return ""
+    x = re.sub(r"\s+", " ", min(lines, key=len)).strip(" -")
+    i = re.search(p, x).start()
+    a, b = max(0, i - 22), min(len(x), i + 34)
+    return ("…" if a else "") + x[a:b].strip() + ("…" if b < len(x) else "")
+
 ITEMS = {  # 물건: (GenRank.com 질문, 화면에 쓰는 이름)
     "water": ("small-bottled-water-guests", "생수"), "power": ("power-banks-ko", "보조배터리"),
     "aid": ("over-counter-medicines-family-medicine-cabinet-ko", "가정 상비약"), "tool": ("home-tools-best-multi-tool", "멀티툴"),
@@ -104,7 +128,9 @@ def build(res):
         t = r["response_text"]
         d = water(t)
         bags.append({"ai": a[1], "sh": a[2], "c": a[3], "w": min(9, round((d[1] if d else 2 / 3) * 3)), "said": ("하루 " + "~".join(f"{x:g}L" for x in dict.fromkeys(d))) if d else "",
-                     "has": [k for k, p in WORDS.items() if re.search(p, t)], "f": 6})
+                     "has": [k for k, p in WORDS.items() if says(p, NOSET(t) if k == "smoke" else t)], "f": 6,
+                     # 화면의 '근거 보기'에 쓰는 자료: 말한 조명의 이름, 두라고 한 곳, 찾는 연습
+                     "lamp": list(dict.fromkeys(re.findall(LAMP, t))), "lampq": quote(LAMP, t), "placeq": quote(PLACE, t), "drill": bool(re.search(DRILL, t))})
     out = {}
     for k, (slug, label) in ITEMS.items():
         if slug not in by:

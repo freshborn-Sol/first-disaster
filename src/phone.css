@@ -2,12 +2,13 @@
    잰 결과는 docs/phone-check.md, 다시 재는 법은 node scripts/measure_phone.js */
 @media (max-width:699px) {
   /* 첫 화면: 그림을 낮추고 글을 줄여 시작 버튼이 바로 보이게 한다 */
-  .proof{font-size:13px;line-height:1.5;padding:2px 0 2px 10px}
-  .first{gap:11px}
-  .first .lead{font-size:16px;line-height:1.4;margin:0}
-  .first .line{padding:7px 0}
-  .cover .pic{aspect-ratio:760/500;height:auto}
-  .cover h1{font-size:min(13.4vw,15vh)}
+  .first{gap:10px;padding-top:14px}
+  .first .line{padding:5px 0}
+  .first .line b{font-size:40px}
+  .dots svg{width:20px;height:23px}
+  .wk{font-size:13px}
+  .cover .pic{width:100%;height:clamp(150px,29vh,300px);aspect-ratio:auto}
+  .cover h1{font-size:min(13.4vw,10.4vh)}
   .cover .cap{display:none}
   /* 엄지로 누르는 곳은 44px 이상, 입력 칸은 확대되지 않게 16px 이상 */
   button, select, input[type=date], summary { min-height:44px }
@@ -18,7 +19,11 @@
 @media (max-width:420px) {
   .todo .send{grid-template-columns:1fr auto}.todo .send label{grid-column:1/-1;margin-bottom:-6px}
 }
-/* 좁은 휴대폰에서도 시작 버튼이 첫 화면에 들어오게 표지를 낮춘다 */
-@media (max-width:374px) {
-  .cover .pic{aspect-ratio:760/455}
+/* 아주 낮은 화면에서는 버튼 속 설명을 숨겨 두 버튼이 모두 보이게 한다 */
+@media (max-width:699px) and (max-height:620px) {
+  .first button small{display:none}
+  .first .go,.first .alt{min-height:46px;padding:7px 14px}
+  .first{gap:8px;padding-top:11px}
+  .aim{font-size:20px}
+  .dots{display:none}
 }

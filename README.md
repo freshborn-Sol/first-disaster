@@ -1,6 +1,6 @@
 # 이번 생에 재난은 처음이라
 
-GenRank.com에서 AI 6곳의 답을 모아 보니, 6곳 모두 비상 가방에 손전등을 챙기라고 권했습니다. 그런데 **그 손전등을 집에서 미리 찾아보라는 조언은 아직 없었습니다.** 그 빈틈을 채우려고 만들었습니다. 정전된 밤에 우리 집 손전등을 몇 초 만에 찾는지 재고, 비상 가방을 처음 싸는 사람과 가족이 72시간을 미리 겪어 보는 웹 게임입니다.
+GenRank.com에서 AI 6곳의 답을 모아 보니, 6곳 모두 비상 가방에 손전등이나 랜턴을 챙기라고 권했습니다. 그런데 **그 손전등을 집에서 미리 찾아보라는 조언은 아직 없었습니다.** 그 빈틈을 채우려고 만들었습니다. 정전된 밤에 우리 집 손전등을 몇 초 만에 찾는지 재고, 비상 가방을 처음 싸는 사람과 가족이 72시간을 미리 겪어 보는 웹 게임입니다.
 
 작품: https://freshborn-sol.github.io/first-disaster/
 
@@ -16,12 +16,12 @@ GenRank.com에서 AI 6곳의 답을 모아 보니, 6곳 모두 비상 가방에 
 
 | 화면 크기 | 가로 넘침 | 가장 작은 버튼 | 가장 작은 글씨 | 시작 버튼 아래 끝 |
 |---|---|---|---|---|
-| 320x568 | 0px | 44px | 13px | 630px (조금 내려야 보임) |
-| 360x640 | 0px | 44px | 13px | 637px (바로 보임) |
-| 375x667 | 0px | 44px | 13px | 625px (바로 보임) |
-| 390x664 | 0px | 44px | 13px | 635px (바로 보임) |
-| 412x732 | 0px | 44px | 13px | 627px (바로 보임) |
-| 430x740 | 0px | 44px | 13px | 644px (바로 보임) |
+| 320x568 | 0px | 44px | 13px | 452px (바로 보임) |
+| 360x640 | 0px | 44px | 13px | 522px (바로 보임) |
+| 375x667 | 0px | 44px | 13px | 532px (바로 보임) |
+| 390x664 | 0px | 44px | 13px | 513px (바로 보임) |
+| 412x732 | 0px | 44px | 13px | 536px (바로 보임) |
+| 430x740 | 0px | 44px | 13px | 541px (바로 보임) |
 
 | 태블릿 (820px) | 컴퓨터 (1366px) |
 |---|---|
@@ -34,12 +34,12 @@ GenRank.com에서 AI 6곳의 답을 모아 보니, 6곳 모두 비상 가방에 
 |---|---|
 | 매주 자료를 다시 받는 예약 (일요일 12:00, 월요일 09:00) | [`.github/workflows/site.yml` 5번째 줄](.github/workflows/site.yml#L5-L7) |
 | 받은 자료를 저장하고 배포하는 단계 | [`.github/workflows/site.yml` 23번째 줄](.github/workflows/site.yml#L23-L41), [직접 실행해 성공한 기록](https://github.com/freshborn-Sol/first-disaster/actions/runs/52889422654) |
-| GenRank.com API 호출 | [`scripts/fetch_genrank.py`의 `get`](scripts/fetch_genrank.py#L49) |
-| "찾는 연습 0편"을 세는 규칙과 계산 | [`DRILL`](scripts/fetch_genrank.py#L17), [세는 곳](scripts/fetch_genrank.py#L128) |
-| 첫 화면의 숫자, 근거, 원문 링크 | [`src/game.js`의 `intro`](src/game.js#L434) |
-| 손전등 빛을 알아채는 카메라 | [`camOn`](src/game.js#L341) |
-| 실제 재난 자료와 AI의 답 | [`twist`](src/game.js#L432) |
-| 질문 27개의 쪽을 만드는 곳 | [`scripts/build.py`](scripts/build.py#L176), [예: 보조배터리 질문](https://freshborn-sol.github.io/first-disaster/question/power-banks-ko/) |
+| GenRank.com API 호출 | [`scripts/fetch_genrank.py`의 `get`](scripts/fetch_genrank.py#L73) |
+| "찾는 연습 0곳"을 세는 규칙과 계산 | [`DRILL`](scripts/fetch_genrank.py#L17), [세는 곳](scripts/fetch_genrank.py#L133) |
+| 첫 화면의 숫자, 근거, 원문 링크 | [`src/game.js`의 `intro`](src/game.js#L438), AI마다 한 말은 [`proof`](src/game.js#L436) |
+| 손전등 빛을 알아채는 카메라 | [`camOn`](src/game.js#L342) |
+| 실제 재난 자료와 AI의 답 | [`twist`](src/game.js#L434) |
+| 질문 27개의 쪽을 만드는 곳 | [`scripts/build.py`](scripts/build.py#L183), [예: 보조배터리 질문](https://freshborn-sol.github.io/first-disaster/question/power-banks-ko/) |
 | 휴대폰 배치 | [`src/phone.css`](src/phone.css), [폭별로 잰 결과](docs/phone-check.md) |
 | 태블릿, 컴퓨터 배치 | [700px부터](src/style.css#L122), [1040px부터](src/style.css#L130) |
 
@@ -47,16 +47,18 @@ GenRank.com에서 AI 6곳의 답을 모아 보니, 6곳 모두 비상 가방에 
 
 2026년 12월 27일 주에 GenRank.com 방재용품 카테고리의 질문 4개([생존 가방](https://www.genrank.com/ko-kr/q/disaster-survival-bags), [방연 마스크](https://www.genrank.com/ko-kr/q/fire-escape-smoke-masks), [소화기](https://www.genrank.com/ko-kr/q/home-fire-extinguishers), [화재 감지기](https://www.genrank.com/ko-kr/q/home-fire-detectors))에 AI 6곳이 단 답 24편을 모두 확인했습니다.
 
-- 생존 가방 답 6편 가운데 손전등을 챙기라고 한 답: **6편**
+- 생존 가방 답 6편 가운데 손전등이나 랜턴을 챙기라고 한 답: **6편** (손전등 5편, 랜턴 1편)
 - 가방을 현관이나 신발장 근처에 두라고 한 답: **4편**
-- 답 24편 가운데 집에서 물건을 찾아보는 연습을 권한 답: **0편**
+- 생존 가방 답 6편 가운데 집에서 물건을 찾아보는 연습을 권한 답: **0편** (다른 방재용품 질문까지 답 24편을 봐도 0편)
+
+첫 화면의 숫자는 모두 생존 가방 답 6편을 기준으로 셉니다. "AI마다 뭐라고 했을까요?"를 열면 AI마다 조명을 권한 문장이 보입니다.
 
 실제 재난 자료와 함께 보면 무엇을 더 챙길지 보입니다. AI에게는 챙길 물건을 물었으니 연습 이야기는 빠질 수 있습니다. 여러 AI의 답을 한곳에 모아 둔 GenRank.com 덕분에 찾을 수 있었던 빈틈입니다.
 
 | 실제 재난 | AI 6곳의 답 |
 |---|---|
 | 최근 일본 지진에서 다친 사람의 약 30~50%가 가구가 넘어지거나 떨어지거나 움직여 다침 ([도쿄소방청](https://www.tfd.metro.tokyo.lg.jp/content/000010466.pdf)) | 머리를 지킬 헬멧을 권한 곳 **0곳** (지자체 비상용품 목록에는 있음) |
-| 2022년 태풍 힌남노 때 8만 9,743가구 정전 ([경향신문](https://www.khan.co.kr/article/202209080745001)) | 손전등을 챙기라고 한 곳 6곳, 미리 찾아보라고 한 곳 **0곳** |
+| 2022년 태풍 힌남노 때 8만 9,743가구 정전 ([경향신문](https://www.khan.co.kr/article/202209080745001)) | 손전등이나 랜턴을 챙기라고 한 곳 6곳, 미리 찾아보라고 한 곳 **0곳** |
 
 일본 자료는 가구 때문에 다친 사람의 비율이며, 헬멧이 그 부상을 모두 막는다는 뜻은 아닙니다.
 
@@ -147,7 +149,7 @@ python3 scripts/fetch_genrank.py
 - [일본 총리관저 비축 안내](https://www.kantei.go.jp/jp/headline/bousai/sonae.html), [일본 내각부 고베 지진 자료](https://www.bousai.go.jp/kyoiku/kyokun/hanshin_awaji/download/pdf/1-4-1.pdf)
 - 멜 수 있는 무게: [고베시](https://www.city.kobe.lg.jp/documents/18487/bichiku.pdf), [나가노시](https://www.city.nagano.nagano.jp/n024000/contents/p000062.html), [니시노미야시](https://www.nishi.or.jp/kurashi/anshin/bosaijoho/kateinotaisaku/higoro.html) 비상 가방 안내 (남성 15kg, 여성 10kg)
 - 재난 세 가지를 고른 근거: [보험연구원 자연재난 피해 분석](http://www.kiri.or.kr/pdf/%EC%97%B0%EA%B5%AC%EC%9E%90%EB%A3%8C/%EC%97%B0%EA%B5%AC%EB%B3%B4%EA%B3%A0%EC%84%9C/nre2024-16_3.pdf), [포항 지진 이재민](https://www.koreajoongangdaily.com/korea/pohang-quake-leaves-1797-people-displaced/10213065), [2025년 3월 산불 피해](https://www.newsis.com/view/NISX20250330_0003119114)
-- [연수구 산불 행동요령](https://www.yeonsu.go.kr/safety/cyber/act/fire_forest.asp), 어린이 가방 무게는 [미국소아과학회](https://www.healthychildren.org/English/safety-prevention/at-play/pages/Backpack-Safety.aspx) 안내(몸무게의 15%)
+- [연수구 산불 행동요령](https://www.yeonsu.go.kr/safety/cyber/act/fire_forest.asp), 어린이 가방 무게는 [미국소아과학회](https://www.healthychildren.org/English/safety-prevention/at-play/pages/Backpack-Safety.aspx) 안내(몸무게의 15%). 산불 장면의 정답은 연기를 뚫는 것이 아니라 다른 길로 돌아가거나 119에 위치를 알리는 것입니다
 - 날씨 예보: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0)
 - 글꼴: Black Han Sans, IBM Plex Sans KR (Google Fonts, OFL)
 
