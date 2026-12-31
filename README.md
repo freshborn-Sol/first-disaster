@@ -41,7 +41,7 @@ GenRank.com에서 AI 6곳의 답을 모아 보니, 6곳 모두 비상 가방에 
 | 실제 재난 자료와 AI의 답 | [`twist`](src/game.js#L432) |
 | 질문 27개의 쪽을 만드는 곳 | [`scripts/build.py`](scripts/build.py#L176), [예: 보조배터리 질문](https://freshborn-sol.github.io/first-disaster/question/power-banks-ko/) |
 | 휴대폰 배치 | [`src/phone.css`](src/phone.css), [폭별로 잰 결과](docs/phone-check.md) |
-| 태블릿, 컴퓨터 배치 | [700px부터](src/style.css#L122), [1040px부터](src/style.css#L131) |
+| 태블릿, 컴퓨터 배치 | [700px부터](src/style.css#L122), [1040px부터](src/style.css#L130) |
 
 ## GenRank.com의 답에서 찾은 것
 
