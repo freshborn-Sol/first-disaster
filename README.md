@@ -16,7 +16,7 @@ GenRank.com에서 AI 6곳의 답을 모아 보니, 6곳 모두 비상 가방에 
 
 | 화면 크기 | 가로 넘침 | 가장 작은 버튼 | 가장 작은 글씨 | 시작 버튼 아래 끝 |
 |---|---|---|---|---|
-| 320x568 | 0px | 44px | 13px | 452px (바로 보임) |
+| 320x568 | 0px | 44px | 13px | 435px (바로 보임) |
 | 360x640 | 0px | 44px | 13px | 522px (바로 보임) |
 | 375x667 | 0px | 44px | 13px | 532px (바로 보임) |
 | 390x664 | 0px | 44px | 13px | 513px (바로 보임) |
@@ -34,13 +34,13 @@ GenRank.com에서 AI 6곳의 답을 모아 보니, 6곳 모두 비상 가방에 
 |---|---|
 | 매주 자료를 다시 받는 예약 (일요일 12:00, 월요일 09:00) | [`.github/workflows/site.yml` 5번째 줄](.github/workflows/site.yml#L5-L7) |
 | 받은 자료를 저장하고 배포하는 단계 | [`.github/workflows/site.yml` 23번째 줄](.github/workflows/site.yml#L23-L41), [직접 실행해 성공한 기록](https://github.com/freshborn-Sol/first-disaster/actions/runs/52889422654) |
-| GenRank.com API 호출 | [`scripts/fetch_genrank.py`의 `get`](scripts/fetch_genrank.py#L73) |
-| "찾는 연습 0곳"을 세는 규칙과 계산 | [`DRILL`](scripts/fetch_genrank.py#L17), [세는 곳](scripts/fetch_genrank.py#L133) |
-| 첫 화면의 숫자, 근거, 원문 링크 | [`src/game.js`의 `intro`](src/game.js#L442), AI마다 한 말은 [`proof`](src/game.js#L440) |
-| 손전등 빛을 알아채는 카메라 | [`camOn`](src/game.js#L345) |
-| 실제 재난 자료와 AI의 답 | [`twist`](src/game.js#L438) |
+| GenRank.com API 호출 | [`scripts/fetch_genrank.py`의 `get`](scripts/fetch_genrank.py#L96) |
+| "찾는 연습 0곳"을 세는 규칙과 계산 | [`DRILL`](scripts/fetch_genrank.py#L17), [세는 곳](scripts/fetch_genrank.py#L156) |
+| 첫 화면의 숫자, 근거, 원문 링크 | [`src/game.js`의 `intro`](src/game.js#L443), AI마다 한 말은 [`proof`](src/game.js#L441) |
+| 손전등 빛을 알아채는 카메라 | [`camOn`](src/game.js#L346) |
+| 실제 재난 자료와 AI의 답 | [`twist`](src/game.js#L439) |
 | 질문 27개의 쪽을 만드는 곳 | [`scripts/build.py`](scripts/build.py#L183), [예: 보조배터리 질문](https://freshborn-sol.github.io/first-disaster/question/power-banks-ko/) |
-| 위험한 선택이 안전한 선택보다 낫거나 같지 않은지 확인 | [`step`](src/game.js#L301), [`scripts/check_rules.js`](scripts/check_rules.js) (`node scripts/check_rules.js`) |
+| 위험한 선택이 안전한 선택보다 낫거나 같지 않은지 확인 | [`step`](src/game.js#L302), [`scripts/check_rules.js`](scripts/check_rules.js) (`node scripts/check_rules.js`) |
 | 휴대폰 배치 | [`src/phone.css`](src/phone.css), [폭별로 잰 결과](docs/phone-check.md) |
 | 태블릿, 컴퓨터 배치 | [700px부터](src/style.css#L122), [1040px부터](src/style.css#L130) |
 

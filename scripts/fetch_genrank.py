@@ -30,15 +30,38 @@ def says(p, t):
     return re.search(rf"(?:{p})(?!{NOT})", t)
 
 
-def quote(p, t):
-    """근거로 보여 줄 짧은 글. 그 말이 든 줄 가운데 가장 짧은 것에서 앞뒤를 조금만 남긴다."""
-    lines = [re.sub(r"[|#]+|\[\d+\]", " ", x.replace("*", "")) for x in re.split(r"\n|(?<=[.!?])\s", t) if says(p, x)]
-    if not lines:
+def quote(p, t, most=80):
+    """근거로 보여 줄 글. 그 말이 든 가장 짧은 문장이나 목록 한 줄을 통째로 쓴다.
+    표는 줄 이름과 그 말이 든 칸만 쓰고, most자를 넘으면 괄호 속 설명을 뺀 뒤 쉼표 단위로만 줄인다."""
+    out = []
+    for x in re.split(r"\n|(?<=[.!?])\s", t):
+        if not says(p, x):
+            continue
+        x = re.sub(r"\[\d+\]|[*#`]+", "", x)
+        cell = [c.strip() for c in x.split("|") if c.strip()]
+        if x.count("|") > 1:
+            hit = next((c for c in cell if re.search(p, c)), cell[0])
+            x = hit if hit == cell[0] else f"{cell[0]}: {hit}"
+        out.append(re.sub(r"\s+", " ", x).strip(" -|"))
+    if not out:
         return ""
-    x = re.sub(r"\s+", " ", min(lines, key=len)).strip(" -")
-    i = re.search(p, x).start()
-    a, b = max(0, i - 22), min(len(x), i + 34)
-    return ("…" if a else "") + x[a:b].strip() + ("…" if b < len(x) else "")
+    x = min(out, key=len)
+    if len(x) > most:
+        x = re.sub(r"\s*\([^()]*\)", "", x)
+    if len(x) <= most:
+        return x
+    part = re.split(r"(?<=,)\s+", x)
+    a = next((n for n, c in enumerate(part) if re.search(p, c)), 0)
+    b = a + 1
+    while a or b < len(part):  # 앞뒤 마디를 통째로 붙일 수 있을 때까지만 늘린다
+        if b < len(part) and len(" ".join(part[a:b + 1])) <= most:
+            b += 1
+        elif a and len(" ".join(part[a - 1:b])) <= most:
+            a -= 1
+        else:
+            break
+    return ("… " if a else "") + " ".join(part[a:b]).rstrip(",") + (" …" if b < len(part) else "")
+
 
 ITEMS = {  # 물건: (GenRank.com 질문, 화면에 쓰는 이름)
     "water": ("small-bottled-water-guests", "생수"), "power": ("power-banks-ko", "보조배터리"),

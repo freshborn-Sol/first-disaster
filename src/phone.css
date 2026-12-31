@@ -27,3 +27,10 @@
   .aim{font-size:20px}
   .dots{display:none}
 }
+/* 폭이 아주 좁으면 숫자 옆 글을 조금 줄여 낱말 하나만 다음 줄로 넘어가지 않게 한다 */
+@media (max-width:359px) {
+  .first .line{column-gap:6px}
+  .first .line p{font-size:15px;letter-spacing:-.4px}
+  .first .line b{font-size:34px}
+  .first .note{font-size:14px;line-height:1.4}
+}
