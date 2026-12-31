@@ -138,10 +138,29 @@ def build(res):
                     who_said.append(a[1])
     drill = {"qs": [s for s in SAFETY if s in by], "answers": answers, "said": said, "who": who_said,
              "place": sum(bool(re.search(PLACE, r["response_text"])) for r in bag["responses"] if r.get("status") == "ok")}
+    # 질문마다 따로 여는 쪽에 쓸 자료: 많은 AI가 말한 이름부터 다섯 개, AI마다 가장 먼저 꼽은 이름
+    of = {s: (k, label) for k, (s, label) in ITEMS.items()}
+    qs = []
+    for s, r in by.items():
+        title = {e["id"]: (short(e["name"]), e["slug"]) for e in r["entities"]}
+        model = {m["model_id"]: m for m in r["models"]}
+        ais, n, first = {}, {}, {}
+        for c in r["cells_4w"]["cells"]:
+            a = who(model.get(c["model_id"], {"model_id": c["model_id"]}))
+            i = c["entity_id"]
+            if not c["mentions"] or i not in title or not a:
+                continue
+            ais.setdefault(i, set()).add(a[1])
+            n[i] = n.get(i, 0) + c["mentions"]
+            first.setdefault(a[1], []).append((-c["mentions"], c["mean_rank"] or 99, title[i]))
+        ok = [x["response_text"] for x in r["responses"] if x.get("status") == "ok"]
+        qs.append({"slug": s, "text": r["question"]["text"], "item": of.get(s, ("", ""))[0], "from": r["cells_4w"]["from_week"], "to": r["cells_4w"]["to_week"],
+                   "answers": len(ok), "said": sum(bool(re.search(DRILL, t)) for t in ok),
+                   "top": [[*title[i], len(ais[i])] for i in sorted(ais, key=lambda i: (-len(ais[i]), -n[i]))[:5]], "first": {a: min(v)[2] for a, v in first.items()}})
     # 라면은 비상식량으로 알맞지 않다고 말한 AI
     noramen = [who(names.get(r["model_id"], {"model_id": r["model_id"]}))[1] for r in bag["responses"] if re.search(r"라면[^\n]{0,60}(부적합|적합하지|피하)", r["response_text"])]
     sets = [[who(names.get(r["model_id"], {"model_id": r["model_id"]}))[1], e["name"], e["slug"]] for r in bag["responses"] for e in r["entities"] if e.get("role") == "answer"]
-    return {"week": bag["week_start"], "source": "GenRank.com", "bags": bags, "items": out, "sets": sets, "noramen": noramen, "drill": drill}
+    return {"week": bag["week_start"], "source": "GenRank.com", "bags": bags, "items": out, "sets": sets, "noramen": noramen, "drill": drill, "qs": qs}
 
 
 def main():

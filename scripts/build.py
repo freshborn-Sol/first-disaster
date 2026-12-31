@@ -84,7 +84,7 @@ named = lambda k: [b["ai"] for b in D["bags"] if k == "water" or k in b["has"]]
 def links(up):
     items = "".join(f'<a href="{up}item/{k}/">{e(v[0])}</a>' for k, v in ITEM.items())
     ais = "".join(f'<a href="{up}ai/{AI[b["ai"]]}/">{e(b["ai"])}의 가방</a>' for b in D["bags"])
-    return f'<footer class="foot"><h2>물건별로 보기</h2><nav aria-label="물건별로 보기">{items}</nav><h2>재난별로 보기</h2><nav aria-label="재난별로 보기">{"".join(f'<a href="{up}disaster/{d[0]}/">{d[1]} 가방</a>' for d in DIS)}</nav><h2>AI별 가방 보기</h2><nav aria-label="AI별 가방 보기">{ais}</nav><p class="note">출처: GenRank.com, {WEEK} 주 측정. AI가 자주 말한 순서이며 품질이나 판매 순위가 아닙니다.</p></footer>'
+    return f'<footer class="foot"><h2>물건별로 보기</h2><nav aria-label="물건별로 보기">{items}</nav><h2>재난별로 보기</h2><nav aria-label="재난별로 보기">{"".join(f'<a href="{up}disaster/{d[0]}/">{d[1]} 가방</a>' for d in DIS)}</nav><h2>GenRank.com 질문별로 보기</h2><nav aria-label="질문별로 보기">{"".join(f'<a href="{up}question/{q["slug"]}/">{e(q["text"])}</a>' for q in D["qs"])}</nav><h2>AI별 가방 보기</h2><nav aria-label="AI별 가방 보기">{ais}</nav><p class="note">출처: GenRank.com, {WEEK} 주 측정. AI가 자주 말한 순서이며 품질이나 판매 순위가 아닙니다.</p></footer>'
 
 
 def page(path, title, desc, body, up, js=""):
@@ -113,6 +113,7 @@ def page(path, title, desc, body, up, js=""):
 <link rel="icon" href="{up}icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="{up}style.css?v={ver("style.css")}">
+<link rel="stylesheet" href="{up}phone.css?v={ver("phone.css")}">
 </head>
 <body>
 {body}
@@ -127,7 +128,7 @@ def page(path, title, desc, body, up, js=""):
 PAGES = []
 shutil.rmtree(DIST, ignore_errors=True)
 DIST.mkdir()
-for f in ("style.css", "game.js", "og.png", "icon.svg"):
+for f in ("style.css", "phone.css", "game.js", "og.png", "icon.svg"):
     shutil.copy(ROOT / "src" / f, DIST / f)
 shutil.copytree(ROOT / "src" / "og", DIST / "og")
 (DIST / "data").mkdir()
@@ -135,7 +136,7 @@ shutil.copy(ROOT / "data" / "genrank.json", DIST / "data" / "genrank.json")
 
 intro = (ROOT / "src" / "intro.html").read_text("utf-8").replace("{{WEEK}}", WEEK)
 # 첫 화면의 숫자도 이번 주 자료로 바꾼다. 자바스크립트가 돌기 전에도 맞는 숫자가 보인다
-for key, val in {"light": f"{sum('light' in b['has'] for b in D['bags'])}곳", "who": f"{len(D['drill']['who'])}곳", "ans": f"{D['drill']['answers']}편", "said": f"{D['drill']['said']}편"}.items():
+for key, val in {"light": f"{sum('light' in b['has'] for b in D['bags'])}곳", "who": f"{len(D['drill']['who'])}곳", "ans": f"{D['drill']['answers']}편", "said": f"{D['drill']['said']}편", "helmet": f"{sum('helmet' in b['has'] for b in D['bags'])}곳"}.items():
     intro = re.sub(rf'(data-n="{key}">)[^<]*', rf"\g<1>{val}", intro)
 page("", f"{NAME} | 72시간 비상 가방 게임", "지금 정전되면 손전등을 찾을 수 있나요? 가족과 비상 가방을 싸고, 진짜 집에서 물건을 찾아오며 태풍, 지진, 산불의 72시간을 겪어 보세요. 무엇을 더 챙길지 알려 줍니다.",
      f'<main id="app" tabindex="-1">{intro}</main><noscript><p class="page">게임을 하려면 브라우저에서 자바스크립트를 켜 주세요. 물건별 안내는 아래에서 바로 읽을 수 있습니다.</p></noscript>', "", f'<script src="game.js?v={ver("game.js")}" defer></script>')
@@ -171,6 +172,31 @@ for slug, name, why, wu, act, do, keys in DIS:
     gap = f'<h2>AI가 빠뜨린 것</h2><p><b>{e(ITEM[low][0])}</b>: 챙기라고 한 AI는 6곳 중 {len(named(low))}곳입니다. {e(ITEM[low][1])} <a href="{BAGQ}">AI의 답 보기</a></p>'
     page(f"disaster/{slug}/", f"{name} 비상 가방, 무엇을 챙길까? | {NAME}", f"{why} {name} 때 먼저 챙길 물건 {len(keys.split())}가지와 AI 6곳의 추천을 함께 봅니다.",
          f'<main><div class="top"><a class="big" href="../../">{NAME}</a></div><article class="page"><h1>{e(name)} 비상 가방, 무엇을 챙길까?</h1><p>{e(why)} <a href="{wu}">자료</a></p>{gap}<h2>대피할 때</h2><p>{e(do)} <a href="{act}">행동요령 원문</a></p><h2>먼저 챙길 것</h2><ul>{li}</ul><p class="note">먼저 챙길 물건은 저희가 정했습니다. AI 추천 수는 <a href="{BAGQ}">GenRank.com 생존 가방 질문</a>의 {WEEK} 주 답에서 셌습니다.</p><a class="go" href="../../">{e(name)} 72시간 겪어 보기</a></article></main>', "../../")
+
+# 질문마다 따로 여는 쪽. GenRank.com의 질문 하나에 주소 하나
+WHY = {"ext": ("소화기", "집에 꼭 필요하지만 5kg이라 가방에 넣으면 짐이 됩니다. 게임에서는 집에 둘 물건입니다."), "stove": ("캠핑용 난로", "실내에서 쓰면 위험하고 연료도 따로 들어야 해서, 게임에서는 짐이 되는 물건입니다."),
+       "ramen": ("봉지 라면", "끓일 물과 불이 있어야 해서, 게임에서는 짐이 되는 물건입니다."), "drink": ("에너지 드링크", "물을 대신하지 못해서, 게임에서는 짐이 되는 물건입니다."), "kit": ("공구 세트", "3kg이나 됩니다. 게임에서는 멀티툴 하나면 충분합니다."),
+       "speaker": ("블루투스 스피커", "휴대폰이 끊기면 재난 방송을 들을 수 없습니다. 게임에서는 라디오가 그 일을 합니다."), "candle": ("양초", "기상청은 정전 때 양초 대신 손전등이나 휴대폰을 쓰라고 안내합니다."), "laptop": ("노트북", "1.5kg이라 물 1.5L와 무게가 같습니다. 게임에서는 짐이 되는 물건입니다.")}
+day = lambda w: "{}월 {}일".format(*map(int, w.split("-")[1:]))
+for q in D["qs"]:
+    k, s = q["item"], q["slug"]
+    src = f'<p class="note">근거: <a href="{Q}{s}">GenRank.com에서 질문과 답 원문 보기</a> ({day(q["to"])} 주{"" if s in D["drill"]["qs"] else "까지 4주"} 측정). 많은 AI가 말한 순서이며 품질이나 판매 순위가 아닙니다.</p>'
+    if s == "disaster-survival-bags":
+        cnt = sorted(((len(named(x)), v[0], x) for x, v in ITEM.items() if x not in OWN), key=lambda x: -x[0])
+        desc = f"AI 6곳에 물었습니다. 손전등은 {len(named('light'))}곳, 헬멧은 {len(named('helmet'))}곳이 챙기라고 했습니다. 물건 {len(cnt)}가지를 몇 곳이 말했는지 봅니다."
+        main = '<h2>몇 곳이 챙기라고 했을까</h2><ul>' + "".join(f'<li><a href="../../item/{x}/">{e(n)}</a>: AI {c}곳</li>' for c, n, x in cnt) + f'</ul><p>손전등을 집에서 찾아보는 연습을 하라고 한 답은 {q["answers"]}편 중 {q["said"]}편입니다.</p>'
+    else:
+        lead = f"가장 많은 AI가 말한 이름은 {q['top'][0][0]}({q['top'][0][2]}곳)입니다. " if q["top"] else ""
+        name, use = (ITEM.get(k) or WHY.get(k) or ("화재 감지기", "불이 난 것을 먼저 알려 주는 물건입니다. 가방이 아니라 집에 달아 두는 것이라 게임의 물건에는 넣지 않았습니다."))[:2]
+        desc = f"AI 6곳의 답에서 자주 나온 이름을 모았습니다. {lead}비상 가방에 넣을 때 알아 둘 점도 함께 봅니다."
+        more = f' <a href="../../item/{k}/">{e(name)} 안내 보기</a>' if k in ITEM else ""
+        main = f'<h2>여러 AI가 말한 이름</h2><ol>{"".join(f"<li>{pick(k, x)}: AI {x[2]}곳</li>" for x in q["top"])}</ol><h2>AI마다 가장 자주 말한 이름</h2><ul>{"".join(f"<li>{e(a)}: {e(x[0])}</li>" for a, x in q["first"].items())}</ul><h2>비상 가방에는?</h2><p><b>{e(name)}</b>: {e(use)}{more}</p>'
+        if s in D["drill"]["qs"]:
+            main += f'<p>이 질문의 답 {q["answers"]}편 중 집에서 물건을 찾아보는 연습을 권한 답은 {q["said"]}편입니다.</p>'
+        if k in DRUG:
+            main += '<p class="note">약은 약사와 상의하세요.</p>'
+    page(f"question/{s}/", f'{q["text"]} | AI 6곳의 답, {NAME}', desc,
+         f'<main><div class="top"><a class="big" href="../../">{NAME}</a></div><article class="page"><h1>{e(q["text"])}</h1><p>GenRank.com이 AI 6곳에 물은 질문입니다.</p>{main}{src}<a class="go" href="../../">내 가방으로 72시간 겪어 보기</a></article></main>', "../../")
 
 (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc><lastmod>{D['week']}</lastmod></url>\n" for u in PAGES) + "</urlset>\n", "utf-8")
 (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n", "utf-8")

@@ -1,0 +1,27 @@
+// 휴대폰 폭마다 실제 화면을 열어 가로 넘침, 가장 작은 버튼, 시작 버튼 위치를 재고 docs/phone-check.md에 적는다.
+//   python3 scripts/build.py && python3 -m http.server -d dist 8000
+//   node scripts/measure_phone.js http://localhost:8000/     (Playwright 필요)
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
+const W=[[320,568],[360,640],[375,667],[390,664],[412,732],[430,740]], U=process.argv[2]||'http://localhost:8000/';
+(async()=>{
+  const b=await chromium.launch();
+  const rows=await Promise.all(W.map(async([w,h])=>{
+    const p=await b.newPage({viewport:{width:w,height:h},isMobile:true,hasTouch:true}),R=[];let go=0;
+    const m=async name=>{await p.waitForTimeout(120);R.push(await p.evaluate(name=>{
+      const box=[...document.querySelectorAll('main button,main select,main summary,main input:not([type=checkbox])')].map(e=>[e.getBoundingClientRect(),e.textContent.trim().slice(0,14)]).filter(([r])=>r.width&&r.height);
+      const s=box.map(([r,t])=>[Math.min(r.width,r.height),t]).sort((a,b)=>a[0]-b[0])[0]||[99,''];
+      return {name,over:document.documentElement.scrollWidth-innerWidth,min:Math.round(s[0]*10)/10,what:s[1],font:Math.min(...[...document.querySelectorAll('main p,main small,main span,main button')].filter(e=>e.getClientRects().length&&e.textContent.trim()&&!e.closest('svg')).map(e=>parseFloat(getComputedStyle(e).fontSize)))}},name))};
+    const c=s=>p.locator(s).first().evaluate(e=>e.click());
+    await p.goto(U);await p.waitForSelector('[data-a=drill]');await p.waitForTimeout(800);await m('첫 화면');
+    go=await p.evaluate(()=>Math.round(document.querySelector('[data-a=drill]').getBoundingClientRect().bottom));
+    await c('[data-a=drill]');await m('손전등 찾기');await c('[data-a=got]');await m('찾은 뒤');await c('[data-a=carry]');await m('가족 고르기');
+    for(let i=0;i<3;i++)await c('[data-a="sn+"]');await c('[data-a=pack]');await c('[data-a=official]');await m('가방 싸기');await c('[data-a=pick]');await m('재난 고르기');await c('[data-a=start][data-k=q]');await m('장면');
+    for(let i=0;i<70&&!await p.$('[data-a=better]');i++)await c(await p.$('[data-a=nohome]')?'[data-a=nohome]':await p.$('[data-a=next]')?'[data-a=next]':'[data-a=act]:not([disabled])');
+    await m('끝 화면');await p.close();return {w,h,go,R};
+  }));
+  const line=a=>`| ${a.join(' | ')} |`;
+  const t=[line(['화면 크기','가로 넘침','가장 작은 버튼','가장 작은 글씨','시작 버튼 아래 끝']),'|---|---|---|---|---|',...rows.map(r=>{const s=[...r.R].sort((a,b)=>a.min-b.min)[0];return line([`${r.w}x${r.h}`,`${Math.max(0,...r.R.map(x=>x.over))}px`,`${s.min}px`,`${Math.min(...r.R.map(x=>x.font))}px`,`${r.go}px${r.go<=r.h?' (바로 보임)':' (조금 내려야 보임)'}`])})].join('\n');
+  fs.writeFileSync(path.join(__dirname,'..','docs','phone-check.md'),`# 휴대폰 폭별로 잰 결과\n\n\`scripts/measure_phone.js\`가 Chromium의 휴대폰 보기로 첫 화면, 찾기, 찾은 뒤, 가족 고르기, 가방 싸기, 재난 고르기, 장면, 끝 화면을 차례로 열어 잰 값입니다. 버튼은 가로와 세로 가운데 짧은 쪽이고, 글 속 링크는 넣지 않았습니다. 실제 휴대폰에서 잰 값은 아닙니다.\n\n${t}\n`);
+  console.log(t);for(const r of rows)console.log(r.w,r.R.filter(x=>x.over>0||x.min<44||x.font<13).map(x=>`${x.name} ${x.over} ${x.min} ${x.what} ${x.font}`).join(' / '));
+  await b.close();
+})();
