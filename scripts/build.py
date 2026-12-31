@@ -44,7 +44,7 @@ ITEM = {
     "cash": ("현금", "정전으로 카드 단말기가 멈추면 물도 현금으로만 살 수 있습니다."),
     "whistle": ("호루라기", "목이 쉬도록 외치지 않고 구조대원에게 위치를 알립니다."),
     "mask": ("마스크", "무너진 담의 먼지와 연기를 막습니다."),
-    "gloves": ("장갑", "무너진 돌을 치우거나 철망을 넘을 때 손을 지킵니다."),
+    "gloves": ("장갑", "무너진 돌을 치우거나 철망을 넘을 때 손을 보호합니다."),
     "helmet": ("헬멧", "지진 뒤 계단을 내려올 때 떨어지는 부스러기를 막습니다."),
     "hygiene": ("물티슈와 위생용품", "씻을 물이 없는 대피소에서 손과 얼굴을 닦습니다."),
     "toilet": ("휴대용 화장실 봉투", "물이 나오지 않는 대피소에서 한 시간 줄을 서지 않아도 됩니다."),
@@ -149,29 +149,29 @@ for k, (name, use) in ITEM.items():
         desc = f"재난 때 {name}, 누가 챙겨야 할까요? {use}"
     else:
         rest = [b["ai"] for b in D["bags"] if b["ai"] not in n]
-        said = f'<p class="big">AI 6곳 중 {len(n)}곳이 챙기라고 했습니다</p><p>{"챙기라고 한 곳: " + e(", ".join(n)) + "." if n else "챙기라고 한 곳이 없습니다. " + ("" if k in EXTRA else " 하지만 구청과 시청의 비상용품 목록에는 들어 있습니다.")}{" 말하지 않은 곳: " + e(", ".join(rest)) + "." if n and rest else ""}</p>'
+        said = f'<p class="big">{f"AI 6곳 중 {len(n)}곳이 권했습니다" if n else "AI 6곳의 답에는 아직 없습니다"}</p><p>{"권한 곳: " + e(", ".join(n)) + "." if n else ("게임에서 쓸모가 있어 저희가 더한 물건입니다." if k in EXTRA else "구청과 시청의 비상용품 목록에는 들어 있으니 따로 챙겨 보세요.")}{" 답에 없던 곳: " + e(", ".join(rest)) + "." if n and rest else ""}</p>'
         if k == "water":
             said += "<ul>" + "".join(f'<li>{e(b["ai"])}: {e(b["said"]) if b["said"] else "얼마나 챙길지 말하지 않음"}</li>' for b in D["bags"]) + "</ul>"
-        desc = f"비상 가방에 {name}, 넣어야 할까요? AI 6곳 중 {len(n)}곳이 챙기라고 했습니다. {use}"
+        desc = f"비상 가방에 {name}, 넣어야 할까요? {f"AI 6곳 중 {len(n)}곳이 권했습니다." if n else "AI 6곳의 답에는 아직 없는 물건입니다."} {use}"
     src = f'<p class="note">근거: <a href="{BAGQ}">GenRank.com 「재난 대비 생존 가방 추천해 줘」</a>, <a href="{CAT}">방재용품 카테고리</a> ({WEEK} 주 측정)</p>'
     goods = f'<h2>AI가 자주 말한 {e(top[1])}</h2><ul>{"".join(f"<li>{pick(k, x)}</li>" for x in top[2])}</ul><p class="note">품질 순위가 아니라 AI가 말한 횟수가 많은 순서입니다. 광고나 제휴 링크가 아닙니다.{' 약은 약사와 상의하세요.' if k in DRUG else ''} <a href="{Q}{top[0]}">GenRank.com에서 질문과 답 보기</a> ({WEEK} 주까지 4주)</p>' if top else ""
     page(f"item/{k}/", f"비상 가방에 {name}, 넣어야 할까? | {NAME}", desc,
-         f'<main><div class="top"><a class="big" href="../../">{NAME}</a></div><article class="page"><h1>비상 가방에 {e(name)}, 넣어야 할까?</h1><p>{e(use)}</p>{said}{src}{goods}<a class="go" href="../../">내 가방으로 72시간 겪어 보기</a></article></main>', "../../")
+         f'<main><div class="top"><a class="big" href="../../">{NAME}</a></div><article class="page"><h1>비상 가방에 {e(name)}, 넣어야 할까?</h1><p>{e(use)}</p>{said}{src}{goods}<a class="go" href="../../">내 가방으로 72시간 버텨 보기</a></article></main>', "../../")
 
 for b in D["bags"]:
     has = [ITEM[k][0] for k in b["has"]]
     lack = [v[0] for k, v in ITEM.items() if k not in b["has"] and k != "water" and k not in OWN + EXTRA]
     mine = [(k, D["items"][k][3][b["ai"]]) for k in ["water", *b["has"]] if k in D["items"] and b["ai"] in D["items"][k][3]]
     own = f'<h2>{e(b["ai"])}의 답에 나온 제품</h2><ul>{"".join(f"<li>{e(ITEM[k][0])}: {pick(k, x)}</li>" for k, x in mine)}</ul><p class="note">물건마다 따로 물은 질문에 {e(b["ai"])}의 답에서 가장 먼저 꼽힌 제품입니다. 광고나 제휴 링크가 아니며 품질 순위가 아닙니다.</p>' if mine else ""
-    page(f'ai/{AI[b["ai"]]}/', f'{b["ai"]}가 싸 준 비상 가방 | {NAME}'.replace("브리핑가", "브리핑이").replace("탭가", "탭이"), f'{b["ai"]}에게 재난 대비 생존 가방을 물었더니 {len(has)}가지를 챙기라고 했습니다. 빠진 물건은 {", ".join(lack)}입니다.',
-         f'<main><div class="top"><a class="big" href="../../">{NAME}</a></div><article class="page"><h1>{e(b["ai"])}의 비상 가방</h1><p>「재난 대비 생존 가방 추천해 줘」라는 질문에 {e(b["ai"])}의 답에 나온 물건만 담았습니다.</p><h2>담은 것</h2><p>{"물 " + e(b["said"]) if b["said"] else "물 (얼마나 챙길지는 말하지 않음)"}, {e(", ".join(has))}</p>{own}<h2>구청 안내에는 있지만 말하지 않은 것</h2><p>{e(", ".join(lack))}</p><p class="note">근거: <a href="{BAGQ}">GenRank.com에서 원래 답 보기</a> ({WEEK} 주 측정). 답에서 물건 이름을 자동으로 찾은 결과라, 다른 말로 쓴 물건은 빠질 수 있습니다.</p><a class="go" href="../../">이 가방과 함께 72시간 겪어 보기</a></article></main>', "../../")
+    page(f'ai/{AI[b["ai"]]}/', f'{b["ai"]}가 싸 준 비상 가방 | {NAME}'.replace("브리핑가", "브리핑이").replace("탭가", "탭이"), f'{b["ai"]}에게 재난 대비 생존 가방을 물었더니 {len(has)}가지를 권했습니다. 구청 안내에서 더 챙길 물건은 {", ".join(lack)}입니다.',
+         f'<main><div class="top"><a class="big" href="../../">{NAME}</a></div><article class="page"><h1>{e(b["ai"])}의 비상 가방</h1><p>「재난 대비 생존 가방 추천해 줘」라는 질문에 {e(b["ai"])}의 답에 나온 물건만 담았습니다.</p><h2>담은 것</h2><p>{"물 " + e(b["said"]) if b["said"] else "물 (얼마나 챙길지는 말하지 않음)"}, {e(", ".join(has))}</p>{own}<h2>구청 안내를 보고 더 챙길 것</h2><p>{e(", ".join(lack))}</p><p class="note">근거: <a href="{BAGQ}">GenRank.com에서 원래 답 보기</a> ({WEEK} 주 측정). 답에서 물건 이름을 자동으로 찾은 결과라, 다른 말로 쓴 물건은 빠질 수 있습니다.</p><a class="go" href="../../">내 가방으로 72시간 버텨 보기</a></article></main>', "../../")
 
 for slug, name, why, wu, act, do, keys in DIS:
     li = "".join(f'<li><a href="../../item/{k}/">{e(ITEM[k][0])}</a>: {e(ITEM[k][1])} (AI {len(named(k))}곳 추천)</li>' for k in keys.split())
     low = min([k for k in keys.split() if k not in ("water", "food")], key=lambda k: len(named(k)))
-    gap = f'<h2>AI가 빠뜨린 것</h2><p><b>{e(ITEM[low][0])}</b>: 챙기라고 한 AI는 6곳 중 {len(named(low))}곳입니다. {e(ITEM[low][1])} <a href="{BAGQ}">AI의 답 보기</a></p>'
+    gap = f'<h2>놓치기 쉬운 것</h2><p><b>{e(ITEM[low][0])}</b>: 권한 AI는 6곳 중 {len(named(low))}곳입니다. {e(ITEM[low][1])} <a href="{BAGQ}">AI의 답 보기</a></p>'
     page(f"disaster/{slug}/", f"{name} 비상 가방, 무엇을 챙길까? | {NAME}", f"{why} {name} 때 먼저 챙길 물건 {len(keys.split())}가지와 AI 6곳의 추천을 함께 봅니다.",
-         f'<main><div class="top"><a class="big" href="../../">{NAME}</a></div><article class="page"><h1>{e(name)} 비상 가방, 무엇을 챙길까?</h1><p>{e(why)} <a href="{wu}">자료</a></p>{gap}<h2>대피할 때</h2><p>{e(do)} <a href="{act}">행동요령 원문</a></p><h2>먼저 챙길 것</h2><ul>{li}</ul><p class="note">먼저 챙길 물건은 저희가 정했습니다. AI 추천 수는 <a href="{BAGQ}">GenRank.com 생존 가방 질문</a>의 {WEEK} 주 답에서 셌습니다.</p><a class="go" href="../../">{e(name)} 72시간 겪어 보기</a></article></main>', "../../")
+         f'<main><div class="top"><a class="big" href="../../">{NAME}</a></div><article class="page"><h1>{e(name)} 비상 가방, 무엇을 챙길까?</h1><p>{e(why)} <a href="{wu}">자료</a></p>{gap}<h2>대피할 때</h2><p>{e(do)} <a href="{act}">행동요령 원문</a></p><h2>먼저 챙길 것</h2><ul>{li}</ul><p class="note">먼저 챙길 물건은 저희가 골랐습니다. AI 추천 수는 <a href="{BAGQ}">GenRank.com 생존 가방 질문</a>의 {WEEK} 주 답에서 셌습니다.</p><a class="go" href="../../">{e(name)} 72시간 버텨 보기</a></article></main>', "../../")
 
 # 질문마다 따로 여는 쪽. GenRank.com의 질문 하나에 주소 하나
 WHY = {"ext": ("소화기", "집에 꼭 필요하지만 5kg이라 가방에 넣으면 짐이 됩니다. 게임에서는 집에 둘 물건입니다."), "stove": ("캠핑용 난로", "실내에서 쓰면 위험하고 연료도 따로 들어야 해서, 게임에서는 짐이 되는 물건입니다."),
@@ -183,20 +183,20 @@ for q in D["qs"]:
     src = f'<p class="note">근거: <a href="{Q}{s}">GenRank.com에서 질문과 답 원문 보기</a> ({day(q["to"])} 주{"" if s in D["drill"]["qs"] else "까지 4주"} 측정). 많은 AI가 말한 순서이며 품질이나 판매 순위가 아닙니다.</p>'
     if s == "disaster-survival-bags":
         cnt = sorted(((len(named(x)), v[0], x) for x, v in ITEM.items() if x not in OWN), key=lambda x: -x[0])
-        desc = f"AI 6곳에 물었습니다. 손전등은 {len(named('light'))}곳, 헬멧은 {len(named('helmet'))}곳이 챙기라고 했습니다. 물건 {len(cnt)}가지를 몇 곳이 말했는지 봅니다."
-        main = '<h2>몇 곳이 챙기라고 했을까</h2><ul>' + "".join(f'<li><a href="../../item/{x}/">{e(n)}</a>: AI {c}곳</li>' for c, n, x in cnt) + f'</ul><p>손전등을 집에서 찾아보는 연습을 하라고 한 답은 {q["answers"]}편 중 {q["said"]}편입니다.</p>'
+        desc = f"AI 6곳에 물었습니다. 손전등은 {len(named('light'))}곳, 헬멧은 {len(named('helmet'))}곳이 권했습니다. 물건 {len(cnt)}가지를 몇 곳이 권했는지 모았습니다."
+        main = '<h2>물건마다 몇 곳이 권했을까요?</h2><ul>' + "".join(f'<li><a href="../../item/{x}/">{e(n)}</a>: AI {c}곳</li>' for c, n, x in cnt) + f'</ul><p>손전등을 집에서 미리 찾아보라고 권한 답은 {q["answers"]}편 중 {q["said"]}편입니다. 찾는 연습은 첫 화면에서 바로 해 볼 수 있습니다.</p>'
     else:
         lead = f"가장 많은 AI가 말한 이름은 {q['top'][0][0]}({q['top'][0][2]}곳)입니다. " if q["top"] else ""
         name, use = (ITEM.get(k) or WHY.get(k) or ("화재 감지기", "불이 난 것을 먼저 알려 주는 물건입니다. 가방이 아니라 집에 달아 두는 것이라 게임의 물건에는 넣지 않았습니다."))[:2]
-        desc = f"AI 6곳의 답에서 자주 나온 이름을 모았습니다. {lead}비상 가방에 넣을 때 알아 둘 점도 함께 봅니다."
+        desc = f"AI 6곳의 답에서 자주 나온 이름을 모았습니다. {lead}비상 가방에 넣을 때 알아 둘 점도 함께 담았습니다."
         more = f' <a href="../../item/{k}/">{e(name)} 안내 보기</a>' if k in ITEM else ""
         main = f'<h2>여러 AI가 말한 이름</h2><ol>{"".join(f"<li>{pick(k, x)}: AI {x[2]}곳</li>" for x in q["top"])}</ol><h2>AI마다 가장 자주 말한 이름</h2><ul>{"".join(f"<li>{e(a)}: {e(x[0])}</li>" for a, x in q["first"].items())}</ul><h2>비상 가방에는?</h2><p><b>{e(name)}</b>: {e(use)}{more}</p>'
         if s in D["drill"]["qs"]:
-            main += f'<p>이 질문의 답 {q["answers"]}편 중 집에서 물건을 찾아보는 연습을 권한 답은 {q["said"]}편입니다.</p>'
+            main += f'<p>이 질문의 답 {q["answers"]}편 중 집에서 물건을 미리 찾아보라고 권한 답은 {q["said"]}편입니다. 찾는 연습은 첫 화면에서 바로 해 볼 수 있습니다.</p>'
         if k in DRUG:
             main += '<p class="note">약은 약사와 상의하세요.</p>'
     page(f"question/{s}/", f'{q["text"]} | AI 6곳의 답, {NAME}', desc,
-         f'<main><div class="top"><a class="big" href="../../">{NAME}</a></div><article class="page"><h1>{e(q["text"])}</h1><p>GenRank.com이 AI 6곳에 물은 질문입니다.</p>{main}{src}<a class="go" href="../../">내 가방으로 72시간 겪어 보기</a></article></main>', "../../")
+         f'<main><div class="top"><a class="big" href="../../">{NAME}</a></div><article class="page"><h1>{e(q["text"])}</h1><p>GenRank.com이 AI 6곳에 물은 질문입니다.</p>{main}{src}<a class="go" href="../../">내 가방으로 72시간 버텨 보기</a></article></main>', "../../")
 
 (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc><lastmod>{D['week']}</lastmod></url>\n" for u in PAGES) + "</urlset>\n", "utf-8")
 (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n", "utf-8")

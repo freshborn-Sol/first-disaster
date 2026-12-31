@@ -18,3 +18,7 @@
 @media (max-width:420px) {
   .todo .send{grid-template-columns:1fr auto}.todo .send label{grid-column:1/-1;margin-bottom:-6px}
 }
+/* 좁은 휴대폰에서도 시작 버튼이 첫 화면에 들어오게 표지를 낮춘다 */
+@media (max-width:374px) {
+  .cover .pic{aspect-ratio:760/455}
+}
