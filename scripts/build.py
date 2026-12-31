@@ -122,7 +122,7 @@ for f in ("style.css", "game.js", "og.png", "icon.svg"):
 shutil.copy(ROOT / "data" / "genrank.json", DIST / "data" / "genrank.json")
 
 intro = (ROOT / "src" / "intro.html").read_text("utf-8").replace("{{WEEK}}", WEEK)
-page("", f"{NAME} | 72시간 비상 가방 게임", "태풍, 지진, 산불 가운데 하나를 골라 비상 가방으로 72시간을 버텨 보세요. 가족 4명까지 나눠 쌀 수 있습니다. AI 6곳이 추천한 가방과 견주고, 무엇을 더 챙길지 알려 줍니다.",
+page("", f"{NAME} | 72시간 비상 가방 게임", "지금 정전되면 손전등을 찾을 수 있나요? 가족과 비상 가방을 싸고, 진짜 집에서 물건을 찾아오며 태풍, 지진, 산불의 72시간을 겪어 보세요. 무엇을 더 챙길지 알려 줍니다.",
      f'<main id="app" tabindex="-1">{intro}</main><noscript><p class="page">게임을 하려면 브라우저에서 자바스크립트를 켜 주세요. 물건별 안내는 아래에서 바로 읽을 수 있습니다.</p></noscript>', "", '<script src="game.js" defer></script>')
 
 for k, (name, use) in ITEM.items():
