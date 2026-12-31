@@ -1,20 +1,21 @@
 # 이번 생에 재난은 처음이라
 
-태풍 예보를 본 저녁, 비상 가방을 처음 싸는 사람을 위한 72시간 게임입니다.
+대피 문자를 받은 날, 비상 가방을 처음 싸는 사람과 가족을 위한 72시간 게임입니다.
 
-1. 매일 먹는 약, 안경, 아기, 반려동물처럼 내 상황을 고르고 가방을 쌉니다. 멜 수 있는 무게(10kg 또는 15kg)를 넘으면 걸을 때 지칩니다.
-2. 태풍, 지진, 좀비(가상 훈련) 가운데 하나를 골라 9시간씩 8구간, 장면 10개를 겪습니다.
-3. AI 6곳이 추천한 가방이 내 선택을 똑같이 따라갑니다. 필요한 물건이 그 가방에 없으면 물건 없이 버팁니다.
-4. 끝나면 어느 AI의 가방이 살아남았는지, 내 가방에 무엇을 더하고 뺄지 근거와 함께 보여 줍니다.
-5. 우리 집에 있는 물건을 체크해 빠진 것을 찾고, 그 가방으로 다시 해 봅니다.
+1. 혼자 또는 가족 4명까지, 각자 멜 수 있는 무게(5, 10, 15kg)와 우리 가족에게만 필요한 것을 고릅니다.
+2. 물, 음식, 옷처럼 각자 필요한 물건은 모두의 가방에, 손전등처럼 함께 쓰는 물건은 한 사람의 가방에 넣습니다. 그 사람이 잠시 떨어지면 쓸 수 없습니다.
+3. 태풍·호우, 지진, 산불 가운데 하나를 골라 9시간씩 8구간, 장면 10개를 겪습니다.
+4. AI 6곳이 추천한 가방이 내 선택을 똑같이 따라갑니다. 필요한 물건이 그 가방에 없으면 물건 없이 버팁니다.
+5. 끝나면 무엇을 더하고 뺄지 보여 주고, 보완한 가방, 가장 오래 버틴 AI의 가방, 우리 집에 실제로 있는 물건으로 다시 해 봅니다.
+6. AI가 말한 제품은 쇼핑 검색과 GenRank.com의 추천 근거로 이어집니다. 광고나 제휴 링크가 아닙니다.
 
 출처: GenRank.com
 
 ## GenRank.com API를 쓰는 곳
 
 - `GET /api/v2/questions/results?slugs=...&language=ko`
-- 질문 8개를 한 번에 받습니다. 생존 가방 질문(`disaster-survival-bags`) 1개와 생수, 보조배터리, 가정 상비약, 멀티툴, 생리대, 분유, 강아지 사료 질문 7개입니다.
-- `scripts/fetch_genrank.py`가 AI 6곳의 답변 글에서 물건 20가지와 하루 물의 양을 찾아 `data/genrank.json`으로 저장합니다. 이 파일이 게임 속 AI 가방이 됩니다.
+- 질문 26개를 10개씩 나눠 받습니다. 생존 가방 질문(`disaster-survival-bags`) 1개와 생수, 보조배터리, 화재 대피용 마스크, 등산화, 텐트, 인공눈물 같은 제품 질문 25개입니다.
+- `scripts/fetch_genrank.py`가 AI 6곳의 답변 글에서 물건 30가지와 하루 물의 양을 찾아 `data/genrank.json`으로 저장합니다. 이 파일이 게임 속 AI 가방이 됩니다.
 - GitHub Actions가 매주 일요일과 월요일에 자료를 다시 받아 바뀌었을 때만 저장하고 배포합니다. 받지 못하면 앞서 받은 자료를 그대로 쓰고, 오래되면 화면에 알립니다.
 
 ## 실행 방법
@@ -43,7 +44,7 @@ python3 scripts/fetch_genrank.py
 | `src/style.css` | 색, 글꼴, 배치 |
 | `src/intro.html` | 자바스크립트가 돌기 전에 보이는 첫 화면 |
 | `scripts/fetch_genrank.py` | API 응답을 가방으로 바꾸기 |
-| `scripts/build.py` | 첫 화면과 물건별, AI별 쪽 만들기 |
+| `scripts/build.py` | 첫 화면과 물건별, 재난별, AI별 쪽 만들기 |
 
 ## 게임이 정한 것
 
@@ -55,6 +56,8 @@ python3 scripts/fetch_genrank.py
 - [기상청 태풍 행동요령](https://www.weather.go.kr/w/hazard/typhoon/safety-guide.do)
 - [일본 총리관저 비축 안내](https://www.kantei.go.jp/jp/headline/bousai/sonae.html), [일본 내각부 고베 지진 자료](https://www.bousai.go.jp/kyoiku/kyokun/hanshin_awaji/download/pdf/1-4-1.pdf)
 - 멜 수 있는 무게: [고베시](https://www.city.kobe.lg.jp/documents/18487/bichiku.pdf), [나가노시](https://www.city.nagano.nagano.jp/n024000/contents/p000062.html), [니시노미야시](https://www.nishi.or.jp/kurashi/anshin/bosaijoho/kateinotaisaku/higoro.html) 비상 가방 안내 (남성 15kg, 여성 10kg)
+- 재난 세 가지를 고른 근거: [보험연구원 자연재난 피해 분석](http://www.kiri.or.kr/pdf/%EC%97%B0%EA%B5%AC%EC%9E%90%EB%A3%8C/%EC%97%B0%EA%B5%AC%EB%B3%B4%EA%B3%A0%EC%84%9C/nre2024-16_3.pdf), [포항 지진 이재민](https://www.koreajoongangdaily.com/korea/pohang-quake-leaves-1797-people-displaced/10213065), [2025년 3월 산불 피해](https://www.newsis.com/view/NISX20250330_0003119114)
+- [연수구 산불 행동요령](https://www.yeonsu.go.kr/safety/cyber/act/fire_forest.asp), 어린이 가방 무게는 [미국소아과학회](https://www.healthychildren.org/English/safety-prevention/at-play/pages/Backpack-Safety.aspx) 안내(몸무게의 15%)
 - 글꼴: Black Han Sans, IBM Plex Sans KR (Google Fonts, OFL)
 
 ## AI를 쓴 범위

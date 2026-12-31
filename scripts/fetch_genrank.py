@@ -1,7 +1,7 @@
 """GenRank.com API에서 생존 가방 답변과 품목별 추천을 받아 data/genrank.json을 만든다.
 
 키는 환경 변수 GENRANK_API_KEY로 받는다. 저장소와 화면에는 키를 두지 않는다.
-  python3 scripts/fetch_genrank.py            새로 받기 (질문 8개)
+  python3 scripts/fetch_genrank.py            새로 받기 (질문 26개)
   python3 scripts/fetch_genrank.py --cached   마지막으로 받은 raw.json을 다시 정리
 한국 자료는 매주 일요일에 바뀌므로 일주일에 한 번이면 된다.
 """
@@ -12,18 +12,31 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "genrank.json"
 BASE = os.environ.get("GENRANK_BASE", "https://www.genrank.com/api/v2")
 BAG = "disaster-survival-bags"
-ITEMS = {"water": ("small-bottled-water-guests", "생수"), "power": ("power-banks-ko", "보조배터리"),
-         "aid": ("over-counter-medicines-family-medicine-cabinet-ko", "가정 상비약"), "tool": ("home-tools-best-multi-tool", "멀티툴"),
-         "pad": ("beauty-feminine-best-general", "생리대"), "baby": ("baby-formula-best-general", "분유"),
-         "pet": ("dog-food-brands-trusted-ko", "강아지 사료")}
+ITEMS = {  # 물건: (GenRank.com 질문, 화면에 쓰는 이름)
+    "water": ("small-bottled-water-guests", "생수"), "power": ("power-banks-ko", "보조배터리"),
+    "aid": ("over-counter-medicines-family-medicine-cabinet-ko", "가정 상비약"), "tool": ("home-tools-best-multi-tool", "멀티툴"),
+    "pad": ("beauty-feminine-best-general", "생리대"), "baby": ("baby-formula-best-general", "분유"),
+    "pet": ("dog-food-brands-trusted-ko", "강아지 사료"), "smoke": ("fire-escape-smoke-masks", "화재 대피용 마스크"),
+    "ext": ("home-fire-extinguishers", "가정용 소화기"), "shoes": ("sports-camping-best-general-4", "발 편한 등산화"),
+    "tent": ("sports-camping-best-general", "캠핑 텐트"), "stove": ("sports-camping-best-general-3", "캠핑용 난로"),
+    "goggle": ("sports-water-best-general", "수경"), "tumbler": ("home-tableware-best-tumbler", "보온 텀블러"),
+    "choco": ("food-chocolate-best-dark-chocolate", "다크 초콜릿"), "ramen": ("food-instant-best-spicy-ramen", "매운 라면"),
+    "drink": ("food-energy-drinks-best-stamina-fatigue", "에너지 드링크"), "tears": ("health-vision-best-artificial-tears", "인공눈물"),
+    "pain": ("health-otc-best-pain-relief", "진통제"), "thermo": ("health-monitors-best-thermometer", "체온계"),
+    "paper": ("home-paper-best-general", "두루마리 휴지"), "kit": ("home-tools-transactional-hand-tools", "가정용 공구 세트"),
+    "speaker": ("electronics-speakers-best-general", "블루투스 스피커"), "candle": ("home-decor-best-lighting-candle", "향초"),
+    "laptop": ("electronics-computers-best-general", "노트북")}
 # 답변 글에서 품목을 찾는 말. 비슷한 말이 다른 뜻으로 걸리지 않게 좁게 둔다
 WORDS = {"food": r"비상식량|식량|통조림|에너지바|전투식량|즉석식품|건빵|식품", "light": r"손전등|랜턴|헤드램프|플래시",
          "battery": r"(여분|예비)[^,.\n]{0,6}(건전지|배터리)", "radio": r"라디오", "power": r"보조\s*배터리|파워\s*뱅크",
          "aid": r"구급|응급\s*(키트|처치)|붕대|밴드", "meds": r"상비약|복용|처방약|개인\s*약|의약품|지병",
          "raincoat": r"우비|우의|판초|비옷", "blanket": r"담요|블랭킷|보온포", "clothes": r"여벌|속옷|양말|갈아입을",
          "docs": r"신분증|서류|여권", "cash": r"현금", "whistle": r"호루라기|호각|휘슬", "mask": r"마스크", "gloves": r"장갑",
-         "helmet": r"헬멧|안전모", "hygiene": r"물티슈|위생|세면도구|휴지", "toilet": r"간이\s*(화장실|변기)|휴대용\s*(화장실|변기)",
-         "tool": r"멀티\s*툴|다용도\s*(칼|나이프)|다목적\s*칼|맥가이버", "rope": r"로프|밧줄|파라코드|방수포|타프"}
+         "helmet": r"헬멧|안전모", "hygiene": r"물티슈|위생|세면도구", "toilet": r"간이\s*(화장실|변기)|휴대용\s*(화장실|변기)",
+         "tool": r"멀티\s*툴|다용도\s*(칼|나이프)|다목적\s*칼|맥가이버", "rope": r"로프|밧줄|파라코드|방수포|타프",
+         "smoke": r"방독면|방연", "shoes": r"운동화|등산화|여분[^,.\n]{0,6}신발", "tent": r"텐트", "tumbler": r"텀블러|물통|수통",
+         "choco": r"초콜릿|양갱", "paper": r"휴지|화장지", "pain": r"진통", "thermo": r"체온계", "stove": r"버너|난로|스토브",
+         "goggle": r"고글|수경", "ext": r"소화기"}
 AIS = [(r"tab|탭", "네이버 AI탭", "AI탭", "#3f9d7c"), (r"briefing|브리핑", "네이버 AI 브리핑", "브리핑", "#7d8f3c"),
        (r"overview|개요", "구글 AI 개요", "구글 AI", "#5487b8"), (r"gemini", "Gemini", "", "#e0a93b"),
        (r"gpt|openai", "ChatGPT", "", "#ff5b35"), (r"claude|anthropic", "Claude", "", "#c65d86")]
@@ -94,14 +107,23 @@ def build(res):
             print("답이 없는 질문:", slug)
             continue
         r = by[slug]
-        title = {e["id"]: e["name"] for e in r["entities"]}
-        n = {}
+        title = {e["id"]: (short(e["name"]), e["slug"]) for e in r["entities"]}
+        model = {m["model_id"]: m for m in r["models"]}
+        n, by_ai = {}, {}
         for c in r["cells_4w"]["cells"]:
+            if not c["mentions"] or c["entity_id"] not in title:
+                continue
             n[c["entity_id"]] = n.get(c["entity_id"], 0) + c["mentions"]
-        top = [short(title[i]) for i, _ in sorted(n.items(), key=lambda x: -x[1]) if i in title][:3]
+            a = who(model.get(c["model_id"], {"model_id": c["model_id"]}))
+            if a:  # 그 AI가 가장 자주, 같으면 가장 앞에 말한 제품
+                by_ai.setdefault(a[1], []).append((-c["mentions"], c["mean_rank"] or 99, title[c["entity_id"]]))
+        top = [title[i] for i, _ in sorted(n.items(), key=lambda x: -x[1])][:3]
         if top:
-            out[k] = [slug, label, top]
-    return {"week": bag["week_start"], "source": "GenRank.com", "bags": bags, "items": out}
+            out[k] = [slug, label, top, {a: min(v)[2] for a, v in by_ai.items()}]
+    # 라면은 비상식량으로 알맞지 않다고 말한 AI
+    noramen = [who(names.get(r["model_id"], {"model_id": r["model_id"]}))[1] for r in bag["responses"] if re.search(r"라면[^\n]{0,60}(부적합|적합하지|피하)", r["response_text"])]
+    sets = [[who(names.get(r["model_id"], {"model_id": r["model_id"]}))[1], e["name"], e["slug"]] for r in bag["responses"] for e in r["entities"] if e.get("role") == "answer"]
+    return {"week": bag["week_start"], "source": "GenRank.com", "bags": bags, "items": out, "sets": sets, "noramen": noramen}
 
 
 def main():
@@ -109,7 +131,12 @@ def main():
     if "--cached" in sys.argv:
         res = json.loads(raw.read_text("utf-8"))
     else:
-        res = get([BAG, *[s for s, _ in ITEMS.values()]])
+        slugs = [BAG, *[s for s, _ in ITEMS.values()]]
+        res = {"results": [], "missing": []}
+        for i in range(0, len(slugs), 10):
+            part = get(slugs[i:i + 10])
+            res["results"] += part["results"]
+            res["missing"] += part.get("missing", [])
         raw.write_text(json.dumps(res, ensure_ascii=False, indent=1), "utf-8")
     data = build(res)
     if len(data["bags"]) < 6:

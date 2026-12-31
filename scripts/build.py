@@ -3,8 +3,9 @@
   python3 scripts/build.py
   python3 -m http.server -d dist 8000
 """
-import html, json, os, re, shutil
+import html, json, os, shutil
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
@@ -21,7 +22,7 @@ e = html.escape
 # 물건: 이름, 언제 쓰는지. 게임 장면에 나오는 쓰임만 적는다
 ITEM = {
     "water": ("물", "게임에서는 하루 2L씩 줄어듭니다. 태풍 때는 나가기 전에 욕조에 물을 받아 두면 마실 물을 아낄 수 있습니다."),
-    "food": ("비상식량", "조리하지 않고 바로 먹을 수 있는 것이 좋습니다. 공식 목록은 최소 3일분을 권합니다."),
+    "food": ("비상식량", "조리하지 않고 바로 먹을 수 있는 것이 좋습니다. 구청 안내는 최소 3일분을 권합니다."),
     "light": ("손전등", "정전된 집과 어두운 복도에서 씁니다. 기상청은 정전 때 양초 대신 손전등이나 휴대폰을 쓰라고 안내합니다."),
     "battery": ("여분 건전지", "손전등과 라디오가 꺼지지 않게 합니다. 게임에서는 배터리 3칸이 늘어납니다."),
     "radio": ("라디오", "휴대폰이 터지지 않을 때 소문이 사실인지 확인합니다."),
@@ -41,19 +42,41 @@ ITEM = {
     "toilet": ("휴대용 화장실 봉투", "물이 나오지 않는 대피소에서 한 시간 줄을 서지 않아도 됩니다."),
     "tool": ("멀티툴", "따개 없는 통조림을 열고, 녹슨 나사를 풉니다."),
     "rope": ("밧줄이나 방수 천", "베란다의 화분을 묶고, 문손잡이를 고정합니다."),
+    "smoke": ("화재 대피용 마스크", "산불 연기가 덮은 길을 지날 때 씁니다. 일반 마스크는 굵은 재만 막습니다."),
+    "shoes": ("발 편한 등산화", "대피소까지 40분을 걸어야 할 때 발을 지킵니다."),
+    "tent": ("텐트", "칸막이가 없는 대피소에서 바람을 막고 옷을 갈아입습니다. 2.5kg이라 물과 저울질해야 합니다."),
+    "goggle": ("수경", "재가 날리는 마당에서 눈을 뜰 수 있게 합니다."),
+    "tumbler": ("텀블러", "물차가 왔을 때 물을 받아 옵니다."),
+    "choco": ("초콜릿", "조리 없이 먹고, 필요한 물건과 바꾸기도 합니다."),
+    "tears": ("인공눈물", "재가 들어간 눈을 마실 물 없이 씻습니다."),
+    "pain": ("진통제", "연기를 마시고 잠을 못 자 머리가 아플 때 씁니다."),
+    "thermo": ("체온계", "여럿이 모인 대피소에서 열이 나는지 확인합니다."),
+    "paper": ("두루마리 휴지", "대피소 화장실에서 가장 먼저 떨어지는 물건입니다."),
     "pad": ("생리용품", "대피소에 늘 있는 물건이 아니라서, 필요한 사람은 꼭 따로 챙겨야 합니다."),
     "baby": ("분유와 기저귀", "아기와 산다면 어른의 비상식량과 따로 챙겨야 합니다."),
     "pet": ("사료와 배변패드", "반려동물과 산다면 사람의 식량과 따로 챙겨야 합니다."),
 }
 AI = {"Claude": "claude", "Gemini": "gemini", "ChatGPT": "chatgpt", "구글 AI 개요": "google-ai-overview", "네이버 AI탭": "naver-ai-tab", "네이버 AI 브리핑": "naver-ai-briefing"}
+EXTRA = ('smoke', 'shoes', 'tent', 'goggle', 'tumbler', 'choco', 'tears', 'pain', 'thermo', 'paper')  # 구청 안내 목록에는 없는 물건
+DRUG = ('aid', 'pain', 'tears')
 OWN = ("pad", "baby", "pet")
+KIRI = "http://www.kiri.or.kr/pdf/%EC%97%B0%EA%B5%AC%EC%9E%90%EB%A3%8C/%EC%97%B0%EA%B5%AC%EB%B3%B4%EA%B3%A0%EC%84%9C/nre2024-16_3.pdf"
+# 재난: 주소, 이름, 고른 근거, 근거 링크, 행동요령 링크, 먼저 챙길 물건
+DIS = [
+    ("typhoon", "태풍·호우", "2013~2022년 자연재난 재산피해의 93%가 태풍과 호우였습니다.", KIRI, "https://www.weather.go.kr/w/hazard/typhoon/safety-guide.do", "나가기 전에 화분을 들여놓고 창문을 잠급니다. 정전되면 양초 대신 손전등을 씁니다.", "water food light battery radio power raincoat clothes blanket toilet"),
+    ("earthquake", "지진", "2017년 규모 5.4 포항 지진으로 1,797명이 집을 떠났습니다.", "https://www.koreajoongangdaily.com/korea/pohang-quake-leaves-1797-people-displaced/10213065", "https://www.incheon.go.kr/safe/SAFE020106", "흔들릴 때는 탁자 아래에서 머리를 보호하고, 멈추면 계단으로 나갑니다.", "water food light radio aid helmet gloves whistle mask shoes"),
+    ("wildfire", "산불", "2025년 3월 산불로 75명이 죽거나 다쳤고, 3월 30일까지 5,581명이 집에 돌아가지 못했습니다.", "https://www.newsis.com/view/NISX20250330_0003119114", "https://www.yeonsu.go.kr/safety/cyber/act/fire_forest.asp", "문과 창문을 닫고 옆집에 알린 뒤, 산에서 먼 논밭이나 학교로 갑니다. 불보다 높은 곳은 피합니다.", "water food light radio power smoke mask tears clothes meds docs"),
+]
+shop = lambda n: "https://search.shopping.naver.com/search/all?query=" + quote(n)
+def pick(k, x):  # x: [제품 이름, GenRank 주소 끝]
+    return f'{e(x[0])}{"" if k in DRUG else f""" (<a href="{shop(x[0])}">쇼핑에서 찾기</a>)"""} <a href="https://www.genrank.com/ko-kr/e/{quote(x[1])}">추천 근거</a>'
 named = lambda k: [b["ai"] for b in D["bags"] if k == "water" or k in b["has"]]
 
 
 def links(up):
     items = "".join(f'<a href="{up}item/{k}/">{e(v[0])}</a>' for k, v in ITEM.items())
     ais = "".join(f'<a href="{up}ai/{AI[b["ai"]]}/">{e(b["ai"])}의 가방</a>' for b in D["bags"])
-    return f'<footer class="foot"><h2>물건별로 보기</h2><nav aria-label="물건별로 보기">{items}</nav><h2>AI별 가방 보기</h2><nav aria-label="AI별 가방 보기">{ais}</nav><p class="note">출처: GenRank.com, {WEEK} 주 측정. AI가 자주 말한 순서이며 품질이나 판매 순위가 아닙니다.</p></footer>'
+    return f'<footer class="foot"><h2>물건별로 보기</h2><nav aria-label="물건별로 보기">{items}</nav><h2>재난별로 보기</h2><nav aria-label="재난별로 보기">{"".join(f'<a href="{up}disaster/{d[0]}/">{d[1]} 가방</a>' for d in DIS)}</nav><h2>AI별 가방 보기</h2><nav aria-label="AI별 가방 보기">{ais}</nav><p class="note">출처: GenRank.com, {WEEK} 주 측정. AI가 자주 말한 순서이며 품질이나 판매 순위가 아닙니다.</p></footer>'
 
 
 def page(path, title, desc, body, up, js=""):
@@ -99,7 +122,7 @@ for f in ("style.css", "game.js", "og.png", "icon.svg"):
 shutil.copy(ROOT / "data" / "genrank.json", DIST / "data" / "genrank.json")
 
 intro = (ROOT / "src" / "intro.html").read_text("utf-8").replace("{{WEEK}}", WEEK)
-page("", f"{NAME} | 72시간 비상 가방 게임", "태풍, 지진, 좀비 가운데 하나를 골라 내 비상 가방으로 72시간을 버텨 보세요. AI 6곳이 추천한 가방도 내 선택을 똑같이 따라갑니다. 끝나면 무엇을 더 챙길지 알려 줍니다.",
+page("", f"{NAME} | 72시간 비상 가방 게임", "태풍, 지진, 산불 가운데 하나를 골라 비상 가방으로 72시간을 버텨 보세요. 가족 4명까지 나눠 쌀 수 있습니다. AI 6곳이 추천한 가방과 견주고, 무엇을 더 챙길지 알려 줍니다.",
      f'<main id="app" tabindex="-1">{intro}</main><noscript><p class="page">게임을 하려면 브라우저에서 자바스크립트를 켜 주세요. 물건별 안내는 아래에서 바로 읽을 수 있습니다.</p></noscript>', "", '<script src="game.js" defer></script>')
 
 for k, (name, use) in ITEM.items():
@@ -110,20 +133,27 @@ for k, (name, use) in ITEM.items():
         desc = f"재난 때 {name}, 누가 챙겨야 할까요? {use}"
     else:
         rest = [b["ai"] for b in D["bags"] if b["ai"] not in n]
-        said = f'<p class="big">AI 6곳 중 {len(n)}곳이 챙기라고 했습니다</p><p>{"챙기라고 한 곳: " + e(", ".join(n)) + "." if n else "챙기라고 한 곳이 없습니다. 하지만 지자체 비상용품 목록에는 들어 있습니다."}{" 말하지 않은 곳: " + e(", ".join(rest)) + "." if n and rest else ""}</p>'
+        said = f'<p class="big">AI 6곳 중 {len(n)}곳이 챙기라고 했습니다</p><p>{"챙기라고 한 곳: " + e(", ".join(n)) + "." if n else "챙기라고 한 곳이 없습니다. " + ("" if k in EXTRA else " 하지만 구청과 시청의 비상용품 목록에는 들어 있습니다.")}{" 말하지 않은 곳: " + e(", ".join(rest)) + "." if n and rest else ""}</p>'
         if k == "water":
             said += "<ul>" + "".join(f'<li>{e(b["ai"])}: {e(b["said"]) if b["said"] else "얼마나 챙길지 말하지 않음"}</li>' for b in D["bags"]) + "</ul>"
         desc = f"비상 가방에 {name}, 넣어야 할까요? AI 6곳 중 {len(n)}곳이 챙기라고 했습니다. {use}"
     src = f'<p class="note">근거: <a href="{BAGQ}">GenRank.com 「재난 대비 생존 가방 추천해 줘」</a>, <a href="{CAT}">방재용품 카테고리</a> ({WEEK} 주 측정)</p>'
-    goods = f'<h2>AI가 자주 말한 {e(top[1])}</h2><ul>{"".join(f"<li>{e(x)}</li>" for x in top[2])}</ul><p class="note">품질 순위가 아니라 AI가 말한 횟수가 많은 순서입니다. <a href="{Q}{top[0]}">GenRank.com에서 질문과 답 보기</a> ({WEEK} 주까지 4주)</p>' if top else ""
+    goods = f'<h2>AI가 자주 말한 {e(top[1])}</h2><ul>{"".join(f"<li>{pick(k, x)}</li>" for x in top[2])}</ul><p class="note">품질 순위가 아니라 AI가 말한 횟수가 많은 순서입니다. 광고나 제휴 링크가 아닙니다.{' 약은 약사와 상의하세요.' if k in DRUG else ''} <a href="{Q}{top[0]}">GenRank.com에서 질문과 답 보기</a> ({WEEK} 주까지 4주)</p>' if top else ""
     page(f"item/{k}/", f"비상 가방에 {name}, 넣어야 할까? | {NAME}", desc,
          f'<main><div class="top"><a class="big" href="../../">{NAME}</a></div><article class="page"><h1>비상 가방에 {e(name)}, 넣어야 할까?</h1><p>{e(use)}</p>{said}{src}{goods}<a class="go" href="../../">내 가방으로 72시간 겪어 보기</a></article></main>', "../../")
 
 for b in D["bags"]:
     has = [ITEM[k][0] for k in b["has"]]
-    lack = [v[0] for k, v in ITEM.items() if k not in b["has"] and k != "water" and k not in OWN]
-    page(f'ai/{AI[b["ai"]]}/', f'{b["ai"]}가 싸 준 비상 가방 | {NAME}'.replace("브리핑가", "브리핑이").replace("탭가", "탭이").replace("Gemini가", "Gemini가"), f'{b["ai"]}에게 재난 대비 생존 가방을 물었더니 {len(has)}가지를 챙기라고 했습니다. 빠진 물건은 {", ".join(lack)}입니다.',
-         f'<main><div class="top"><a class="big" href="../../">{NAME}</a></div><article class="page"><h1>{e(b["ai"])}의 비상 가방</h1><p>「재난 대비 생존 가방 추천해 줘」라는 질문에 {e(b["ai"])}의 답에 나온 물건만 담았습니다.</p><h2>담은 것</h2><p>{"물 " + e(b["said"]) if b["said"] else "물 (얼마나 챙길지는 말하지 않음)"}, {e(", ".join(has))}</p><h2>공식 목록에는 있지만 말하지 않은 것</h2><p>{e(", ".join(lack))}</p><p class="note">근거: <a href="{BAGQ}">GenRank.com에서 원래 답 보기</a> ({WEEK} 주 측정). 답에서 물건 이름을 자동으로 찾은 결과라, 다른 말로 쓴 물건은 빠질 수 있습니다.</p><a class="go" href="../../">이 가방과 함께 72시간 겪어 보기</a></article></main>', "../../")
+    lack = [v[0] for k, v in ITEM.items() if k not in b["has"] and k != "water" and k not in OWN + EXTRA]
+    mine = [(k, D["items"][k][3][b["ai"]]) for k in ["water", *b["has"]] if k in D["items"] and b["ai"] in D["items"][k][3]]
+    own = f'<h2>{e(b["ai"])}의 답에 나온 제품</h2><ul>{"".join(f"<li>{e(ITEM[k][0])}: {pick(k, x)}</li>" for k, x in mine)}</ul><p class="note">물건마다 따로 물은 질문에 {e(b["ai"])}의 답에서 가장 먼저 꼽힌 제품입니다. 광고나 제휴 링크가 아니며 품질 순위가 아닙니다.</p>' if mine else ""
+    page(f'ai/{AI[b["ai"]]}/', f'{b["ai"]}가 싸 준 비상 가방 | {NAME}'.replace("브리핑가", "브리핑이").replace("탭가", "탭이"), f'{b["ai"]}에게 재난 대비 생존 가방을 물었더니 {len(has)}가지를 챙기라고 했습니다. 빠진 물건은 {", ".join(lack)}입니다.',
+         f'<main><div class="top"><a class="big" href="../../">{NAME}</a></div><article class="page"><h1>{e(b["ai"])}의 비상 가방</h1><p>「재난 대비 생존 가방 추천해 줘」라는 질문에 {e(b["ai"])}의 답에 나온 물건만 담았습니다.</p><h2>담은 것</h2><p>{"물 " + e(b["said"]) if b["said"] else "물 (얼마나 챙길지는 말하지 않음)"}, {e(", ".join(has))}</p>{own}<h2>구청 안내에는 있지만 말하지 않은 것</h2><p>{e(", ".join(lack))}</p><p class="note">근거: <a href="{BAGQ}">GenRank.com에서 원래 답 보기</a> ({WEEK} 주 측정). 답에서 물건 이름을 자동으로 찾은 결과라, 다른 말로 쓴 물건은 빠질 수 있습니다.</p><a class="go" href="../../">이 가방과 함께 72시간 겪어 보기</a></article></main>', "../../")
+
+for slug, name, why, wu, act, do, keys in DIS:
+    li = "".join(f'<li><a href="../../item/{k}/">{e(ITEM[k][0])}</a>: {e(ITEM[k][1])} (AI {len(named(k))}곳 추천)</li>' for k in keys.split())
+    page(f"disaster/{slug}/", f"{name} 비상 가방, 무엇을 챙길까? | {NAME}", f"{why} {name} 때 먼저 챙길 물건 {len(keys.split())}가지와 AI 6곳의 추천을 함께 봅니다.",
+         f'<main><div class="top"><a class="big" href="../../">{NAME}</a></div><article class="page"><h1>{e(name)} 비상 가방, 무엇을 챙길까?</h1><p>{e(why)} <a href="{wu}">자료</a></p><h2>대피할 때</h2><p>{e(do)} <a href="{act}">행동요령 원문</a></p><h2>먼저 챙길 것</h2><ul>{li}</ul><p class="note">먼저 챙길 물건은 저희가 정했습니다. AI 추천 수는 <a href="{BAGQ}">GenRank.com 생존 가방 질문</a>의 {WEEK} 주 답에서 셌습니다.</p><a class="go" href="../../">{e(name)} 72시간 겪어 보기</a></article></main>', "../../")
 
 (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc><lastmod>{D['week']}</lastmod></url>\n" for u in PAGES) + "</urlset>\n", "utf-8")
 (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n", "utf-8")
