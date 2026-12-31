@@ -8,9 +8,20 @@ AI 6곳은 모두 비상 가방에 손전등을 챙기라고 합니다. 하지�
 
 폭 390px에서 찍은 실제 화면입니다. 첫 화면에서 바로 찾기를 시작하고, 버튼은 엄지로 누르기 쉽게 한 줄로 이어집니다.
 
-| 첫 화면 | 손전등을 찾은 뒤 | 가방 싸기 | 정전 장면 | 보완할 것 |
+| 첫 화면 | 손전등을 비춰 불 켜기 | 손전등을 찾은 뒤 | 가방 싸기 | 정전 장면 | 보완할 것 |
+|---|---|---|---|---|---|
+| ![휴대폰 첫 화면](docs/phone.png) | ![손전등을 비추자 방에 불이 켜진 화면](docs/phone-shine.png) | ![휴대폰 찾기 결과와 가족 임무](docs/phone-done.png) | ![휴대폰 가방 싸기](docs/phone-pack.png) | ![휴대폰 정전 장면](docs/phone-scene.png) | ![휴대폰 끝 화면](docs/phone-end.png) |
+
+폭 여섯 가지에서 첫 화면부터 끝 화면까지 여덟 화면을 열어 쟀습니다. 다시 재려면 `node scripts/measure_phone.js`를 돌리면 됩니다. 컴퓨터의 휴대폰 보기로 잰 값입니다.
+
+| 화면 크기 | 가로 넘침 | 가장 작은 버튼 | 가장 작은 글씨 | 시작 버튼 아래 끝 |
 |---|---|---|---|---|
-| ![휴대폰 첫 화면](docs/phone.png) | ![휴대폰 찾기 결과와 가족 임무](docs/phone-done.png) | ![휴대폰 가방 싸기](docs/phone-pack.png) | ![휴대폰 정전 장면](docs/phone-scene.png) | ![휴대폰 끝 화면](docs/phone-end.png) |
+| 320x568 | 0px | 44px | 13px | 630px (조금 내려야 보임) |
+| 360x640 | 0px | 44px | 13px | 637px (바로 보임) |
+| 375x667 | 0px | 44px | 13px | 625px (바로 보임) |
+| 390x664 | 0px | 44px | 13px | 635px (바로 보임) |
+| 412x732 | 0px | 44px | 13px | 627px (바로 보임) |
+| 430x740 | 0px | 44px | 13px | 644px (바로 보임) |
 
 | 태블릿 (820px) | 컴퓨터 (1366px) |
 |---|---|
@@ -25,8 +36,12 @@ AI 6곳은 모두 비상 가방에 손전등을 챙기라고 합니다. 하지�
 | 받은 자료를 저장하고 배포하는 단계 | [`.github/workflows/site.yml` 23번째 줄](.github/workflows/site.yml#L23-L41), [직접 실행해 성공한 기록](https://github.com/freshborn-Sol/first-disaster/actions/runs/52889422654) |
 | GenRank.com API 호출 | [`scripts/fetch_genrank.py`의 `get`](scripts/fetch_genrank.py#L49) |
 | "찾는 연습 0편"을 세는 규칙과 계산 | [`DRILL`](scripts/fetch_genrank.py#L17), [세는 곳](scripts/fetch_genrank.py#L128) |
-| 첫 화면의 숫자, 근거, 원문 링크 | [`src/game.js`의 `intro`](src/game.js#L413) |
-| 휴대폰, 태블릿, 컴퓨터 배치 | [휴대폰](src/style.css#L199), [700px부터](src/style.css#L123), [1040px부터](src/style.css#L132) |
+| 첫 화면의 숫자, 근거, 원문 링크 | [`src/game.js`의 `intro`](src/game.js#L434) |
+| 손전등 빛을 알아채는 카메라 | [`camOn`](src/game.js#L341) |
+| 실제 재난 자료와 AI의 답 | [`twist`](src/game.js#L432) |
+| 질문 27개의 쪽을 만드는 곳 | [`scripts/build.py`](scripts/build.py#L176), [예: 보조배터리 질문](https://freshborn-sol.github.io/first-disaster/question/power-banks-ko/) |
+| 휴대폰 배치 | [`src/phone.css`](src/phone.css), [폭별로 잰 결과](docs/phone-check.md) |
+| 태블릿, 컴퓨터 배치 | [700px부터](src/style.css#L122), [1040px부터](src/style.css#L131) |
 
 ## GenRank.com의 답에서 찾은 것
 
@@ -35,6 +50,15 @@ AI 6곳은 모두 비상 가방에 손전등을 챙기라고 합니다. 하지�
 - 생존 가방 답 6편 가운데 손전등을 챙기라고 한 답: **6편**
 - 가방을 현관이나 신발장 근처에 두라고 한 답: **4편**
 - 답 24편 가운데 집에서 물건을 찾아보는 연습을 권한 답: **0편**
+
+실제 재난 자료 옆에 놓으면 빠진 것이 더 잘 보입니다.
+
+| 실제 재난 | AI 6곳의 답 |
+|---|---|
+| 최근 일본 지진에서 다친 사람의 약 30~50%가 가구가 넘어지거나 떨어지거나 움직여 다침 ([도쿄소방청](https://www.tfd.metro.tokyo.lg.jp/content/000010466.pdf)) | 머리를 지킬 헬멧을 챙기라고 한 곳 **0곳** (지자체 비상용품 목록에는 있음) |
+| 2022년 태풍 힌남노 때 8만 9,743가구 정전 ([경향신문](https://www.khan.co.kr/article/202209080745001)) | 손전등을 챙기라고 한 곳 6곳, 미리 찾아보라고 한 곳 **0곳** |
+
+일본 자료는 가구 때문에 다친 사람의 비율이며, 헬멧이 그 부상을 모두 막는다는 뜻은 아닙니다.
 
 세는 규칙은 `scripts/fetch_genrank.py`의 `DRILL`, `PLACE`, `WORDS`에 있고, 이번 주 답은 관련 낱말이 든 문장을 모두 뽑아 하나씩 다시 읽고 확인했습니다. 가방을 메고 걸어 보라는 답(1편)은 찾는 연습이 아니어서 세지 않았습니다. 매주 새 답으로 다시 세어 첫 화면의 숫자를 바꿉니다.
 
@@ -69,11 +93,11 @@ AI 6곳은 모두 비상 가방에 손전등을 챙기라고 합니다. 하지�
 
 ## 화면 크기별 배치
 
-`src/style.css`에서 세 가지로 나눕니다.
+`src/phone.css`와 `src/style.css`에서 세 가지로 나눕니다.
 
 | 폭 | 배치 |
 |---|---|
-| 699px까지 | 한 줄로 이어지고, 물건은 3칸. 첫 화면의 그림과 글을 줄여 시작 버튼이 바로 보임 |
+| 699px까지 (`src/phone.css`) | 한 줄로 이어지고, 물건은 3칸. 첫 화면의 그림과 글을 줄여 시작 버튼이 바로 보임 |
 | 700px부터 | 물건 4칸, 재난과 다시 하기 버튼은 3칸, 선택지는 2칸 |
 | 1040px부터 | 그림과 물건은 왼쪽, 읽고 고르는 것은 오른쪽 |
 
@@ -104,10 +128,12 @@ python3 scripts/fetch_genrank.py
 | 위치 | 하는 일 |
 |---|---|
 | `src/game.js` | 게임 규칙, 장면, 그림, 화면 |
-| `src/style.css` | 색, 글꼴, 배치 |
+| `src/style.css` | 색, 글꼴, 태블릿과 컴퓨터 배치 |
+| `src/phone.css` | 휴대폰 배치 |
+| `scripts/measure_phone.js` | 휴대폰 폭별 넘침, 버튼 크기, 시작 버튼 위치 재기 (Playwright 필요) |
 | `src/intro.html` | 자바스크립트가 돌기 전에 보이는 첫 화면 |
 | `scripts/fetch_genrank.py` | API 응답을 가방으로 바꾸기 |
-| `scripts/build.py` | 첫 화면과 물건별, 재난별, AI별 쪽 만들기 |
+| `scripts/build.py` | 첫 화면과 물건별, 재난별, AI별, 질문별 쪽 만들기 |
 | `scripts/make_og.js` | 쪽마다 다른 공유 그림을 `src/og`에 만들기 (Playwright 필요) |
 
 ## 게임이 정한 것
