@@ -81,6 +81,9 @@ def links(up):
 
 def page(path, title, desc, body, up, js=""):
     url = SITE + path
+    og = 'og/' + path.strip('/').replace('/', '-') + '.png'
+    if not (ROOT / 'src' / og).exists():
+        og = 'og.png'
     out = DIST / path / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(f'''<!DOCTYPE html>
@@ -96,7 +99,7 @@ def page(path, title, desc, body, up, js=""):
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{SITE}og.png">
+<meta property="og:image" content="{SITE}{og}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#174f54">
 <link rel="icon" href="{up}icon.svg" type="image/svg+xml">
@@ -118,6 +121,7 @@ shutil.rmtree(DIST, ignore_errors=True)
 DIST.mkdir()
 for f in ("style.css", "game.js", "og.png", "icon.svg"):
     shutil.copy(ROOT / "src" / f, DIST / f)
+shutil.copytree(ROOT / "src" / "og", DIST / "og")
 (DIST / "data").mkdir()
 shutil.copy(ROOT / "data" / "genrank.json", DIST / "data" / "genrank.json")
 
@@ -152,8 +156,10 @@ for b in D["bags"]:
 
 for slug, name, why, wu, act, do, keys in DIS:
     li = "".join(f'<li><a href="../../item/{k}/">{e(ITEM[k][0])}</a>: {e(ITEM[k][1])} (AI {len(named(k))}곳 추천)</li>' for k in keys.split())
+    low = min([k for k in keys.split() if k not in ("water", "food")], key=lambda k: len(named(k)))
+    gap = f'<h2>AI가 빠뜨린 것</h2><p><b>{e(ITEM[low][0])}</b>: 챙기라고 한 AI는 6곳 중 {len(named(low))}곳입니다. {e(ITEM[low][1])} <a href="{BAGQ}">AI의 답 보기</a></p>'
     page(f"disaster/{slug}/", f"{name} 비상 가방, 무엇을 챙길까? | {NAME}", f"{why} {name} 때 먼저 챙길 물건 {len(keys.split())}가지와 AI 6곳의 추천을 함께 봅니다.",
-         f'<main><div class="top"><a class="big" href="../../">{NAME}</a></div><article class="page"><h1>{e(name)} 비상 가방, 무엇을 챙길까?</h1><p>{e(why)} <a href="{wu}">자료</a></p><h2>대피할 때</h2><p>{e(do)} <a href="{act}">행동요령 원문</a></p><h2>먼저 챙길 것</h2><ul>{li}</ul><p class="note">먼저 챙길 물건은 저희가 정했습니다. AI 추천 수는 <a href="{BAGQ}">GenRank.com 생존 가방 질문</a>의 {WEEK} 주 답에서 셌습니다.</p><a class="go" href="../../">{e(name)} 72시간 겪어 보기</a></article></main>', "../../")
+         f'<main><div class="top"><a class="big" href="../../">{NAME}</a></div><article class="page"><h1>{e(name)} 비상 가방, 무엇을 챙길까?</h1><p>{e(why)} <a href="{wu}">자료</a></p>{gap}<h2>대피할 때</h2><p>{e(do)} <a href="{act}">행동요령 원문</a></p><h2>먼저 챙길 것</h2><ul>{li}</ul><p class="note">먼저 챙길 물건은 저희가 정했습니다. AI 추천 수는 <a href="{BAGQ}">GenRank.com 생존 가방 질문</a>의 {WEEK} 주 답에서 셌습니다.</p><a class="go" href="../../">{e(name)} 72시간 겪어 보기</a></article></main>', "../../")
 
 (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc><lastmod>{D['week']}</lastmod></url>\n" for u in PAGES) + "</urlset>\n", "utf-8")
 (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n", "utf-8")
