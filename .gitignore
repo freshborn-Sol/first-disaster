@@ -1,0 +1,4 @@
+dist/
+raw.json
+__pycache__/
+.env

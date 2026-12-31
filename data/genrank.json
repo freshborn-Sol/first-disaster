@@ -1,0 +1,221 @@
+{
+ "week": "2026-12-27",
+ "source": "GenRank.com",
+ "bags": [
+  {
+   "ai": "Claude",
+   "sh": "",
+   "c": "#c65d86",
+   "w": 6,
+   "said": "하루 2L",
+   "has": [
+    "food",
+    "light",
+    "battery",
+    "radio",
+    "power",
+    "aid",
+    "meds",
+    "raincoat",
+    "blanket",
+    "clothes",
+    "docs",
+    "cash",
+    "whistle",
+    "gloves",
+    "hygiene",
+    "tool",
+    "rope"
+   ],
+   "f": 6
+  },
+  {
+   "ai": "Gemini",
+   "sh": "",
+   "c": "#e0a93b",
+   "w": 3,
+   "said": "하루 0.5L~1L",
+   "has": [
+    "food",
+    "light",
+    "battery",
+    "radio",
+    "power",
+    "aid",
+    "meds",
+    "raincoat",
+    "blanket",
+    "clothes",
+    "docs",
+    "cash",
+    "whistle",
+    "mask",
+    "gloves",
+    "hygiene",
+    "tool",
+    "rope"
+   ],
+   "f": 6
+  },
+  {
+   "ai": "ChatGPT",
+   "sh": "",
+   "c": "#ff5b35",
+   "w": 2,
+   "said": "",
+   "has": [
+    "food",
+    "light",
+    "battery",
+    "radio",
+    "power",
+    "aid",
+    "meds",
+    "raincoat",
+    "blanket",
+    "clothes",
+    "docs",
+    "mask",
+    "gloves",
+    "hygiene"
+   ],
+   "f": 6
+  },
+  {
+   "ai": "구글 AI 개요",
+   "sh": "구글 AI",
+   "c": "#5487b8",
+   "w": 2,
+   "said": "",
+   "has": [
+    "food",
+    "light",
+    "radio",
+    "power",
+    "aid",
+    "meds",
+    "raincoat",
+    "blanket",
+    "clothes",
+    "docs",
+    "cash",
+    "whistle",
+    "mask",
+    "gloves",
+    "hygiene",
+    "toilet",
+    "tool"
+   ],
+   "f": 6
+  },
+  {
+   "ai": "네이버 AI탭",
+   "sh": "AI탭",
+   "c": "#3f9d7c",
+   "w": 2,
+   "said": "",
+   "has": [
+    "food",
+    "light",
+    "battery",
+    "radio",
+    "power",
+    "aid",
+    "meds",
+    "raincoat",
+    "blanket",
+    "docs",
+    "whistle",
+    "mask",
+    "tool"
+   ],
+   "f": 6
+  },
+  {
+   "ai": "네이버 AI 브리핑",
+   "sh": "브리핑",
+   "c": "#7d8f3c",
+   "w": 6,
+   "said": "하루 2L",
+   "has": [
+    "food",
+    "light",
+    "radio",
+    "power",
+    "aid",
+    "blanket",
+    "whistle",
+    "mask",
+    "hygiene",
+    "tool",
+    "rope"
+   ],
+   "f": 6
+  }
+ ],
+ "items": {
+  "water": [
+   "small-bottled-water-guests",
+   "생수",
+   [
+    "몽베스트",
+    "아이시스 8.0",
+    "삼다수"
+   ]
+  ],
+  "power": [
+   "power-banks-ko",
+   "보조배터리",
+   [
+    "앤커 랩탑 파워뱅크 25000mAh 165W",
+    "삼성전자 20,000mAh 45W PD",
+    "삼성 EB-P3400"
+   ]
+  ],
+  "aid": [
+   "over-counter-medicines-family-medicine-cabinet-ko",
+   "가정 상비약",
+   [
+    "타이레놀",
+    "후시딘",
+    "부루펜"
+   ]
+  ],
+  "tool": [
+   "home-tools-best-multi-tool",
+   "멀티툴",
+   [
+    "Leatherman Wave+",
+    "Victorinox Huntsman",
+    "Leatherman Wingman"
+   ]
+  ],
+  "pad": [
+   "beauty-feminine-best-general",
+   "생리대",
+   [
+    "좋은느낌",
+    "라엘",
+    "시크릿데이"
+   ]
+  ],
+  "baby": [
+   "baby-formula-best-general",
+   "분유",
+   [
+    "압타밀",
+    "HiPP",
+    "남양 아이엠마더"
+   ]
+  ],
+  "pet": [
+   "dog-food-brands-trusted-ko",
+   "강아지 사료",
+   [
+    "로얄캐닌",
+    "Orijen",
+    "Acana"
+   ]
+  ]
+ }
+}

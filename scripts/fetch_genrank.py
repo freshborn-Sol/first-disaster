@@ -1,0 +1,122 @@
+"""GenRank.com API에서 생존 가방 답변과 품목별 추천을 받아 data/genrank.json을 만든다.
+
+키는 환경 변수 GENRANK_API_KEY로 받는다. 저장소와 화면에는 키를 두지 않는다.
+  python3 scripts/fetch_genrank.py            새로 받기 (질문 8개)
+  python3 scripts/fetch_genrank.py --cached   마지막으로 받은 raw.json을 다시 정리
+한국 자료는 매주 일요일에 바뀌므로 일주일에 한 번이면 된다.
+"""
+import json, os, re, sys, urllib.error, urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "data" / "genrank.json"
+BASE = os.environ.get("GENRANK_BASE", "https://www.genrank.com/api/v2")
+BAG = "disaster-survival-bags"
+ITEMS = {"water": ("small-bottled-water-guests", "생수"), "power": ("power-banks-ko", "보조배터리"),
+         "aid": ("over-counter-medicines-family-medicine-cabinet-ko", "가정 상비약"), "tool": ("home-tools-best-multi-tool", "멀티툴"),
+         "pad": ("beauty-feminine-best-general", "생리대"), "baby": ("baby-formula-best-general", "분유"),
+         "pet": ("dog-food-brands-trusted-ko", "강아지 사료")}
+# 답변 글에서 품목을 찾는 말. 비슷한 말이 다른 뜻으로 걸리지 않게 좁게 둔다
+WORDS = {"food": r"비상식량|식량|통조림|에너지바|전투식량|즉석식품|건빵|식품", "light": r"손전등|랜턴|헤드램프|플래시",
+         "battery": r"(여분|예비)[^,.\n]{0,6}(건전지|배터리)", "radio": r"라디오", "power": r"보조\s*배터리|파워\s*뱅크",
+         "aid": r"구급|응급\s*(키트|처치)|붕대|밴드", "meds": r"상비약|복용|처방약|개인\s*약|의약품|지병",
+         "raincoat": r"우비|우의|판초|비옷", "blanket": r"담요|블랭킷|보온포", "clothes": r"여벌|속옷|양말|갈아입을",
+         "docs": r"신분증|서류|여권", "cash": r"현금", "whistle": r"호루라기|호각|휘슬", "mask": r"마스크", "gloves": r"장갑",
+         "helmet": r"헬멧|안전모", "hygiene": r"물티슈|위생|세면도구|휴지", "toilet": r"간이\s*(화장실|변기)|휴대용\s*(화장실|변기)",
+         "tool": r"멀티\s*툴|다용도\s*(칼|나이프)|다목적\s*칼|맥가이버", "rope": r"로프|밧줄|파라코드|방수포|타프"}
+AIS = [(r"tab|탭", "네이버 AI탭", "AI탭", "#3f9d7c"), (r"briefing|브리핑", "네이버 AI 브리핑", "브리핑", "#7d8f3c"),
+       (r"overview|개요", "구글 AI 개요", "구글 AI", "#5487b8"), (r"gemini", "Gemini", "", "#e0a93b"),
+       (r"gpt|openai", "ChatGPT", "", "#ff5b35"), (r"claude|anthropic", "Claude", "", "#c65d86")]
+
+
+def get(slugs):
+    url = f"{BASE}/questions/results?slugs={','.join(slugs)}&language=ko"
+    head = {"Accept": "application/json", "User-Agent": "weekly-reader/1.0"}
+    if os.environ.get("GENRANK_API_KEY"):
+        head["Authorization"] = "Bearer " + os.environ["GENRANK_API_KEY"]
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=head), timeout=60) as r:
+            print("오늘 남은 횟수:", r.headers.get("X-Quota-Remaining", "알 수 없음"))
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        try:
+            code = json.loads(e.read().decode("utf-8", "replace")).get("code", "")
+        except ValueError:
+            code = ""
+        sys.exit(f"GenRank가 {e.code} {code}로 답했습니다. " + {401: "키가 없거나 맞지 않습니다.", 429: f"{e.headers.get('Retry-After', '?')}초 뒤에 다시 하세요."}.get(e.code, ""))
+    except urllib.error.URLError as e:
+        sys.exit(f"GenRank에 연결하지 못했습니다: {e.reason}")
+
+
+def who(model):
+    text = f"{model.get('model_id', '')} {model.get('name', '')}".lower()
+    return next((a for a in AIS if re.search(a[0], text)), None)
+
+
+def water(text):
+    """하루 물의 양을 말한 문장만 읽는다. 못 읽으면 None이고 게임 규칙 2L를 쓴다."""
+    for part in re.split(r"[\n.!?](?!\d)", text):
+        if not re.search(r"물|생수|식수", part) or not re.search(r"하루|1일|매일", part):
+            continue
+        nums = [float(n) / (1000 if u.lower() == "ml" else 1) for n, u in re.findall(r"(\d+(?:\.\d+)?)\s*(ml|mL|ML|L|ℓ|리터)", part)]
+        nums = [n for n in nums if .3 <= n <= 4]
+        if nums:
+            return min(nums), max(nums)
+    return None
+
+
+def short(name):
+    """괄호 설명을 빼고 긴 상품명은 24자 안에서 낱말 단위로 자른다."""
+    name = re.sub(r"\s*\([^)]*브랜드\)", "", name)
+    while len(name) > 24 and " " in name:
+        name = name.rsplit(" ", 1)[0]
+    return name
+
+
+def build(res):
+    by = {r["question"]["slug"]: r for r in res["results"]}
+    if BAG not in by:
+        sys.exit("생존 가방 질문의 답이 없습니다: " + ", ".join(res.get("missing", [])))
+    bag, bags = by[BAG], []
+    names = {m["model_id"]: m for m in bag["models"]}
+    for r in bag["responses"]:
+        a = who(names.get(r["model_id"], {"model_id": r["model_id"]}))
+        if r.get("status") != "ok" or not a or any(b["ai"] == a[1] for b in bags):
+            print("건너뜀:", r["model_id"], r.get("status"))
+            continue
+        t = r["response_text"]
+        d = water(t)
+        bags.append({"ai": a[1], "sh": a[2], "c": a[3], "w": min(9, round((d[1] if d else 2 / 3) * 3)), "said": ("하루 " + "~".join(f"{x:g}L" for x in dict.fromkeys(d))) if d else "",
+                     "has": [k for k, p in WORDS.items() if re.search(p, t)], "f": 6})
+    out = {}
+    for k, (slug, label) in ITEMS.items():
+        if slug not in by:
+            print("답이 없는 질문:", slug)
+            continue
+        r = by[slug]
+        title = {e["id"]: e["name"] for e in r["entities"]}
+        n = {}
+        for c in r["cells_4w"]["cells"]:
+            n[c["entity_id"]] = n.get(c["entity_id"], 0) + c["mentions"]
+        top = [short(title[i]) for i, _ in sorted(n.items(), key=lambda x: -x[1]) if i in title][:3]
+        if top:
+            out[k] = [slug, label, top]
+    return {"week": bag["week_start"], "source": "GenRank.com", "bags": bags, "items": out}
+
+
+def main():
+    raw = ROOT / "raw.json"  # 답변 원문. 저장소에는 올리지 않는다
+    if "--cached" in sys.argv:
+        res = json.loads(raw.read_text("utf-8"))
+    else:
+        res = get([BAG, *[s for s, _ in ITEMS.values()]])
+        raw.write_text(json.dumps(res, ensure_ascii=False, indent=1), "utf-8")
+    data = build(res)
+    if len(data["bags"]) < 6:
+        sys.exit(f"AI 6곳 중 {len(data['bags'])}곳만 읽었습니다. 앞서 받은 자료를 그대로 둡니다.")
+    OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    print("저장:", OUT.relative_to(ROOT), data["week"])
+
+
+if __name__ == "__main__":
+    main()
