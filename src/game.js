@@ -435,7 +435,7 @@ intro:()=>`<div class="cover">${svg('hero')}<h1><span>이번 생에</span> <span
 <p class="ask">GenRank.com에서 AI 6곳의 답을 모아 봤습니다</p><div class="gap"><div class="line"><p>손전등을 챙기라는 조언</p>${six('light')}<b data-n="light">${cnt('light')}곳</b></div><div class="line zero"><p>어디 있는지 미리 찾아보라는 조언</p>${six(D0.who)}<b data-n="who">${D0.who.length}곳</b></div></div>
 <p class="proof"><b>근거</b> 방재용품 답 <b data-n="ans">${D0.answers}편</b> 중 찾는 연습까지 권한 답은 <b data-n="said">${D0.said}편</b>입니다. (${WEEK} 주) <span>원문: ${D0.qs.map((q,i)=>`<a href="${GQ+q}">${['생존 가방','방연 마스크','소화기','화재 감지기'][i]}</a>`).join(', ')}</span></p>
 <p class="lead">그 연습, 여기서 해 보세요. 진짜 손전등을 찾아 휴대폰에 비추면 만화 속 방에 불이 켜집니다.</p>
-<button class="go" data-a="drill" data-k="light">지금 손전등 찾기</button><button class="alt" data-a="who">가방 싸고 72시간 버티기</button></div>
+<button class="go" data-a="drill" data-k="light">지금 손전등 찾기</button><button class="alt" data-a="who">가방 싸고 72시간 버티기</button><p class="note">손전등을 찾은 시간은 게임 속 우리 가족의 체력이 됩니다.</p></div>
 ${twist()}<div class="in pale board">${board()}<button class="alt" data-a="home">${H.have.length?`우리 집 가방 이어서 점검하기 (${H.have.length}가지 있음)`:'우리 집에 있는 것부터 점검하기'}</button>${why()}</div>`,
 done:()=>{const {k,s,cmp}=S.dn,rest=DR.filter(x=>x!==k);return `<div class="who won"><p>진짜 우리 집에서</p><h1 class="big">${s?`${NAME(k)} ${took(s)}`:`${jo(NAME(k),'을','를')} 못 찾았습니다`}</h1><p>${s?(cmp.trim()||(s<=60?'1분 안에 찾았습니다.':'1분을 넘겼습니다. 자리를 정해 두면 다음에는 빨라집니다.')):'지금 가족과 함께 찾아서 자리를 정해 두세요.'}</p></div><div class="in pale">
 <p>AI 6곳 중 ${D0.place}곳은 비상 가방을 <b>현관이나 신발장 근처</b>에 두라고 했습니다. 방금 찾은 물건도 그 자리로 옮겨 보세요. <a href="${Q}">AI의 답 보기</a></p>
