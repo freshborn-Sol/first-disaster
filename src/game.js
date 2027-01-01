@@ -722,6 +722,23 @@ const keep=()=>{if(S.v==='home')put('jaenan-home',H);const y=scrollY,id=document
 const giveTo=k=>{if(S.n<2||(EACH.has(k)&&k!=='water'))return -1;const w=k==='water'?1:W[k][1];for(let d=1;d<S.n;d++){const i=(S.cur+d)%S.n,m=S.mem[i];if(room(m)>=w&&(k==='water'?m.w<12:!m.has.includes(k)))return i}return -1};
 // [날짜, 제목, 설명]을 달력 파일로 내려받는다. 그날 오전 9시에 알린다
 const cal=(ev,name)=>{const z=x=>`${x.getFullYear()}${String(x.getMonth()+1).padStart(2,'0')}${String(x.getDate()).padStart(2,'0')}`,l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//first-disaster//KO\r\n'+ev.map(([t,s,d],i)=>`BEGIN:VEVENT\r\nUID:${z(t)}-${name}-${i}@first-disaster\r\nDTSTAMP:${z(new Date())}T000000Z\r\nDTSTART;VALUE=DATE:${z(t)}\r\nSUMMARY:${s}\r\nDESCRIPTION:${d}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${s}\r\nTRIGGER:PT9H\r\nEND:VALARM\r\nEND:VEVENT\r\n`).join('')+'END:VCALENDAR\r\n'],{type:'text/calendar'}));l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),9000)};
+function flyItem(k,from,who){
+ if(!from||!who.length||matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return;
+ const weight=k==='water'?1:k==='food'?.5:W[k][1];
+ const [ms,arc,drop]=weight<.2?[210,40,2]:weight<1?[290,32,4]:[360,19,7];
+ for(const i of who){
+  let target=$(S.n===1?'.solo':`.fam [data-k="${i}"] svg`);
+  if(!target||target.getBoundingClientRect().bottom<0)target=$('.top .big');
+  const to=target.getBoundingClientRect(),x=from.left+from.width/2,y=from.top+from.height/2;
+  const dx=to.left+to.width*.34-x,dy=to.top+to.height*.6-y;
+  const el=document.createElement('div');el.className='flight';el.innerHTML=spr(k);
+  el.style.left=(x-20)+'px';el.style.top=(y-20)+'px';document.body.append(el);
+  const a=el.animate([{transform:'scale(1)'},{transform:`translate(${dx*.45}px,${dy*.45-arc}px) scale(.85)`,offset:.45},
+   {transform:`translate(${dx}px,${dy}px) scale(.2)`,opacity:0}],{duration:ms,easing:'ease-in-out'});
+  a.oncancel=a.onfinish=()=>el.remove();
+  target.animate([{transform:'translateY(0)'},{transform:`translateY(${drop}px)`},{transform:'translateY(0)'}],{delay:ms-40,duration:150});
+ }
+}
 const A={resume,secure(){S.secureFirst=true;keep()},
  inspect(d){
   if(S.q!=='furniture')return;
@@ -746,12 +763,12 @@ const A={resume,secure(){S.secureFirst=true;keep()},
  who1(d){S.who=S.who.includes(d.k)?S.who.filter(k=>k!==d.k):[...S.who,d.k];S.mem.forEach(m=>m.has=m.has.filter(k=>!(k in X)||S.who.includes(k)));keep()},
  lim(d){const [i,k]=d.k.split('-');S.mem[+i].lim=+k;keep()},'sn-'(){S.n=Math.max(1,S.n-1);S.cur=0;keep()},'sn+'(){S.n=Math.min(4,S.n+1);keep()},
  hint(){S.hint=!S.hint;keep()},cur(d){S.cur=+d.k;S.said='';keep()},room(d){S.room=+d.k;keep()},
- take(d){const k=d.k,C=S.mem[S.cur],who=[];
+ take(d){const k=d.k,C=S.mem[S.cur],who=[],from=$(`[data-a="take"][data-k="${k}"] svg`)?.getBoundingClientRect();
   if(k==='water')mem().forEach((m,i)=>{if(m.w<9&&room(m)>=1){m.w++;who.push(i)}});
   else if(k==='food')mem().forEach((m,i)=>{if(m.f<3&&room(m)>=.5){m.f++;if(!m.has.includes(k))m.has.push(k);who.push(i)}});
   else if(EACH.has(k))mem().forEach((m,i)=>{if(!m.has.includes(k)&&room(m)>=W[k][1]){m.has.push(k);who.push(i)}});
   else{C.has.push(k);who.push(S.cur)}
-  S.said=`${jo(NAME(k),'을','를')} ${S.n<2?'담았습니다.':who.length===S.n?'모두의 가방에 담았습니다.':`${who.map(nm).join(', ')}의 가방에 담았습니다.`}${EACH.has(k)&&who.length<S.n?' 나머지는 이미 있거나 자리가 없습니다.':''}`;keep()},
+  S.said=`${jo(NAME(k),'을','를')} ${S.n<2?'담았습니다.':who.length===S.n?'모두의 가방에 담았습니다.':`${who.map(nm).join(', ')}의 가방에 담았습니다.`}${EACH.has(k)&&who.length<S.n?' 나머지는 이미 있거나 자리가 없습니다.':''}`;keep();flyItem(k,from,who)},
  drop(d){const k=d.k,m=S.mem[S.cur];if(k==='water')m.w--;else if(k==='food'&&m.f>1)m.f--;else{m.has=m.has.filter(x=>x!==k);if(k==='food')m.f=0}S.said=`${jo(NAME(k),'을','를')} 뺐습니다.`;keep()},
  give(d){const k=d.k,i=giveTo(k);if(i<0)return;const m=S.mem[S.cur],to=S.mem[i];if(k==='water'){m.w--;to.w++}else{m.has=m.has.filter(x=>x!==k);to.has.push(k)}S.said=`${jo(k==='water'?'물 1L':NAME(k),'을','를')} ${nm(i)}에게 넘겼습니다.`.replace('물 1L을','물 1L를');keep()},
  'n-'(){H.n=Math.max(1,H.n-1);keep()},'n+'(){H.n=Math.min(4,H.n+1);keep()},'hw-'(){H.w=Math.max(0,H.w-1);keep()},'hw+'(){H.w=Math.min(99,H.w+1);keep()},'hf-'(){H.f=Math.max(0,H.f-1);keep()},'hf+'(){H.f=Math.min(3,H.f+1);keep()},dz(d){H.dz=d.k;keep()},
