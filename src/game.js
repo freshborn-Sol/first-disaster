@@ -437,7 +437,7 @@ async function forecast(){const c=CITY[H.city];if(!c)return;const city=H.city;wx
 const wxbox=()=>`<div class="wx"><label for="city">우리 동네</label><select id="city"><option value="">고르기</option>${Object.keys(CITY).map(c=>`<option ${c===H.city?'selected':''}>${c}</option>`).join('')}</select><p role="status">${!H.city?'예보를 보고 먼저 연습할 재난을 알려 드립니다.':!wx||wx.st==='load'?'예보를 받고 있습니다.':wx.st==='no'?'지금은 예보를 받지 못했습니다. 재난을 직접 골라 주세요.':`<b>${wx.say}</b><br>오늘과 내일 ${wx.city}: ${wx.n}`}</p>${wx?.st==='ok'?'<p class="note">예보: <a href="https://open-meteo.com/">Open-Meteo</a>. 특보가 아닙니다. 위험할 때는 <a href="https://www.weather.go.kr/w/index.do">기상청</a>을 확인하세요.</p>':''}</div>`;
 // ---------- 집에서 진짜로 찾아오기 ----------
 // 재난마다 두 장면에서 가방에 든 물건을 집에서 실제로 찾아오게 한다. 찾으면 시간과 관계없이 체력 +1, 못 찾으면 이번 판에서 쓸 수 없다 (게임 규칙)
-const DRILL={t:{2:['light','정전입니다. 손전등이 어디 있는지 아나요?'],6:['aid','가족이 다쳤습니다. 약이 든 상자는 어디 있나요?']},q:{2:['furniture','자는 곳으로 넘어질 가구가 있나요?'],8:['power','휴대폰이 꺼지려 합니다. 보조배터리는 어디 있나요?']},f:{2:['mask','연기가 들어옵니다. 마스크는 어디에 두었나요?'],6:['light','한밤중에 나가야 합니다. 손전등은 어디 있나요?']}};
+const DRILL={t:{2:['light','정전입니다. 손전등이 어디 있는지 아나요?'],6:['aid','가족이 다쳤습니다. 약이 든 상자는 어디 있나요?']},q:{0:['furniture','자는 곳으로 넘어질 가구가 있나요?'],8:['power','휴대폰이 꺼지려 합니다. 보조배터리는 어디 있나요?']},f:{2:['mask','연기가 들어옵니다. 마스크는 어디에 두었나요?'],6:['light','한밤중에 나가야 합니다. 손전등은 어디 있나요?']}};
 const took=s=>s<60?`${s}초`:`${Math.floor(s/60)}분${s%60?` ${s%60}초`:''}`, spent=()=>Math.max(1,Math.round(((S.fs.t1||Date.now())-S.fs.t0)/1000)), clock=()=>{const s=spent();return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
 const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('sv')}, md=s=>`${+s.slice(5,7)}월 ${+s.slice(8)}일`, today=()=>day(0);
 const rec=k=>H.rec[k]||[], last=k=>rec(k).at(-1);
@@ -511,7 +511,7 @@ function found(ok){if(S.fs.training)put(trainingSlot,null);const {k,back}=S.fs,s
  else{if(back==='end')S.finds.push([k,s]);S.fh=ok?`${jo(NAME(k),'을','를')} ${took(s)} 만에 찾았습니다.${cmp}`:`${jo(NAME(k),'을','를')} 찾지 못했습니다. 찾으면 가방 가까이에 두세요.`}
  S.fs=null;if(back==='ev'&&!S.m.body){S.out=S.h;S.runs.push({n:bagName(),dz:S.dz,out:S.h,body:0});show('end')}else show(back==='intro'?'done':back)}
 setInterval(()=>{const x=$('#tm');if(x&&S.fs)x.textContent=clock()},500);
-function start(k){S.undo=null;S.dz=k;S.secureFirst=false;S.furniture=null;S.losses=[];S.handled=[];S.picks=[];S.out=null;S.away=-1;S.lost=[];S.finds=[];S.out0=false;S.q=null;S.fr='';S.lit=false;S.m=init(any,per('w'),per('f'));S.h=0;S.e=0;S.log=[];S.used=[];S.lack=[];S.split=[];S.few=[];S.res=null;S.me=null;if(S.boost){const [k,s]=S.boost;S.m.body+=1;S.finds.push([k,s]);S.fr=`우리 집 ${jo(NAME(k),'을','를')} ${took(s)} 만에 찾아 체력 1칸을 더 갖고 시작합니다.`;S.had=k;S.boost=null}else S.had='';check(S.m,0,S.log);show('ev')}
+function start(k){S.undo=null;S.dz=k;S.secureFirst=false;S.furniture=null;S.losses=[];S.handled=[];S.picks=[];S.out=null;S.away=-1;S.lost=[];S.finds=[];S.out0=false;S.q=null;S.fr='';S.lit=false;S.m=init(any,per('w'),per('f'));S.h=0;S.e=0;S.log=[];S.used=[];S.lack=[];S.split=[];S.few=[];S.res=null;S.me=null;if(S.boost){const [k,s]=S.boost;S.m.body+=1;S.finds.push([k,s]);S.fr=`우리 집 ${jo(NAME(k),'을','를')} ${took(s)} 만에 찾아 체력 1칸을 더 갖고 시작합니다.`;S.had=k;S.boost=null}else S.had='';check(S.m,0,S.log);if(k==='q')ask();show('ev')}
 function act(i){const e=EVS()[S.e],c=e.ch[i],b={...S.m},ov=over().filter(([,i])=>i!==S.away);S.picks.push(i);const {ok,heavy,few}=step(S.m,here,ov.length>0,c,e.ch),u=c.need||(ok&&c.alt);if(u&&!S.used.includes(u))S.used.push(u);
  for(const x of e.ch){const k=x.need||x.alt;if(!k||k in J||here(k)||S.lost.includes(k))continue;const L=any(k)?S.split:S.lack;if(!L.includes(k)&&(x.need||x===c))L.push(k)}
  if(few&&!S.few.includes(u))S.few.push(u);check(S.m,S.h,S.log);
@@ -650,7 +650,7 @@ const board=()=>{const R=DR.filter(k=>rec(k).length);return `<h2>우리 집 기�
 // 체력 변화는 실제 선택 직후의 값으로 비교한다. 같은 손실이면 최근 행동을 먼저 보여 준다.
 const advice={
  t:{1:'창문에서 떨어져 안쪽 방으로 이동하기',2:'양초 대신 손전등 준비하기',3:'침수된 길을 피해 높은 길로 대피하기',9:'소문을 듣고 움직이기 전에 공식 안내 확인하기'},
- q:{0:'탁자 아래에서 몸을 보호하고 탁자 다리 잡기',1:'흔들림이 멈춘 뒤 계단으로 대피하기',6:'안전 확인 전에는 건물 밖에서 기다리기',7:'물을 줄이지 말고 임시 화장실 위치 확인하기',8:'가족에게 문자 한 통으로 위치 알리기'},
+ q:{0:'탁자 아래에서 몸을 보호하고 탁자 다리 잡기',1:'흔들림이 멈춘 뒤 계단으로 대피하기',6:'안전하다는 안내가 올 때까지 건물 밖에서 기다리기',7:'물을 줄이지 말고 임시 화장실 위치 확인하기',8:'가족에게 문자 한 통으로 위치 알리기'},
  f:{1:'대피 안내가 오면 바로 출발하기',2:'연기를 피해 안내된 길로 돌아가기',3:'산에서 멀어지는 대피로 확인하기',4:'눈을 비비지 말고 의료진에게 알리기',5:'연기를 마신 뒤 두통이 생기면 의료진에게 알리기',9:'귀가 전에 공식 안내 확인하기'}
 };
 function worst(){
@@ -678,7 +678,7 @@ function cause(){
  const end=S.out!==null&&S.ending!=='choice'?S.ending+' 부족으로 체력이 다했습니다. ':'';
  if(!x)return end||risks?`<p class="cause">${end}${risks?'위험한 선택 '+risks+'회':''}</p>`:'';
  const tip=nextAction(x);
- return `<p class="cause">${end}${count}${x.h}시간째 ‘${x.t}’에서 체력 −${x.loss}칸 · 다음에는 ${tip}</p>`
+ return `<p class="cause">${end}${count}${x.h}시간째 ‘${x.t}’에서 체력 −${x.loss}칸 · ${tip}</p>`
 }
 const furnitureTask=()=>S.furniture?{k:'@secure',icon:'helmet',t:'가구 고정하기',why:'가족과 함께 벽과 가구에 맞는 고정 방법을 확인하세요. 직접 밀지 말고 필요하면 전문가에게 맡기세요.'}:null;
 const nowDo=()=>[S.secureFirst&&furnitureTask(),S.out!==null&&lesson(),furnitureTask(),lesson()].find(x=>x&&!S.handled.includes(x.k))||fixes().find(x=>x.k!=='tent'&&!H.did.includes(x.k))||{k:'@light',t:'손전등 자리 정하기',why:'온 가족이 어두울 때도 손전등을 찾을 수 있게 자리를 정하세요.',last:1};
@@ -876,7 +876,7 @@ const A={exchange,resume,secure(){S.secureFirst=true;keep()},
  later(){const x=nowDo();cal([[new Date(day(1)+'T00:00'),`비상 가방: ${oneT(x)}`,`${x.why} ${SITE}`]],'비상가방-할일.ics');$('#onem').textContent='내일 달력 파일을 만들었습니다. 파일을 열면 달력에 추가됩니다.'},
  did(){const k=nowDo().k;if(nowDo().icon){S.handled.push(k);S.om='';keep();return}H.did.push(k);if((k in I||k in N)&&k!=='food'&&!H.have.includes(k))H.have.push(k);put('jaenan-home',H);S.om='';keep()},
  plan(){const d=$('#nx').value;if(!d||d<=today()){$('#plm').textContent='내일 이후의 날짜를 골라 주세요.';return}H.nx=d;put('jaenan-home',H);const k=DR.find(k=>last(k))||'light';cal([[new Date(d+'T00:00'),'재난 훈련: 손전등 찾는 날',`${last(k)?.s?`지난번 ${NAME(k)}: ${took(last(k).s)}. `:''}불을 끄고 몇 초 만에 찾는지 다시 재 보세요. ${SITE}`]],'다음연습.ics');$('#plm').textContent=`${md(d)} 달력 파일을 만들었습니다. 파일을 열면 달력에 추가됩니다.`},
- carry(){const k=S.dn?.s&&S.dn.k;S.boost=S.dn?.s?[k,S.dn.s]:null;if(k&&!any(k))S.mem[0].has.push(k);S.better=0;show('who')},drill(d){S.fh='';if(S.v==='intro'&&d.k==='light'){S.fs={k:'light',back:'intro',training:true};show('prep');return}find(d.k,S.v==='done'?'intro':S.v)},got(){camOff();if(S.fs.training&&S.v==='find'){S.fs.t1=Date.now();S.v='shine'}if(S.v==='shine')shone();else found(true)},shine(){S.fs.t1=Date.now();show('shine');camOn()},lost(){camOff();found(false)},nohome(){S.q=null;S.out0=true;keep()},lit(){S.lit=true;keep()},start(d){start(d.k)},act(d){act(+d.i)},
+ carry(){const k=S.dn?.s&&S.dn.k;S.boost=S.dn?.s?[k,S.dn.s]:null;if(k&&!any(k))S.mem[0].has.push(k);S.better=0;show('who')},drill(d){S.fh='';if(S.v==='intro'&&d.k==='light'){S.fs={k:'light',back:'intro',training:true};show('prep');return}find(d.k,S.v==='done'?'intro':S.v)},got(){camOff();if(S.fs.training&&S.v==='find'){S.fs.t1=Date.now();S.v='shine'}if(S.v==='shine')shone();else found(true)},shine(){S.fs.t1=Date.now();show('shine');camOn()},lost(){camOff();found(false)},nohome(){S.out0=true;S.q=null;keep()},lit(){S.lit=true;keep()},start(d){start(d.k)},act(d){act(+d.i)},
  who1(d){S.who=S.who.includes(d.k)?S.who.filter(k=>k!==d.k):[...S.who,d.k];S.mem.forEach(m=>m.has=m.has.filter(k=>!(k in X)||S.who.includes(k)));keep()},
  lim(d){const [i,k]=d.k.split('-');S.mem[+i].lim=+k;keep()},'sn-'(){S.n=Math.max(1,S.n-1);S.cur=0;keep()},'sn+'(){S.n=Math.min(4,S.n+1);keep()},
  hint(){S.hint=!S.hint;keep()},cur(d){S.cur=+d.k;S.said='';keep()},room(d){S.room=+d.k;keep()},
