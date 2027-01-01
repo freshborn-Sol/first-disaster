@@ -1,6 +1,18 @@
 // 각 행은 선택 전, 이후에는 화면의 선택지 순서. 각 칸은 장소 / 자세 / 도구 / 배경 소품.
 // 점(.)은 같은 장소, -는 도구 없음. 계산은 game.js에서만 한다.
 export const shots={
+ f:[
+ ['porch','closed reach','bottles hold water'],
+ ['village hold phone','neighbor shout','lane walk','roof reach'],
+ null, // 산불 대피로는 forkScene에서 방향과 연기 경계까지 따로 그린다.
+ ['fields','ridge walk','paddy walk shoes'],
+ ['ash sit','ash wipe tears','yard hold goggle','basin wipe water','ash wipe - rub'],
+ ['clinic sit','clinic shout - report','clinic hold pain','clinic lie'],
+ ['move','ditch walk light beam','ditch walk phone glow','ditch walk - follow'],
+ ['empty','empty sit tent','empty sit blanket','empty sit clothes','empty lie - box'],
+ ['truck','truck hold tumbler pour','trade hold choco','truck reach - cups'],
+ ['news','news hold radio signal','checkpoint walk','office reach']
+ ],
  q:[
  ['shake','runout walk','under sit'],
  ['landing','lift stop','stairs reach gloves','stairs walk helmet'],
@@ -134,6 +146,45 @@ function earthquake(a,b,fx){
   (b==='online'?g(444,220,1.42,P.power)+path('M495 296Q503 359 618 318'):fx==='fail'?g(535,98,.8,marks)+g(502,155,.86,waves):'');
  }
 }
+const medic=npc(white,true)+path('M-23-85Q-21-44 0-44Q21-44 20-85M0-44V-18')+dot(0,-17,8,dark);
+const cloudAsh=repeat(19,i=>g(16+i*39,48+(i*73)%168,.75,rect(0,0,8,19,'#fff4db',3),i*42));
+const message=rect(0,0,170,97,white,17)+path('M34 23V57M34 71V72','none',11,red)+path('M63 33H142M63 62H112','none',8);
+const van=rect(0,0,202,111,white,46)+rect(18,18,163,70,'#4aa1db',27)+g(103,27,1.4,drop)+
+ path('M200 115V25H256L300 81V149H0V108Z',blue)+path('M217 48H246L274 82H217Z',light)+
+ dot(46,145,26,dark)+dot(245,145,26,dark)+dot(46,145,11,white)+dot(245,145,11,white);
+function fire(a,b,fx){
+ const {P,plume}=a;
+ const village=a.sky('#f77c45','#ffe48b')+dot(221,91,49,'#ffe695')+
+  path('M0 207L139 88L242 154L400 61L646 210L760 121V354H0Z','#853d3a')+
+  g(316,47,.6,flame)+g(392,23,.75,flame)+g(442,62,.56,flame)+
+  path('M0 288L760 229V400H0Z','#8a765c');
+ const field=outdoors(a)+plume(552,-78,.84,'#75626a')+path('M0 291L460 182L760 227V400H0Z','#93b83f')+
+  path('M0 340L690 217M152 403L760 250M340 408L760 291','none',13,'#435b38');
+ const wing=hall('day',true)+g(602,307,1.22,medic)+rect(486,215,260,85,'#a0cdc3')+g(607,254,.82,cross);
+ switch(b){
+ case 'porch':return village+g(492,114,1.02,house())+path('M0 315H760','none',8);
+ case 'closed':return hall('dawn')+rect(453,52,280,187,'#fe975f')+path('M595 53V237M454 147H734','none',10)+g(544,128,.75,rect(0,0,136,39,'#474758',6)+dot(64,20,12,yellow));
+ case 'bottles':return hall('dawn')+g(543,90,1,tap)+g(595,142,.67,drop)+repeat(3,i=>g(463+90*i,179,1.74,P.water));
+ case 'village':return village+g(24,129,.69,house())+g(498,139,.93,house())+cloudAsh+g(481,51,1.2,message);
+ case 'neighbor':return village+g(480,112,1.08,house())+g(582,313,.92,npc('#9a92c7'))+g(471,126,1.04,waves);
+ case 'lane':return village+path('M0 362L639 161H744L395 400H0Z','#ded1a0')+g(532,119,1.43,arrow,-20);
+ case 'roof':return village+g(480,145,1,house())+path('M382 212Q478 0 583 73','none',12,light)+g(611,88,.94,drop);
+ case 'fields':return field+path('M0 379L406 235L540 132L570 152L475 239L760 293L753 350L403 279L115 400H0Z','#eec890')+g(544,135,1,arrow,-41)+g(591,233,1,arrow,18);
+ case 'ridge':return village+path('M0 347L760 163V400H0Z','#674a40')+g(557,101,1.34,flame)+g(483,93,.89,marks);
+ case 'paddy':return field+path('M0 300L721 237L760 265L0 390Z','#efd6a2')+g(533,130,1.5,arrow);
+ case 'ash':return hall('day')+g(501,245,.82,seat)+g(556,142,1.51,P.water)+cloudAsh;
+ case 'basin':return hall('day')+path('M453 214H740Q718 317 603 320Q469 320 453 214Z',light)+g(577,53,1.54,P.water,53)+g(529,165,1,drop);
+ case 'yard':return village+cloudAsh+g(528,88,2.53,P.goggle);
+ case 'clinic':return wing+g(495,113,.59,cross);
+ case 'move':return hall('night')+rect(480,42,235,247,dark)+g(520,137,1.45,arrow)+g(44,63,.72,message);
+ case 'ditch':return outdoors(a,true)+path('M0 339L760 255V400H0Z','#70636a')+path('M506 400L597 272H650L600 400Z','#1e203a')+(fx==='follow'?g(606,290,1.04,npc('#747b94')):'');
+ case 'empty':return rect(0,0,760,400,'#8992ab')+path('M0 0L122 68H620L760 0V400H0Z','#bcc3ce')+path('M0 400V343L122 245H620L760 343V400Z','#676b85')+
+  path('M122 68V245M620 68V245M0 345H760M202 400L290 245M520 400L473 245')+g(380,0,.84,lamp)+rect(487,93,106,57,'#354474');
+ case 'truck':return outdoors(a)+g(461,90,.955,van)+g(441,191,.79,tap)+g(485,233,.53,drop)+(fx?'':g(216,171,.53,line));
+ case 'trade':return outdoors(a)+g(623,308,1.1,npc())+g(495,140,1.42,P.water)+g(515,235,1.1,P.choco);
+ case 'checkpoint':return village+g(512,129,.8,house())+g(491,244,1,barrier);
+ }
+}
 function common(a,b,fx){
  const {S,P}=a;
  switch(b){
@@ -163,7 +214,7 @@ function armFor(a,key,pose,fx){
    key==='thermo'?g(35,-113,.51,P.thermo):key==='tears'?g(41,-137,.4,P.tears,20):
    key==='hygiene'?rect(24,-113,20,21,white,3):
    key==='gloves'?g(46,-107,.44,P.gloves):
-   key==='goggle'?g(20,-88,.64,P.goggle):
+   key==='goggle'?'':
    icon?g(x-(phoneKeys.includes(key)?9:17),y-29,.61,icon):'';
   return reach+tool+(key==='gloves'?'':hand)
  }
@@ -182,17 +233,24 @@ function cast(a,b,pose,prop,fx){
   const item=active&&prop!=='-'?prop:'';
   const key=['raincoat','blanket','helmet','light'].includes(item)?item:'';
   const sit=pose==='sit'||pose==='lie',lying=pose==='lie',walk=upright.includes(pose);
-  const r={walk,gear:key,rest:sit,sit:sit&&!lying,call:pose==='call'&&active,danger:choice?.bad};
+  const r={walk,gear:key,rest:sit,sit:sit&&!lying,lying,call:pose==='call'&&active};
   if(['mask','smoke'].includes(item))r.mask=item;
   if(item==='clothes'&&fx!=='sock')r.extra=path('M-15-96L2-100L11-86L25-97L32-38H-16Z','#4699e1',4)+path('M10-85V-39M-12-54H28','none',3,white);
   if(fx==='sock'&&active)r.sock=light;
   
   
   if(item==='towel')r.extra=towel;
+  if(!S.res&&['ash','clinic'].includes(b)||fx==='rub')r.extra=g(43,-142,.45,marks);
+  if(!S.res&&['ash','clinic'].includes(b)||fx==='rub'){
+   const y=b==='clinic'?-133:-110;
+   r.arm=c=>a.limb(`M0-80Q46-55 28 ${y}`,c,10)+dot(28,y,8,'#fac798')
+  }
+  if(item==='goggle')r.extra=path('M-13-122L12-120','none',5)+rect(9,-126,31,14,'#86dafa99',5);
+  if(item==='light'&&j)r.arm=armFor(a,item,'hold',fx);
   if(b==='under')r.arm=c=>a.limb('M3-85L25-62L58-79',c,12)+dot(58,-79,8,'#ffd29d');
-  if(['reach','hold','shout','wipe','call'].includes(pose)&&active&&!r.call&&!['light','raincoat','helmet','shoes','mask','smoke'].includes(item))
+  if((['reach','hold','shout','wipe','call'].includes(pose)||walk&&item)&&active&&!r.call&&!['light','raincoat','helmet','shoes','mask','smoke'].includes(item))
    r.arm=armFor(a,item,pose,fx);
-  if(item==='light'||item==='phone'&&fx==='glow'){
+  if((item==='light'||item==='phone'&&fx==='glow)&&!j){
    const hand=armFor(a,item,'hold',fx);
    r.arm=c=>path('M52-87L349-172V-37Z','#fff99988',0)+hand(c)
   }
@@ -201,9 +259,10 @@ function cast(a,b,pose,prop,fx){
   const stamp=body=>`<g data-actor="${i}" data-item="${item}">${body}</g>`;
   if(lying){
    const size=[0,1.46,1.22,1.06,.94][n];
-   return stamp(g(92+j%2*268,283-Math.floor(j/2)*123,size,actor,90))
+   const x=57+j%2*262,y=309-Math.floor(j/2)*102;
+   return stamp(g(x-21,y-26,size,rect(0,0,207,71,fx==='box'?'#c8935f':'#b2d0d4',9))+g(x,y,size,actor,90))
   }
-  const py=b==='hill'?345-(x-65)*.17:['landing','stairs','stairwell'].includes(b)?238+Math.floor(x/100)*24:y;
+  const py=b==='ridge'?347-x*.24:b==='paddy'?341-x*.103:b==='hill'?345-(x-65)*.17:['landing','stairs','stairwell'].includes(b)?238+Math.floor(x/100)*24:y;
   return stamp(g(x,py,scale,actor))
  }).reverse().join('');
  return pose==='back'?`<g transform="translate(550 0) scale(-1 1)">${row}</g>`:row
@@ -214,6 +273,12 @@ function props(a,b,pose,key,fx){
  if(!ok)return '';
  if(key==='candle')return g(486,120,2.5,P.candle);
  if(key==='tent')return g(484,100,3.85,P.tent);
+ if(key==='tears')return g(449,76,1.37,P.tears);
+ if(fx==='rub')return g(500,131,1.2,marks);
+ if(fx==='report')return g(448,119,.93,waves);
+ if(key==='pain')return g(431,139,1.2,P.pain);
+ if(fx==='pour')return g(439,249,1.33,P.tumbler);
+ if(fx==='cups')return g(441,270,.78,path('M-30 0Q20 73 71 0L48-13L21 3L-21-18Z','#fdc38e')+g(-4,41,.67,drop));
  if(key==='gloves')return g(528,89,1.48,P.gloves);
  if(key==='paper')return g(486,165,1.19,P.paper);
  if(key==='toilet')return g(546,160,1.8,P.toilet);
@@ -239,7 +304,7 @@ export function paint(a){
  const raw=row[S.res?S.picks[S.e]+1:0];
  const [loc,pose='stand',key='-',fx='']=raw.split(' ');
  const b=loc==='.'?row[0].split(' ')[0]:loc;
- const bg=common(a,b,fx)??typhoon(a,b,fx)??earthquake(a,b,fx);
+ const bg=common(a,b,fx)??typhoon(a,b,fx)??earthquake(a,b,fx)??fire(a,b,fx);
  const floor=fx==='paper'?g(45,300,1,rect(0,0,390,67,white)+repeat(3,i=>path('M9 '+(20+i*16)+'h372'))):fx==='box'?path('M20 290H533L578 359H3Z','#c8935f')+path('M197 290L181 359M411 290L457 359'):'';
  return bg+a.dots(.105)+floor+props(a,b,pose,key,fx)+cast(a,b,pose,key,fx)
 }
