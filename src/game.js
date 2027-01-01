@@ -344,7 +344,7 @@ function sim(b,picks,ended){const have=k=>b.has.includes(k)?S.n:0,m=init(have,b.
 const rest=p=>[...p,...EVS().slice(p.length).map(e=>e.ch.findIndex(c=>!c.need&&!c.bad))];
 const runAI=()=>B.map(b=>sim(b,S.v==='end'?rest(S.picks):S.picks,S.v==='end'||!S.res));
 const mine=()=>S.who;
-function personal(){S.me=null;if(S.e!==4||!mine().length)return;const no=mine().filter(k=>!any(k)),yes=mine().filter(any);for(const k of yes)if(!S.used.includes(k))S.used.push(k);S.m.body-=no.length;check(S.m,S.h,S.log);S.me={no,yes}}
+function personal(){S.me=null;if(S.e!==4||!mine().length)return;const no=mine().filter(k=>!any(k)),yes=mine().filter(any);for(const k of yes)if(!S.used.includes(k))S.used.push(k);S.m.body-=no.length;check(S.m,S.h,S.log);if(!S.m.body)S.ending='개인 준비물';S.me={no,yes}}
 // 가족이 둘 이상이면 한 장면에서, 함께 쓰는 물건을 가장 많이 든 사람이 자리를 비운다
 const gone=()=>S.away<0?[]:S.mem[S.away].has.filter(k=>!S.lost.includes(k)&&!EACH.has(k)&&!(k in J)&&!here(k));
 function leave(){S.away=-1;if(S.n<2||S.e!==DZ[S.dz].away)return;const c=mem().map(m=>m.has.filter(k=>!EACH.has(k)).length);S.away=c.indexOf(Math.max(...c))}
@@ -435,12 +435,13 @@ function found(ok){const {k,back}=S.fs,s=ok?spent():null,was=rec(k).filter(x=>x.
  else{if(back==='end')S.finds.push([k,s]);S.fh=ok?`${jo(NAME(k),'을','를')} ${took(s)} 만에 찾았습니다.${cmp}`:`${jo(NAME(k),'을','를')} 찾지 못했습니다. 찾으면 가방 가까이에 두세요.`}
  S.fs=null;if(back==='ev'&&!S.m.body){S.out=S.h;S.runs.push({n:bagName(),dz:S.dz,out:S.h,body:0});show('end')}else show(back==='intro'?'done':back)}
 setInterval(()=>{const x=$('#tm');if(x&&S.fs)x.textContent=clock()},500);
-function start(k){S.dz=k;S.picks=[];S.out=null;S.away=-1;S.lost=[];S.finds=[];S.out0=false;S.q=null;S.fr='';S.lit=false;S.m=init(any,per('w'),per('f'));S.h=0;S.e=0;S.log=[];S.used=[];S.lack=[];S.split=[];S.few=[];S.res=null;S.me=null;if(S.boost){const [k,s]=S.boost;S.m.body+=1;S.finds.push([k,s]);S.fr=`우리 집 ${jo(NAME(k),'을','를')} ${took(s)} 만에 찾아 체력 1칸을 더 갖고 시작합니다.`;S.had=k;S.boost=null}else S.had='';check(S.m,0,S.log);show('ev')}
+function start(k){S.dz=k;S.losses=[];S.handled=[];S.picks=[];S.out=null;S.away=-1;S.lost=[];S.finds=[];S.out0=false;S.q=null;S.fr='';S.lit=false;S.m=init(any,per('w'),per('f'));S.h=0;S.e=0;S.log=[];S.used=[];S.lack=[];S.split=[];S.few=[];S.res=null;S.me=null;if(S.boost){const [k,s]=S.boost;S.m.body+=1;S.finds.push([k,s]);S.fr=`우리 집 ${jo(NAME(k),'을','를')} ${took(s)} 만에 찾아 체력 1칸을 더 갖고 시작합니다.`;S.had=k;S.boost=null}else S.had='';check(S.m,0,S.log);show('ev')}
 function act(i){const e=EVS()[S.e],c=e.ch[i],b={...S.m},ov=over().filter(([,i])=>i!==S.away);S.picks.push(i);const {ok,heavy,few}=step(S.m,here,ov.length>0,c,e.ch),u=c.need||(ok&&c.alt);if(u&&!S.used.includes(u))S.used.push(u);
  for(const x of e.ch){const k=x.need||x.alt;if(!k||k in J||here(k)||S.lost.includes(k))continue;const L=any(k)?S.split:S.lack;if(!L.includes(k)&&(x.need||x===c))L.push(k)}
  if(few&&!S.few.includes(u))S.few.push(u);check(S.m,S.h,S.log);
+ if(b.body>S.m.body)S.losses.push({e:S.e,h:S.h,t:c.t,loss:b.body-S.m.body,bad:!!c.bad});
  S.res={r:(ok?c.r:c.no)+(few?` 그런데 ${jo(NAME(u),'은','는')} ${here(u)}명 몫뿐이라 나머지는 고생했습니다.`:'')+(heavy?` ${S.n>1?ov.map(([,i])=>nm(i)).join(', ')+'의 가방이':'가방이'} 너무 무거워 자주 쉬어야 했습니다.`:''),src:c.src,d:Object.keys(M).filter(k=>S.m[k]!==b[k]).map(k=>`${M[k][0]} ${S.m[k]>b[k]?'+':'-'}${won(Math.abs(S.m[k]-b[k]))}${M[k][1]}`).join(', ')};draw();$('#next')?.focus({preventScroll:true});$('#res')?.scrollIntoView({block:'nearest'})}
-function next(){const to=T[S.e+1]??END;if(S.m.body&&to!==S.h){pass(S.m,S.h);S.h=to;check(S.m,S.h,S.log)}S.e++;S.res=null;leave();ask();if(S.m.body&&S.e<T.length)personal();
+function next(){S.ending=!S.m.body?'choice':!S.m.water&&!S.m.food?'물과 식량':!S.m.water?'물':'식량';const to=T[S.e+1]??END;if(S.m.body&&to!==S.h){pass(S.m,S.h);S.h=to;check(S.m,S.h,S.log)}S.e++;S.res=null;leave();ask();if(S.m.body&&S.e<T.length)personal();
  if(!S.m.body||S.e>=T.length){S.out=S.m.body?null:S.h;const f=first();S.runs.push({n:bagName(),dz:S.dz,out:S.out,body:S.m.body,h:f?f[1]:END,k:f&&f[0]});S.fh='';S.hm='';S.om='';show('end')}else show('ev')}
 const first=()=>top1(S.log);
 // 보완할 것: 떨어진 것, 내 상황에 빠진 것, 게임에서 아쉬웠던 것, AI 다수가 말한 것 순서
@@ -499,9 +500,30 @@ const news=()=>{const p=GR.prev,L=p?[...Object.keys(I),...Object.keys(N)].map(k=
 const board=()=>{const R=DR.filter(k=>rec(k).length);return `<h2>우리 집 기록</h2>${R.length?`<ul class="recs">${R.map(k=>{const a=rec(k),l=a.at(-1),w=a.slice(0,-1).filter(x=>x.s).at(-1);return `<li>${spr(k)}<div><b>${NAME(k)}</b><span>${l.s?took(l.s):'못 찾음'}</span><small>${md(l.d)}${l.s&&w?l.s<w.s?`, ${took(w.s-l.s)} 빨라짐`:l.s>w.s?`, ${took(l.s-w.s)} 느려짐`:', 지난번과 같음':''}</small></div><button data-a="drill" data-k="${k}">다시 재기</button></li>`}).join('')}</ul><p class="next"><b>${!H.nx?'':H.nx<=today()?'다시 연습할 날입니다. 얼마나 빨라졌는지 재 보세요.':`다음 연습은 ${md(H.nx)}입니다.`}</b></p>`:`<ul class="recs empty"><li>${spr('light')}<div><b>손전등</b><span>아직 기록 없음</span><small>다음에 얼마나 빨라졌는지 여기서 봅니다.</small></div></li></ul>`}${news()}`};
 // 결과를 본 뒤 바로 할 일: 가족에게 임무 보내기, 다음 연습 날짜를 달력에 넣기
 // 끝 화면 맨 위의 '오늘 할 일' 하나. 게임에서 가장 먼저 모자랐던 것부터 고르고, 이미 챙긴 것은 건너뛴다
-const nowDo=()=>fixes().find(x=>!H.did.includes(x.k))||{k:'@light',t:'손전등 자리 정하기',why:'이번 재난에서 더 챙길 것은 없습니다. 이제 온 가족이 어두울 때도 손전등을 찾을 수 있게 자리를 정하세요.',last:1};
+// 체력 변화는 실제 선택 직후의 값으로 비교한다. 같은 손실이면 최근 행동을 먼저 보여 준다.
+const advice={
+ t:{1:'창문에서 떨어져 안쪽 방으로 이동하기',2:'양초 대신 손전등 준비하기',3:'침수된 길을 피해 높은 길로 대피하기',9:'소문을 듣고 움직이기 전에 공식 안내 확인하기'},
+ q:{0:'탁자 아래에서 몸을 보호하고 탁자 다리 잡기',1:'흔들림이 멈춘 뒤 계단으로 대피하기',6:'안전 확인 전에는 건물 밖에서 기다리기',7:'물을 줄이지 말고 임시 화장실 위치 확인하기',8:'가족에게 문자 한 통으로 위치 알리기'},
+ f:{1:'대피 안내가 오면 바로 출발하기',2:'연기를 피해 안내된 길로 돌아가기',3:'산에서 멀어지는 대피로 확인하기',4:'눈을 비비지 말고 의료진에게 알리기',5:'연기를 마신 뒤 두통이 생기면 의료진에게 알리기',9:'귀가 전에 공식 안내 확인하기'}
+};
+function worst(){
+ return S.losses.reduce((a,b)=>!a||b.loss>a.loss||b.loss===a.loss&&(b.bad||!a.bad)?b:a,null)
+}
+function lesson(){
+ const x=worst();
+ if(!x?.bad)return null;
+ return {k:'@route',t:advice[S.dz][x.e],why:'가족과 함께 이 상황에서 할 행동을 정해 보세요.',icon:'radio'}
+}
+function cause(){
+ const x=worst();
+ const end=S.out!==null&&S.ending!=='choice'?S.ending+' 부족으로 체력이 다했습니다. ':'';
+ if(!x)return end?`<p class="cause">${end}</p>`:'';
+ const tip=x.bad?advice[S.dz][x.e]:'짐의 무게와 빠진 준비물 확인하기';
+ return `<p class="cause">${end}${x.h}시간째 ‘${x.t}’에서 체력 −${x.loss}칸 · 다음에는 ${tip}</p>`
+}
+const nowDo=()=>[lesson()].find(x=>x&&!S.handled.includes(x.k))||fixes().find(x=>!H.did.includes(x.k))||{k:'@light',t:'손전등 자리 정하기',why:'이번 재난에서 더 챙길 것은 없습니다. 이제 온 가족이 어두울 때도 손전등을 찾을 수 있게 자리를 정하세요.',last:1};
 const oneT=x=>x.k[0]==='@'?x.t:`${x.t.replace(/ \(.*\)$/,'')} 챙기기`;
-const oneBox=x=>{const k=x.k.replace('@',''),n=x.k[0]==='@'?0:cnt(k);return `<section class="one" aria-labelledby="one"><p>오늘 할 일</p>${spr(k)}<h2 id="one">${oneT(x)}</h2><p>${x.why}${n?` AI 6곳 중 ${n}곳이 권했습니다. <a href="${Q}">${WEEK} 주 원문</a>`:''}</p><button class="go" data-a="ask">가족에게 보내기</button><button class="alt" data-a="later">내일 달력에 넣기</button>${x.last?'':'<button class="lnk" data-a="did">이미 챙겼어요. 다음 할 일 보기</button>'}<p id="onem" role="status">${S.om||''}</p></section>`};
+const oneBox=x=>{const k=x.k.replace('@',''),n=x.k[0]==='@'?0:cnt(k);return `<section class="one" aria-labelledby="one"><p>오늘 할 일</p>${spr(x.icon||k)}<h2 id="one">${oneT(x)}</h2><p>${x.why}${n?` AI 6곳 중 ${n}곳이 권했습니다. <a href="${Q}">${WEEK} 주 원문</a>`:''}</p><button class="go" data-a="ask">가족에게 보내기</button><button class="alt" data-a="later">내일 달력에 넣기</button>${x.last?'':'<button class="lnk" data-a="did">확인했어요. 다음 할 일 보기</button>'}<p id="onem" role="status">${S.om||''}</p></section>`};
 const todo=(k,n=1)=>{if(k&&TASK.includes(k))H.ms[n]=k;return `<div class="todo"><div class="send"><label for="ms${n}">${S.n>1||H.n>1?nm(n):'가족'}</label><select id="ms${n}" data-m="${n}">${TASK.map(x=>`<option value="${x}" ${x===H.ms[n]?'selected':''}>${NAME(x)}</option>`).join('')}</select><button data-a="task" data-k="${n}">찾기 임무 보내기</button></div>${S.hm?`<p role="status"><b>${S.hm}</b></p>`:''}<div class="send plan"><label for="nx">다음 연습</label><input type="date" id="nx" min="${today()}" value="${H.nx>today()?H.nx:day(30)}"><button data-a="plan">달력에 넣기</button></div><p id="plm" role="status" class="note"></p></div>`};
 // 실제 재난에서 벌어진 일 옆에 AI의 답을 놓는다. 개수는 매주 새 답에서 다시 센다
 const HIN='https://www.khan.co.kr/article/202209080745001', TFD='https://www.tfd.metro.tokyo.lg.jp/content/000010466.pdf', GDL='https://gangdong.go.kr/web/newportal/contents/gdp_005_006_004_001_002';
@@ -564,7 +586,7 @@ const fate=x=>x.out===null?'끝까지 버팀':`${x.out}시간째 멈춤`;
 const low=log=>{const L=log.filter(l=>l[0]!=='body').sort((a,b)=>a[1]-b[1]);return L.length?L.map(l=>l[1]?`${l[1]}시간째에 ${LOST[l[0]]} 떨어졌습니다.`:`처음부터 ${LOST[l[0]]} 없었습니다.`):['물, 식량, 배터리가 끝까지 남았습니다.']};
 const list=['water',...top6.has].map(k=>[k,goods(k,top6.ai)]).filter(x=>x[1]),plain=top6.has.filter(k=>!goods(k,top6.ai)),sets=(GR.sets||[]).filter(x=>x[0]===top6.ai);
 const fr=fx.filter(x=>x.k!==now.k),f3=fr.slice(0,3),f4=fr.slice(3),slow=S.finds.filter(x=>x[1]).sort((a,b)=>b[1]-a[1])[0];
-return svg(S.out===null?'dawn':D.pic).replace('0 0 760 400','0 90 760 310')+`<div class="in"><p>${D.n}, ${S.runs.at(-1)?.n||bagName()}${S.n>1?`, ${S.n}명`:''}</p><h1>${S.out===null?'72시간을 버텼습니다':`${S.out}시간째, 체력이 바닥났습니다`}</h1><p class="note">게임 결과이며 실제 생존 시간을 뜻하지 않습니다.</p><p>${low(S.log).join(' ')}${S.out===null?` 남은 체력은 ${S.m.body}칸입니다.`:''}</p>${pr?`<p><b>지난번 ${jo(pr.n,'은','는')} ${pr.out===null?`체력 ${pr.body}칸을 남기고 버텼습니다`:`${pr.out}시간째에 멈췄습니다`}.</b></p>`:''}</div>
+return svg(S.out===null?'dawn':D.pic).replace('0 0 760 400','0 90 760 310')+`<div class="in"><p>${D.n}, ${S.runs.at(-1)?.n||bagName()}${S.n>1?`, ${S.n}명`:''}</p><h1>${S.out===null?'72시간을 버텼습니다':`${S.out}시간째, 체력이 바닥났습니다`}</h1>${cause()}<p class="note">게임 결과이며 실제 생존 시간을 뜻하지 않습니다.</p><p>${low(S.log).join(' ')}${S.out===null?` 남은 체력은 ${S.m.body}칸입니다.`:''}</p>${pr?`<p><b>지난번 ${jo(pr.n,'은','는')} ${pr.out===null?`체력 ${pr.body}칸을 남기고 버텼습니다`:`${pr.out}시간째에 멈췄습니다`}.</b></p>`:''}</div>
 ${oneBox(now)}<div class="who">${S.fh?`<p role="status"><b>${S.fh}</b></p>`:''}${S.finds.length?`<p>진짜 우리 집에서는</p><p class="big">${slow?`${NAME(slow[0])} 찾는 데 ${took(slow[1])}`:`${jo(NAME(S.finds[0][0]),'을','를')} 못 찾았습니다`}</p>${S.finds.length>1?`<p>${S.finds.filter(x=>x!==(slow||S.finds[0])).map(([k,s])=>`${NAME(k)}: ${s?took(s):'못 찾음'}`).join(', ')}</p>`:''}`:`<p>게임은 끝났습니다. 진짜 우리 집에서는요?</p><p class="big">손전등, 몇 초 만에 찾을 수 있나요?</p><button class="alt" data-a="drill" data-k="light">지금 찾아보기</button>`}</div>
 ${fact()}<div class="in pale">${f3.length?`<h2>${who}, 이것도 보완하세요</h2>`:''}
 ${f3.length?`<ol class="fix">${f3.map(x=>`<li>${spr(x.k.replace('@',''))}<div><h3>${x.t}</h3><p>${x.why}</p></div></li>`).join('')}</ol>`:''}
@@ -632,7 +654,7 @@ const A={retryCam(){camOn()},common:openCommon,
   cal(ev,'비상가방.ics');$('#icm').textContent='달력 파일을 만들었습니다. 파일을 열면 달력에 추가됩니다.'},
  async ask(){const x=nowDo(),k=x.k.slice(1),m=await send(`[비상 가방] 오늘 할 일: ${oneT(x)}. ${x.why}`,x.k[0]==='@'&&TASK.includes(k)?`${SITE}#find=${k}&who=1`:SITE);if(m){S.om=m;keep()}},
  later(){const x=nowDo();cal([[new Date(day(1)+'T00:00'),`비상 가방: ${oneT(x)}`,`${x.why} ${SITE}`]],'비상가방-할일.ics');$('#onem').textContent='내일 달력 파일을 만들었습니다. 파일을 열면 달력에 추가됩니다.'},
- did(){const k=nowDo().k;H.did.push(k);if((k in I||k in N)&&k!=='food'&&!H.have.includes(k))H.have.push(k);put('jaenan-home',H);S.om='';keep()},
+ did(){const k=nowDo().k;if(nowDo().icon){S.handled.push(k);S.om='';keep();return}H.did.push(k);if((k in I||k in N)&&k!=='food'&&!H.have.includes(k))H.have.push(k);put('jaenan-home',H);S.om='';keep()},
  plan(){const d=$('#nx').value;if(!d||d<=today()){$('#plm').textContent='내일 이후의 날짜를 골라 주세요.';return}H.nx=d;put('jaenan-home',H);const k=DR.find(k=>last(k))||'light';cal([[new Date(d+'T00:00'),'재난 훈련: 손전등 찾는 날',`${last(k)?.s?`지난번 ${NAME(k)}: ${took(last(k).s)}. `:''}불을 끄고 몇 초 만에 찾는지 다시 재 보세요. ${SITE}`]],'다음연습.ics');$('#plm').textContent=`${md(d)} 달력 파일을 만들었습니다. 파일을 열면 달력에 추가됩니다.`},
  carry(){const k=S.dn?.s&&S.dn.k;S.boost=S.dn?.s?[k,S.dn.s]:null;if(k&&!any(k))S.mem[0].has.push(k);S.better=0;show('who')},drill(d){S.fh='';if(S.v==='intro'&&d.k==='light'){S.fs={k:'light',back:'intro',training:true};show('prep');return}find(d.k,S.v==='done'?'intro':S.v)},got(){camOff();if(S.fs.training&&S.v==='find'){S.fs.t1=Date.now();S.v='shine'}if(S.v==='shine')shone();else found(true)},shine(){S.fs.t1=Date.now();show('shine');camOn()},lost(){camOff();found(false)},nohome(){S.q=null;S.out0=true;keep()},lit(){S.lit=true;keep()},start(d){start(d.k)},act(d){act(+d.i)},
  who1(d){S.who=S.who.includes(d.k)?S.who.filter(k=>k!==d.k):[...S.who,d.k];S.mem.forEach(m=>m.has=m.has.filter(k=>!(k in X)||S.who.includes(k)));keep()},
