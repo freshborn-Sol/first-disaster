@@ -275,3 +275,6 @@ body[data-v=pack] .top h2{font-size:clamp(17px,5vw,25px)}
 @media(prefers-reduced-motion:reduce){.flight{display:none}}
 #next small{display:block;font-weight:500;font-size:14px;line-height:1.35}
 .dock{grid-column:1/-1;position:sticky;bottom:0;z-index:2;padding:10px 20px calc(10px + env(safe-area-inset-bottom));background:var(--deep)}.dock .go{width:100%;margin:0}.days{padding:12px 20px 0;background:var(--pale,#fff8e3)}.days .alt{width:100%;margin:0}
+
+/* 태풍 실전: 앞선 선택이 남긴 것 */
+.flags{display:flex;flex-wrap:wrap;gap:6px;margin:0}.flags span{border:2px solid var(--ink);border-radius:3px;background:#fff;padding:1px 8px;font-size:14px;font-weight:700}.flags .wet{background:#bfe3f7}

@@ -28,7 +28,7 @@ jobs:
         run: node scripts/check_states.js http://localhost:8000/
       - name: 위험한 선택이 더 유리하지 않은지 확인
         if: always()
-        run: node scripts/check_rules.js
+        run: node scripts/check_rules.js && node scripts/check_hard.js
       - name: 안내 화면 사진 남기기
         if: always()
         uses: actions/upload-artifact@v4

@@ -16,3 +16,23 @@
 |10|셋째 날 19:00 "둑이 터졌대!"|셋째 날 23:00 "더 큰 게 온대!"|셋째 날 16:00 "불 다 꺼졌대!"|
 
 `node scripts/check_art.js 주소 저장할곳 tqf`로 모든 선택을 1명과 4명으로 눌러 그림을 모아 볼 수 있습니다.
+
+## 태풍 실전 11장면
+
+태풍 한 판을 마치면 "태풍 실전으로 다시 하기"가 나옵니다. 위험한 답은 사람들이 실제로 하는 실수에서 골랐고, 앞에서 한 선택이 뒤의 장면을 바꿉니다.
+
+|장면|시각|실제로 하는 실수|안내|
+|---|---|---|---|
+|1|첫날 13:00 비 오기 전 한 가지 준비|||
+|2|첫날 18:00 지하주차장의 빗물|얼른 차를 빼러 내려가기|[호우 행동요령](https://www.dobong.go.kr/Contents.asp?code=10010082)|
+|3|첫날 20:00 정전|창가에 양초 켜기|[기상청](https://www.weather.go.kr/w/hazard/typhoon/safety-guide.do)|
+|4|첫날 21:00 물이 찬 현관|얕을 때 골목으로 서두르기|[기상청](https://www.weather.go.kr/w/hazard/safety-guide/heavy-rain.do)|
+|5|첫날 22:30 물, 담요, 충전 줄|||
+|6|둘째 날 01:00 차가운 바닥||[질병관리청](https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=2052)|
+|7|둘째 날 08:00 물이 빠진 아침|집에 들러 전기 켜 보기|[기상청](https://www.weather.go.kr/w/hazard/safety-guide/heavy-rain.do)|
+|8|둘째 날 16:00 편의점|흐린 수돗물을 틀었다가 마시기|[기상청](https://www.weather.go.kr/w/hazard/safety-guide/heavy-rain.do)|
+|9|둘째 날 21:00 냉장고 음식|냄새를 맡아 보고 먹기|[미국 식품의약국](https://www.fda.gov/food/buy-store-serve-safe-food/food-and-water-safety-during-power-outages-and-floods)|
+|10|셋째 날 01:00 떨고 있는 할머니|||
+|11|셋째 날 19:00 "집에 가도 된대!"|확인하지 않고 따라나서기|[기상청](https://www.weather.go.kr/w/hazard/safety-guide/heavy-rain.do)|
+
+이어지는 것: 젖은 옷, 받은 담요, 도와준 이웃, 점검 신청, 할머니에게 건넨 담요, 미리 옮긴 차. 배터리가 없으면 전화와 불빛을 고를 수 없습니다. 체력이 줄어드는 양은 게임이 정했습니다. `node scripts/check_hard.js`가 위험한 선택이 더 유리하지 않은지와 가방별 난이도를 계산합니다.

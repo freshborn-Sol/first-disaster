@@ -6,6 +6,7 @@ function play(GR){
 const Q='https://www.genrank.com/ko-kr/q/disaster-survival-bags';
 const GQ='https://www.genrank.com/ko-kr/q/';
 const GD='https://gangdong.go.kr/web/newportal/contents/gdp_005_006_004_001_002', IC='https://www.incheon.go.kr/safe/SAFE020501', KMA='https://www.weather.go.kr/w/hazard/typhoon/safety-guide.do', EQ='https://www.incheon.go.kr/safe/SAFE020106', RDY='https://www.ready.gov/sites/default/files/2021-11/emergency-supply-list_korean.pdf', JP='https://www.kantei.go.jp/jp/headline/bousai/sonae.html', KB='https://www.bousai.go.jp/kyoiku/kyokun/hanshin_awaji/download/pdf/1-4-1.pdf', UCL='https://mobile.newsis.com/view/NISX20230209_0002187565';
+const HR='https://www.weather.go.kr/w/hazard/safety-guide/heavy-rain.do', PK='https://www.dobong.go.kr/Contents.asp?code=10010082', FDA='https://www.fda.gov/food/buy-store-serve-safe-food/food-and-water-safety-during-power-outages-and-floods', KD='https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=2052';
 const YS='https://www.yeonsu.go.kr/safety/cyber/act/fire_forest.asp', AAP='https://www.healthychildren.org/English/safety-prevention/at-play/pages/Backpack-Safety.aspx', SHOP='https://search.shopping.naver.com/search/all?query=';
 // 공식 목록(강동구, 인천시)에 있는 물건. [이름, 무게kg(게임이 정한 어림값), 태풍 우선, 지진 우선, 산불 우선]. 우선 표시는 우리가 정한 초안
 const I={food:['비상식량',1.5,1,1,1],light:['손전등',.2,1,1,1],battery:['여분 건전지',.2,1,1,1],radio:['라디오',.3,1,1,1],power:['보조배터리',.4,1,1,1],aid:['구급상자',.5,1,1,1],meds:['먹는 약',.1,1,1,1],raincoat:['우비',.3,1,0,0],blanket:['은박 담요',.1,1,1,1],clothes:['여벌 옷과 양말',.8,1,0,1],docs:['신분증 복사본',.1,1,1,1],cash:['현금',.1,1,1,1],whistle:['호루라기',.1,0,1,0],mask:['마스크',.1,0,1,1],gloves:['장갑',.1,0,1,0],helmet:['헬멧',.4,0,1,0],hygiene:['물티슈와 위생용품',.5,0,0,0],toilet:['휴대용 화장실 봉투',.5,1,1,0],tool:['멀티툴(접이식 만능 칼)',.3,0,0,0],rope:['밧줄이나 방수 천',.8,0,0,0]};
@@ -91,6 +92,60 @@ t:{n:'태풍·호우',h:'태풍',why:'2013~2022년 자연재난 재산피해의 
   {t:'라디오를 켜 확인한다',need:'radio',r:'둑은 멀쩡하고 비가 약해진다고 합니다. 옆 사람들에게도 알려 줬습니다.'},
   {t:'사람들을 따라 뛴다',bad:1,r:'한 시간 뒤 헛소문이었다는 걸 알았습니다. 물을 많이 마셨습니다.',body:-2,water:-.5},
   {t:'관리자를 찾아가 물어본다',r:'한참 줄을 선 끝에 헛소문이라는 말을 들었습니다.',body:-1}]}]},
+// 태풍 실전. 한 판을 마친 뒤에 열린다. 위험한 답은 실제로 많이 하는 실수이고, 안전한 답끼리도 쓰는 것이 다르며, 결과가 다음 장면으로 이어진다.
+// set, clr: 이어지는 상태를 만들거나 없앤다(FLAG). only, not: 그 상태일 때만, 아닐 때만 보인다. pay: 배터리가 있어야 고른다. cold: 젖은 채로 고르면 체력이 2칸 더 준다
+h:{n:'태풍 실전',h:'태풍 실전',base:'t',pic:'road',url:HR,d:'무엇이 안전한지 바로 보이지 않습니다. 앞에서 한 선택이 그날 밤까지 이어집니다.',away:7,ev:[
+ {pic:'home',t:'태풍이 오늘 밤 지나갑니다',tip:'비가 오기 전에 할 일 정하기',d:'비가 오기 전에 한 가지는 끝낼 수 있습니다. 차는 지하주차장에 있습니다.',ch:[
+  {t:'차를 언덕 위 주차장에 옮겨 둔다',set:'car',r:'비가 오기 전에 옮겼습니다. 오늘 밤 차 걱정은 덜었습니다.'},
+  {t:'욕조에 물을 받아 둔다',water:1,r:'씻을 물이 생겨 마실 물 1L를 아꼈습니다.'},
+  {t:'휴대폰과 보조배터리를 충전한다',batt:2,r:'모두 가득 찼습니다. 차는 그대로 지하에 있습니다.'}]},
+ {pic:'road',t:'지하주차장에 빗물이 들어옵니다',tip:'비가 오기 전에 차를 높은 곳으로 옮기기',d:'아직 발목도 안 되는 물입니다. 3분이면 차를 빼 올 수 있을 것 같습니다.',alt:{car:'차는 이미 언덕 위에 있습니다. 이웃들이 차를 빼러 내려가려고 합니다.'},ch:[
+  {t:'계단을 돌며 이웃에게 내려가지 말라고 알린다',body:-1,set:'friend',r:'여러 층을 오르내려 숨이 찹니다. 옆집이 고맙다며 연락처를 적어 줬습니다.'},
+  {t:'물이 더 차기 전에 얼른 차를 빼 온다',bad:1,not:'car',body:-3,set:'wet',url:PK,r:'경사로로 물이 쏟아져 차를 두고 겨우 올라왔습니다. 온몸이 젖었습니다.',src:'행동요령은 지하주차장에 빗물이 들어오면 차를 옮기지 말고 바로 나오라고 안내합니다. 차를 확인하러 들어가는 것도 안 됩니다.'},
+  {t:'관리사무소에 전화해 주차장을 막아 달라고 한다',pay:1,batt:-1,r:'안내 방송이 나가자 사람들이 발길을 돌렸습니다.'},
+  {t:'창문을 잠그고 짐을 마저 싼다',only:'car',r:'차가 안전하니 서두를 일이 없습니다. 가방을 현관에 내놓았습니다.'}]},
+ {pic:'dark',t:'불이 모두 꺼졌습니다',tip:'정전 때 쓸 손전등 자리 정하기',d:'냉장고 소리도 멈췄습니다. 남은 배터리로 사흘을 버텨야 합니다.',ch:[
+  {t:'손전등을 켠다',need:'light',pay:1,batt:-1,r:'필요한 곳만 비추고 바로 껐습니다.'},
+  {t:'휴대폰 불빛을 켠다',pay:1,batt:-2,r:'밝지만 배터리가 빠르게 줄었습니다.'},
+  {t:'이웃이 준 양초를 창가에 켠다',bad:1,body:-3,url:KMA,r:'바람에 커튼이 촛불 쪽으로 날렸습니다. 급히 끄다가 손을 데었습니다.',src:'기상청은 정전 때 양초 대신 손전등이나 휴대폰을 쓰라고 안내합니다.'},
+  {t:'벽을 짚으며 가방을 찾는다',body:-1,r:'가방은 찾았지만 의자에 정강이를 세게 부딪혔습니다.'}]},
+ {pic:'road',t:'1층 현관까지 물이 찼습니다',tip:'물이 차지 않는 높은 길 미리 걸어 보기',d:'대피소로 가라는 문자가 왔습니다. 골목의 물은 아직 무릎 아래입니다.',ch:[
+  {t:'더 깊어지기 전에 골목으로 서둘러 간다',sub:'10분',bad:1,body:-3,water:-.5,set:'wet',r:'흙탕물에 가려진 턱에 걸려 넘어졌습니다. 물병 하나가 떠내려갔습니다.',src:'기상청은 물에 잠긴 도로로 다니지 말고, 고립되면 무리하게 물을 건너지 말고 119에 알리라고 안내합니다.'},
+  {t:'뒷문으로 나가 높은 길로 돌아간다',sub:'40분',walk:1,alt:'raincoat',nob:0,noset:'wet',r:'우비를 입고 걸었습니다. 안에 입은 옷은 젖지 않았습니다.',no:'우비가 없어 40분 동안 비를 맞았습니다. 속옷까지 젖었습니다.'},
+  {t:'위층 이웃집에서 119의 안내를 기다린다',pay:1,batt:-1,clr:'wet',set:'late',r:'젖은 곳을 닦고 한 시간 넘게 기다렸다가 구조대와 함께 갔습니다. 대피소 담요는 이미 다 나갔습니다.'}]},
+ {pic:'gym',t:'대피소에 줄이 여러 개입니다',tip:'담요, 물, 배터리를 미리 챙기기',d:'물품이 곧 떨어집니다. 지금은 한 줄에만 설 수 있습니다.',ch:[
+  {t:'물 받는 줄에 선다',water:1,r:'한 사람에 물 1L씩 받았습니다.'},
+  {t:'담요 받는 줄에 선다',not:'late',set:'mat',r:'마지막 남은 두꺼운 담요를 받았습니다.'},
+  {t:'휴대폰 충전하는 줄에 선다',batt:2,r:'돌아가며 쓰는 콘센트에서 배터리를 채웠습니다.'}]},
+ {pic:'gym',t:'바닥이 얼음장 같습니다',tip:'마른 옷을 비닐에 싸서 가방에 넣기',d:'대피소의 첫 밤입니다. 찬 기운이 등으로 올라옵니다.',alt:{wet:'대피소의 첫 밤입니다. 젖은 옷이 몸에 달라붙어 온몸이 떨립니다.'},ch:[
+  {t:'은박 담요를 두른다',need:'blanket',cold:1,r:'바스락거리지만 몸의 열이 덜 빠져나갑니다.'},
+  {t:'마른 옷으로 갈아입는다',need:'clothes',clr:'wet',cold:1,url:KD,r:'보송한 옷을 입으니 떨림이 멎었습니다.',src:'질병관리청은 체온이 떨어진 사람의 젖은 옷을 벗기고, 마른 옷과 담요로 감싸라고 안내합니다.'},
+  {t:'받은 담요로 온몸을 감싼다',only:'mat',clr:'wet',cold:1,r:'두꺼운 담요라 금세 따뜻해졌습니다. 벗어 둔 옷도 마르고 있습니다.'},
+  {t:'몸을 웅크리고 밤을 보낸다',body:-2,cold:1,r:'추워서 거의 자지 못했습니다.'}]},
+ {pic:'road',t:'비가 그치고 물이 빠졌습니다',tip:'물에 잠긴 집은 점검을 받은 뒤 쓰기',d:'집까지 걸어서 20분입니다. 두고 온 짐이 걱정됩니다.',ch:[
+  {t:'전기와 가스 점검을 전화로 신청한다',pay:1,batt:-1,set:'checked',r:'한국전기안전공사(1588-7500)에 접수했습니다. 점검이 끝나면 문자를 준다고 합니다.'},
+  {t:'잠깐 들러 전기가 들어오는지만 본다',bad:1,body:-3,set:'wet',r:'물이 남은 바닥에서 스위치를 만지다 손이 찌릿했습니다. 놀라 넘어져 옷이 젖었습니다.',src:'기상청은 물에 잠긴 집은 전기와 가스 점검을 받은 뒤 쓰고, 젖은 손으로 전기 시설을 만지지 말라고 안내합니다.'},
+  {t:'대피소에서 다음 안내를 기다린다',r:'궁금하지만 참았습니다. 언제 집에 갈 수 있는지는 아직 모릅니다.'}]},
+ {pic:'shop',t:'편의점에 물이 몇 병 남았습니다',tip:'비상용 현금 챙기기',d:'정전이라 현금만 받습니다. 화장실 수도꼭지에서는 흐린 물이 나옵니다.',ch:[
+  {t:'현금으로 물을 산다',need:'cash',water:1,r:'물 1L를 샀습니다. 뒤에 선 사람은 카드만 들고 있었습니다.'},
+  {t:'수돗물이 맑아질 때까지 틀었다가 마신다',bad:1,body:-3,r:'겉보기에는 맑았지만 저녁 내내 배가 아팠습니다.',src:'기상청은 큰비가 지나간 뒤 수돗물이 오염되지 않았는지 확인한 다음 쓰라고 안내합니다.'},
+  {t:'옆집에 전화해 물을 나눠 달라고 한다',only:'friend',pay:1,batt:-1,water:1,r:'어젯밤 주차장 일이 고마웠다며 물 1L를 가져다줬습니다.'},
+  {t:'그냥 돌아온다',body:-1,r:'빈손으로 돌아왔습니다. 목이 탑니다.'}]},
+ {pic:'gym',t:'옆 사람이 냉장고 음식을 나눠 줍니다',tip:'조리하지 않고 먹는 음식을 사흘 치 챙기기',d:'집에서 가져온 햄과 우유입니다. 정전된 지 하루가 지났지만 냄새는 괜찮습니다.',ch:[
+  {t:'냄새를 맡아 보고 괜찮은 것만 먹는다',bad:1,body:-3,url:FDA,r:'두 시간 뒤부터 배가 뒤틀렸습니다. 밤새 화장실을 오갔습니다.',src:'미국 식품의약국은 정전된 냉장고에 4시간 넘게 둔 고기와 우유는 버리고, 냄새나 겉모습으로 판단하지 말라고 안내합니다.'},
+  {t:'내 비상식량을 꺼내 함께 먹는다',need:'food',food:-1,r:'한 끼를 더 썼지만 속은 편합니다.'},
+  {t:'고맙다고 하고 늦은 배식을 기다린다',body:-1,r:'배식은 밤늦게야 왔습니다. 기운이 없습니다.'}]},
+ {pic:'gym',t:'옆자리 할머니가 떨고 있습니다',tip:'담요를 가족 수보다 하나 더 챙기기',d:'대피소의 둘째 밤입니다. 나눠 줄 담요는 더 없습니다.',alt:{wet:'대피소의 둘째 밤입니다. 나도 아직 옷이 덜 말랐습니다.'},ch:[
+  {t:'내 은박 담요를 건넨다',need:'blanket',body:-1,cold:1,set:'gave',r:'할머니는 잠들었고 나는 추워서 여러 번 깼습니다. 할머니가 내일 아들이 온다고 했습니다.'},
+  {t:'은박 담요 하나를 함께 두른다',need:'blanket',cold:1,r:'좁지만 둘 다 덜 추웠습니다.'},
+  {t:'받은 두꺼운 담요를 건넨다',only:'mat',body:-1,cold:1,clr:'mat',set:'gave',r:'할머니의 떨림이 멎었습니다. 나는 조금 추웠습니다. 내일 아들이 온다고 합니다.'},
+  {t:'직원을 찾아 담요를 구해 온다',body:-1,cold:1,r:'한참을 돌아다녀 겨우 한 장을 구해 드렸습니다.'}]},
+ {pic:'rumor',t:'"집에 가도 된대!" 누군가 말합니다',tip:'집에 가기 전에 공식 안내 확인하기',d:'사람들이 짐을 쌉니다. 누가 한 말인지는 아무도 모릅니다.',ch:[
+  {t:'라디오를 켜 확인한다',need:'radio',pay:1,batt:-1,r:'아직 돌아가지 말라는 방송이 나옵니다. 둘레 사람들에게도 알려 줬습니다.'},
+  {t:'더 어두워지기 전에 사람들과 함께 나선다',bad:1,body:-3,set:'wet',r:'길이 막혀 되돌아왔습니다. 다시 내린 비에 젖고 온몸에 힘이 빠졌습니다.',src:'기상청은 집에 돌아가기 전에 안전한지 먼저 확인하고, 피해가 난 곳에는 다가가지 말라고 안내합니다.'},
+  {t:'점검을 신청한 곳의 문자를 본다',only:'checked',r:'우리 동네는 내일 점검한다고 합니다. 오늘은 여기 있는 것이 맞습니다.'},
+  {t:'할머니를 데리러 온 아들에게 묻는다',only:'gave',food:1,r:'아직 길이 막혔다고 합니다. 고맙다며 따뜻한 도시락을 건넸습니다.'},
+  {t:'줄을 서서 관리자에게 묻는다',body:-1,r:'한 시간을 기다려 아직 안 된다는 답을 들었습니다.'}]}]},
 q:{n:'지진',h:'지진',why:'2017년 규모 5.4 포항 지진으로 1,797명이 집을 떠났습니다.',wu:'https://www.koreajoongangdaily.com/korea/pohang-quake-leaves-1797-people-displaced/10213065',d:'예고 없이 옵니다. 흔들림이 멈춘 뒤 유리와 먼지를 뚫고 나갑니다.',pic:'quake',rumor:'더 큰 게 온대!',url:EQ,away:5,ev:[
  {pic:'quake',t:'집 전체가 흔들립니다',d:'책이 쏟아지고 전등이 크게 흔들립니다.',ch:[
   {t:'바로 밖으로 뛰어나간다',bad:1,r:'넘어지는 책장에 어깨를 부딪혔습니다.',body:-2,src:'행동요령은 흔들리는 동안 탁자 아래로 들어가 몸을 보호하라고 안내합니다.'},
@@ -175,9 +230,9 @@ f:{n:'산불',h:'산불',why:'2025년 3월 산불로 75명이 죽거나 다쳤�
   {t:'라디오를 켜 확인한다',need:'radio',r:'잔불이 남아 돌아가지 말라고 합니다. 자리로 돌아와 쉬었습니다.'},
   {t:'집으로 따라나선다',bad:1,r:'마을 입구에서 막혀 되돌아왔습니다. 물을 많이 마셨습니다.',body:-2,water:-.5},
   {t:'공무원을 찾아가 물어본다',r:'한참 기다린 끝에 아직 돌아갈 수 없다는 말을 들었습니다.',body:-1}]}]}};
-const EVS=()=>DZ[S.dz].ev;
+const EVS=()=>DZ[S.dz].ev, base=()=>DZ[S.dz].base||S.dz;
 // 장면이 시작하는 시각(재난이 시작된 뒤 지난 시간). 대피하는 동안은 몇 분에서 몇 시간, 대피소에서는 하룻밤씩 건너뛴다. 끝은 모두 72시간이다
-const T={t:[0,5,7,8,9,12,19,27,50,54],q:[0,5/60,.5,2,8,20,27,44,48,57],f:[0,20/60,40/60,1,2,5,10,12,22,48]}, AT={t:13,q:14,f:16}, END=72;
+const T={t:[0,5,7,8,9,12,19,27,50,54],q:[0,5/60,.5,2,8,20,27,44,48,57],f:[0,20/60,40/60,1,2,5,10,12,22,48],h:[0,5,7,8,9.5,12,19,27,32,36,54]}, AT={t:13,h:13,q:14,f:16}, END=72;
 const TT=()=>T[S.dz];
 // 화면에 쓰는 시각. AT은 재난이 시작된 시각(24시간제)
 const PART=h=>h<6?'새벽':h<11?'아침':h<17?'낮':h<21?'저녁':'밤', DAY=['첫날','둘째 날','셋째 날','넷째 날'];
@@ -416,7 +471,11 @@ function check(m,h,log){for(const k in M){m[k]=Math.min(M[k][2]+1,Math.max(0,m[k
 // have(k): 지금 쓸 수 있는 개수. 사람마다 필요한 물건이 모자라면 체력이 한 칸 준다
 // 위험한 선택이 있는 장면에서 안전한 선택은, 물건이 없고 가방이 무거워도 체력을 한 칸까지만 잃고 그 때문에 게임이 끝나지 않는다.
 // 그래서 같은 상태라면 위험한 선택(-2칸)이 더 낫거나 같은 일이 없다. scripts/check_rules.js가 모든 장면을 확인한다
-function step(m,have,heavy,c,ch){const b0=m.body,u=c.need||c.alt,ok=!c.alt||have(c.alt)>0,h=c.walk&&heavy,few=u&&EACH.has(u)&&have(u)>0&&have(u)<S.n;for(const k of['water','batt','body'])m[k]+=c[k]||0;if(c.food)m.food+=c.food;if(!ok)m.body+=c.nob;if(h)m.body-=1;if(few)m.body-=1;if(!c.bad&&ch.some(x=>x.bad))m.body=Math.max(m.body,b0-1,Math.min(b0,1));return{ok,heavy:h,few}}
+function step(m,have,heavy,c,ch){const b0=m.body,u=c.need||c.alt,ok=!c.alt||have(c.alt)>0,h=c.walk&&heavy,few=u&&EACH.has(u)&&have(u)>0&&have(u)<S.n;for(const k of['water','batt','body'])m[k]+=c[k]||0;if(c.food)m.food+=c.food;if(!ok)m.body+=c.nob;if(c.clr)m[c.clr]=0;if(c.set)m[c.set]=1;if(!ok&&c.noset)m[c.noset]=1;const chill=!!(c.cold&&m.wet);if(chill)m.body-=2;if(h)m.body-=1;if(few)m.body-=1;if(!c.bad&&ch.some(x=>x.bad))m.body=Math.max(m.body,b0-1,Math.min(b0,1));return{ok,heavy:h,few,chill}}
+// 실전에서 고를 수 없는 까닭. 앞선 선택에 따라 나타나거나 사라지는 선택지는 'hide'
+const lacks=(c,m,have)=>c.only&&!m[c.only]||c.not&&m[c.not]?'hide':c.need&&!have(c.need)?'need':c.pay&&m.batt<-c.batt?'batt':c.food<0&&m.food<-c.food?'food':'';
+// 물건, 배터리, 앞선 선택과 관계없이 언제나 고를 수 있는 안전한 행동
+const plainOf=ch=>ch.findIndex(c=>!c.need&&!c.bad&&!c.only&&!c.not&&!c.pay);
 // 시간이 흐를 때: 물은 하루 2L를 지난 시간만큼 마신다. 식량, 배터리는 12시간마다 한 칸씩이고, 그때까지 물이나 식량이 없었으면 체력이 준다
 const r2=x=>Math.round(x*100)/100, drank=(h,to)=>r2(r2(to/12)-r2(h/12)), turns=(h,to)=>Math.floor(to/12)-Math.floor(h/12);
 function pass(m,h,to,log,cut){while(h<to){const q=Math.min(to,(Math.floor(h/12)+1)*12),dry=['water','food'].filter(k=>!m[k]),w=m.water,use=drank(h,q);m.water=Math.max(0,r2(w-use));if(w&&!m.water){const z=Math.round(h+w*12);if(z<END&&!log.some(l=>l[0]==='water'))log.push(['water',z])}
@@ -426,13 +485,13 @@ const top1=log=>log.length?[...log].sort((a,b)=>a[1]-b[1])[0]:null;
 // AI 가방 하나를 내 선택대로 움직인다. 내가 고른 행동에 필요한 물건이 그 가방에 없으면, 물건 없이 할 수 있는 행동으로 바꾼다.
 // picks: 지금까지 내가 고른 번호. ended가 참이면 마지막 장면 뒤부터 72시간까지 계산. 내 상황 물건은 적용하지 않음
 function sim(b,picks,ended){const have=k=>b.has.includes(k)?S.n:0,m=init(have,b.w,b.f/2),log=[],miss=[],w=kg(b.has,b.w,b.f/2),E=EVS(),hv=w>S.mem[0].lim;let out=null;check(m,0,log);
- for(let i=0;i<picks.length;i++){const can=c=>!c.need||b.has.includes(c.need);let c=E[i].ch[picks[i]];
-  if(!can(c)){miss.push(c.need);c=E[i].ch.find(x=>!x.need&&!x.bad)||E[i].ch.find(can)}
+ for(let i=0;i<picks.length;i++){const can=c=>!lacks(c,m,have);let c=E[i].ch[picks[i]];
+  if(!can(c)){if(lacks(c,m,have)==='need')miss.push(c.need);c=E[i].ch[plainOf(E[i].ch)]||E[i].ch.find(can)}
   if(!step(m,have,hv,c,E[i].ch).ok)miss.push(c.alt);check(m,TT()[i],log);if(!m.body){out=TT()[i];break}
   if(i<picks.length-1||ended){out=pass(m,TT()[i],TT()[i+1]??END,log);if(out!==null)break}}
  return{m,log,miss:[...new Set(miss)],kg:w,out}}
 // 내가 중간에 멈추면 남은 장면은 물건 없이 할 수 있는 나쁘지 않은 행동으로 채운다
-const rest=p=>[...p,...EVS().slice(p.length).map(e=>e.ch.findIndex(c=>!c.need&&!c.bad))];
+const rest=p=>[...p,...EVS().slice(p.length).map(e=>plainOf(e.ch))];
 const runAI=()=>B.map(b=>sim(b,S.v==='end'?rest(S.picks):S.picks,S.v==='end'||!S.res));
 const mine=()=>S.who;
 function personal(){S.me=null;if(S.e!==4||!mine().length)return;const no=mine().filter(k=>!any(k)),yes=mine().filter(any);for(const k of yes)if(!S.used.includes(k))S.used.push(k);S.m.body-=no.length;check(S.m,S.h,S.log);if(!S.m.body)S.ending='개인 준비물';S.me={no,yes}}
@@ -456,7 +515,7 @@ const DRILL={t:{2:['light','정전입니다. 손전등이 어디 있는지 아�
 const took=s=>s<60?`${s}초`:`${Math.floor(s/60)}분${s%60?` ${s%60}초`:''}`, spent=()=>Math.max(1,Math.round(((S.fs.t1||Date.now())-S.fs.t0)/1000)), clock=()=>{const s=spent();return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
 const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('sv')}, md=s=>`${+s.slice(5,7)}월 ${+s.slice(8)}일`, today=()=>day(0);
 const rec=k=>H.rec[k]||[], last=k=>rec(k).at(-1);
-function ask(){const q=DRILL[S.dz][S.e];S.q=q&&!S.out0&&q[0]!==S.had&&(q[0]==='furniture'||here(q[0]))?q[0]:null;S.fr='';S.lit=false;spot=[innerWidth*.35,170]}
+function ask(){const q=DRILL[S.dz]?.[S.e];S.q=q&&!S.out0&&q[0]!==S.had&&(q[0]==='furniture'||here(q[0]))?q[0]:null;S.fr='';S.lit=false;spot=[innerWidth*.35,170]}
 // 진짜 손전등을 앞 카메라에 비추면 만화 속 방에 불이 켜진다. 영상은 이 휴대폰 안에서 밝기만 재고, 저장하거나 보내지 않는다
 let cam=null;
 const camOff=()=>{if(cam){clearInterval(cam.t);clearTimeout(cam.timeout);cam.s?.getTracks().forEach(x=>x.stop());cam=null}};
@@ -530,15 +589,15 @@ function start(k){if(S.want){S.want=null;history.replaceState(null,'',location.p
 // 챙긴 물건이 막아 준 손해. 고르기 전 상태의 복사본에서, 물건 없이 하는 안전한 선택(대신 쓸 물건이면 그 물건이 없을 때의 같은 선택)을 같은 규칙으로 계산해 실제 선택과 비교한다
 function kept(c,ch,b,ok){const u=c.need||(ok&&c.alt);if(!u||c.bad||['thermo','goggle'].includes(u))return ''; // 체온계와 수경은 규칙으로는 이득이지만 이유를 설명할 수 없어 적지 않는다
 
- const plain=c.need?ch.find(x=>!x.need&&!x.bad):c;if(!plain)return '';
+ const plain=c.need?ch[plainOf(ch)]:c;if(!plain)return '';
  const run=(x,have)=>{const m={...b};step(m,have,false,x,ch);return m},mine=run(c,here),none=run(plain,k=>k===u?0:here(k));
  const cut=(m,k)=>Math.max(0,b[k]-Math.max(0,m[k])),saved=['water','food','batt','body'].map(k=>[k,cut(none,k)-cut(mine,k)]).filter(([,v])=>v>0);if(!saved.length)return '';
  const [k,v]=saved[0],w=`${M[k][0]} ${won(v)}${M[k][1]}`;return `${NAME(u)} 덕분에 ${w}${k==='water'?'를':jo(M[k][1],'을','를').slice(M[k][1].length)} ${k==='body'?'지켰습니다':'아꼈습니다'}.`}
-function act(i){const e=EVS()[S.e],c=e.ch[i],b={...S.m},ov=over().filter(([,i])=>i!==S.away);S.picks.push(i);const {ok,heavy,few}=step(S.m,here,ov.length>0,c,e.ch),u=c.need||(ok&&c.alt);if(u&&!S.used.includes(u))S.used.push(u);
+function act(i){const e=EVS()[S.e],c=e.ch[i],b={...S.m},ov=over().filter(([,i])=>i!==S.away);S.picks.push(i);const {ok,heavy,few,chill}=step(S.m,here,ov.length>0,c,e.ch),u=c.need||(ok&&c.alt);if(u&&!S.used.includes(u))S.used.push(u);
  for(const x of e.ch){const k=x.need||x.alt;if(!k||k in J||here(k)||S.lost.includes(k))continue;const L=any(k)?S.split:S.lack;if(!L.includes(k)&&(x.need||x===c))L.push(k)}
  if(few&&!S.few.includes(u))S.few.push(u);check(S.m,S.h,S.log);
  if(b.body>S.m.body)S.losses.push({e:S.e,h:S.h,t:c.t,loss:b.body-S.m.body,bad:!!c.bad});
- S.res={kept:kept(c,e.ch,b,ok),r:(ok?c.r:c.no)+(few?` 그런데 ${jo(NAME(u),'은','는')} ${here(u)}명 몫뿐이라 나머지는 고생했습니다.`:'')+(heavy?` ${S.n>1?ov.map(([,i])=>nm(i)).join(', ')+'의 가방이':'가방이'} 너무 무거워 자주 쉬어야 했습니다.`:''),src:c.src,d:Object.keys(M).filter(k=>S.m[k]!==b[k]).map(k=>`${M[k][0]} ${S.m[k]>b[k]?'+':'-'}${won(Math.abs(S.m[k]-b[k]))}${M[k][1]}`).join(', ')};draw();$('#next')?.focus({preventScroll:true});scrollTo(0,0)}
+ S.res={kept:kept(c,e.ch,b,ok),r:(ok?c.r:c.no)+(few?` 그런데 ${jo(NAME(u),'은','는')} ${here(u)}명 몫뿐이라 나머지는 고생했습니다.`:'')+(heavy?` ${S.n>1?ov.map(([,i])=>nm(i)).join(', ')+'의 가방이':'가방이'} 너무 무거워 자주 쉬어야 했습니다.`:'')+(chill?' 젖은 옷이 몸의 열을 빼앗아 밤새 떨었습니다.':''),src:c.src,url:c.url,d:Object.keys(M).filter(k=>S.m[k]!==b[k]).map(k=>`${M[k][0]} ${S.m[k]>b[k]?'+':'-'}${won(Math.abs(S.m[k]-b[k]))}${M[k][1]}`).join(', ')};draw();$('#next')?.focus({preventScroll:true});scrollTo(0,0)}
 function next(){S.ending='choice';if(S.m.body){const to=TT()[S.e+1]??END;S.dry||={water:0,food:0};S.h=pass(S.m,S.h,to,S.log,S.dry)??to;if(!S.m.body)S.ending=!S.m.water&&!S.m.food?'물과 식량':!S.m.water?'물':'식량'}S.e++;S.res=null;leave();ask();if(S.m.body&&S.e<TT().length)personal();
  if(!S.m.body||S.e>=TT().length){S.out=S.m.body?null:S.h;const f=first();S.runs.push({n:bagName(),dz:S.dz,out:S.out,body:S.m.body,h:f?f[1]:END,k:f&&f[0]});S.fh='';S.hm='';S.om='';show('end')}else show('ev')}
 const first=()=>top1(S.log);
@@ -582,7 +641,7 @@ function exchange(){
  S.cur=x.i;S.better=1;S.said=`물 ${x.liters}L를 더 담았습니다. 지금 총 ${sum('w')}L입니다.`;keep()
 }
 // 집 점검에서 재난마다 더 살필 물건 (구청 안내 목록에는 없음)
-const NP={t:[],q:['shoes'],f:['smoke','shoes']}, PI={t:2,q:3,f:4};
+const NP={t:[],q:['shoes'],f:['smoke','shoes']}, PI={t:2,q:3,f:4}, MODE=Object.entries(DZ).filter(([k])=>k!=='h');
 const junk=()=>allHas().filter(k=>k in J), uniq=a=>[...new Set(a)];
 function better(){
  const fx=fixes(),added=[],left=[];
@@ -653,7 +712,7 @@ const goods=(k,ai)=>{const g=G[k];if(!g)return null;const own=ai&&g[3]?.[ai],x=o
 const buy=x=>`<a href="${SHOP+encodeURIComponent(x.n)}">쇼핑에서 찾기</a>`;
 // 재난마다 꼭 쓰는 물건 가운데 AI가 가장 적게 말한 것 하나를 끝 화면에 크게 보여 준다
 const FACT={t:[['toilet','물이 끊긴 화장실에서 쓸'],['raincoat','비바람 속을 걸을 때 입을'],['docs','휴대폰이 꺼졌을 때 나를 증명할']],q:[['helmet','떨어지는 것에서 머리를 지킬'],['gloves','깨진 유리를 치울 때 낄'],['whistle','갇혔을 때 위치를 알릴']],f:[['shoes','대피소까지 걸어갈 때 신을'],['smoke','대피하면서 연기를 덜 마시게 도와줄'],['mask','날리는 재를 막을'],['docs','급히 나온 뒤 나를 증명할']]};
-const fact=()=>{const [k,use]=[...FACT[S.dz]].sort((a,b)=>cnt(a[0])-cnt(b[0]))[0],n=cnt(k);return `<div class="fact"><div class="bags" role="img" aria-label="AI 6곳 중 ${n}곳">${B.map(b=>`<svg viewBox="0 0 84 96" class="${b.has.includes(k)?'':'off'}">${bag(b.c)}</svg>`).join('')}</div><p>${any(k)?'놓치기 쉬운데 잘 챙겼습니다':'우리 가방에 없었습니다'}</p><p class="big">${NAME(k)}</p><p>${use} 물건입니다. AI 6곳 중 ${n?`${n}곳만 권했습니다`:'권한 곳이 아직 없습니다'}.${k in I?' 구청 안내에는 있습니다.':''}</p><p class="wk">${WEEK} 주, 생존 가방 답 6편. <a href="${Q}">원문</a> 재난마다 살펴볼 물건은 게임이 골랐습니다.</p></div>`};
+const fact=()=>{const [k,use]=[...FACT[base()]].sort((a,b)=>cnt(a[0])-cnt(b[0]))[0],n=cnt(k);return `<div class="fact"><div class="bags" role="img" aria-label="AI 6곳 중 ${n}곳">${B.map(b=>`<svg viewBox="0 0 84 96" class="${b.has.includes(k)?'':'off'}">${bag(b.c)}</svg>`).join('')}</div><p>${any(k)?'놓치기 쉬운데 잘 챙겼습니다':'우리 가방에 없었습니다'}</p><p class="big">${NAME(k)}</p><p>${use} 물건입니다. AI 6곳 중 ${n?`${n}곳만 권했습니다`:'권한 곳이 아직 없습니다'}.${k in I?' 구청 안내에는 있습니다.':''}</p><p class="wk">${WEEK} 주, 생존 가방 답 6편. <a href="${Q}">원문</a> 재난마다 살펴볼 물건은 게임이 골랐습니다.</p></div>`};
 const names=k=>{const g=G[k];return g?`<p class="note">AI가 자주 말한 ${g[1]}: ${g[2].map(x=>DRUG.includes(k)?x[0]:`<a href="${SHOP+encodeURIComponent(x[0])}">${x[0]}</a>`).join(', ')}. <a href="${GQ+g[0]}">GenRank에서 보기</a>${DRUG.includes(k)?' 약은 약사와 상의하세요.':''}</p>`:''};
 const tip=k=>!S.hint?'':`<span class="tips">${k in X?'<small>우리 상황</small>':k==='water'||cnt(k)?`<a href="${Q}">AI ${k==='water'?6:cnt(k)}곳 추천</a>`:`<a class="no" href="${Q}">AI 추천 없음</a>`}${k==='candle'?'<small class="no">주의할 물건</small>':''}</span>`;
 const stepper=(l,v,a)=>`<div class="step"><button data-a="${a}-" aria-label="${l} 줄이기">-</button><b>${v}</b><button data-a="${a}+" aria-label="${l} 늘리기">+</button></div>`;
@@ -678,7 +737,7 @@ const advice={
 };
 function worst(){
  // 게임 수치에는 쓰지 않는 동점 표시 순서. 직접적인 화재·침수·붕괴 노출을 우선한다.
- const priority=x=>!x.bad?0:({t:{3:4,1:3,2:2},q:{0:4,6:4,1:3},f:{2:4,3:4,1:3,5:2}}[S.dz][x.e]||1);
+ const priority=x=>!x.bad?0:({h:{3:4,1:4,6:3,2:2},t:{3:4,1:3,2:2},q:{0:4,6:4,1:3},f:{2:4,3:4,1:3,5:2}}[S.dz][x.e]||1);
  return S.losses.reduce((a,b)=>!a||b.loss>a.loss||b.loss===a.loss&&priority(b)>priority(a)?b:a,null)
 }
 // 물이나 식량이 모자라 잃은 체력이 선택 하나로 잃은 것보다 크면 그것을 먼저 말한다. 위험한 선택으로 끝난 판은 그 선택이 먼저다
@@ -688,6 +747,7 @@ function thirst(){
  return {n,w:d.water&&d.food?'물과 식량이':d.water?'물이':'식량이'}
 }
 function nextAction(x){
+ if(EVS()[x.e].tip)return EVS()[x.e].tip;
  if(x.bad)return advice[S.dz][x.e];
  const tips={
   t:['태풍 전에 물과 배터리 준비하기','창문에서 떨어져 있기','손전등 준비하기','우비를 챙기고 높은 길로 돌아가기','신분증 사본 챙기기','은박 담요 챙기기','상처를 보호할 구급상자 챙기기','비상용 현금 챙기기','식사 전 손 씻기','공식 안내 확인하기'],
@@ -769,7 +829,7 @@ intro:()=>`<div class="cover">${svg('hero')}<h1><span>이번 생에</span> <span
 <h2 class="aim">지금 정전되면 손전등을 찾을 수 있나요?</h2><p class="lede">비상 가방으로 72시간을 버티는 만화 게임입니다.</p>
 <div class="gap"><div class="line"><p>손전등이나 랜턴을 챙기라고 한 AI</p>${six('light')}<b data-n="light">${cnt('light')}곳</b></div><div class="line zero"><p>집에서 미리 찾아보라고 한 AI</p>${six(DW)}<b data-n="who">${DW.length}곳</b></div></div>
 <p class="wk">${WEEK} 주, GenRank.com의 생존 가방 답 <b data-n="ans">${BQ.answers}편</b>. <a href="${Q}">원문</a></p>
-${S.want?`<button class="go" data-a="who">${DZ[S.want].h} 72시간 해 보기<small>가족이 보낸 재난입니다. 가방을 싸면 바로 시작합니다.</small></button>`:''}${resumeLinks()}<button class="${S.want?'alt':'go'}" data-a="drill" data-k="light">우리 집 불 끄고 시작하기<small>진짜 손전등으로 만화 속 방을 밝혀 보세요</small></button><button class="alt" data-a="who">가방 싸고 72시간 버티기<small>AI 6곳의 실제 답을 보며 가방을 싸 보세요</small></button>
+${S.want?`<button class="go" data-a="who">${DZ[S.want].h} 72시간 해 보기<small>${S.want==='h'?'':'가족이 보낸 재난입니다. '}가방을 싸면 바로 시작합니다.</small></button>`:''}${resumeLinks()}<button class="${S.want?'alt':'go'}" data-a="drill" data-k="light">우리 집 불 끄고 시작하기<small>진짜 손전등으로 만화 속 방을 밝혀 보세요</small></button><button class="alt" data-a="who">가방 싸고 72시간 버티기<small>AI 6곳의 실제 답을 보며 가방을 싸 보세요</small></button>
 <p class="note">손전등이나 카메라가 없어도 할 수 있습니다. 천천히 찾아도 체력은 1칸 늘어납니다.</p>${proof()}${sharedCard()}</div>
 ${twist()}<div class="in pale board">${board()}<button class="alt" data-a="home">${H.have.length?`우리 집 가방 이어서 점검하기 (${H.have.length}가지 있음)`:'우리 집에 있는 것부터 점검하기'}</button>${why()}</div>`,
 done:()=>{const {k,s,cmp}=S.dn,rest=DR.filter(x=>x!==k);return `<div class="who won"><p>진짜 우리 집에서</p><h1 class="big">${s?`${NAME(k)} ${took(s)}`:`${jo(NAME(k),'을','를')} 못 찾았습니다`}</h1><p>${s?(cmp.trim()||'가족과 보관 장소를 정해 두세요.'):'지금 가족과 함께 찾아서 자리를 정해 두세요.'}</p></div><div class="in pale">
@@ -799,10 +859,10 @@ ${S.better&&S.runs.length?'<button class="alt" data-a="pick">다른 재난 고�
 <button class="alt" data-a="official">구청 안내대로 한 번에 채우기</button>
 ${S.undo?'<button class="alt" data-a="undoOfficial">되돌리기 · 직접 싼 가방</button>':''}
 <details id="o-tip"><summary>AI 추천과 제품 답 더 보기</summary><div class="fold">${S.hint?`<ul class="prods">${list.filter(k=>G[k]).map(k=>`<li>${NAME(k)}: <a href="${GQ+G[k][0]}">${G[k][1]}</a></li>`).join('')}</ul>`:''}<p class="note"><b>AI 5곳 추천:</b> <a href="${Q}">생존 가방을 추천해 달라는 질문</a>에 AI 6곳 중 5곳이 이 물건을 권했다는 뜻입니다. 누르면 원래 답이 열립니다. 구청 안내는 <a href="${GD}">강동구</a>와 <a href="${IC}">인천시</a>의 비상용품 목록입니다.</p><button class="alt" data-a="hint" aria-pressed="${!S.hint}">${S.hint?'추천 표시 숨기고 혼자 골라 보기':'추천 표시 다시 보기'}</button></div></details></div><div class="dock">${S.better&&S.runs.length?`<button class="go" data-a="again">${DZ[S.dz].h} 다시 겪기</button>`:S.want?`<button class="go" data-a="start" data-k="${S.want}">${DZ[S.want].h} 시작하기</button>`:'<button class="go" data-a="pick">재난 고르기</button>'}</div>`},
-pick:()=>`<div class="top"><h2>어떤 재난을 겪어 볼까요?</h2><span class="big">${total()}kg</span></div><div class="in pale">${S.better===5?`<section class="common"><h3>공통 준비물 ${shared.length}가지</h3><p>${sharedList()||'공통 품목 없음'}</p><p>물은 따로 하루 2L씩 총 6L를 넣었습니다. 1인용 게임 기준입니다.</p><p class="wk">${WEEK} 주 · <a href="${Q}">GenRank.com 생존 가방 답 ${B.length}편</a></p>${waterLine()}</section>`:wxbox()}<div class="dzs">${Object.entries(DZ).map(([k,d])=>{const r=[...S.runs].reverse().find(r=>r.dz===k);return `<div class="dz"><button data-a="start" data-k="${k}"><svg viewBox="0 60 760 300" aria-hidden="true">${scene(d.pic).replaceAll('"sk"','"sk'+k+'"').replaceAll('#sk)','#sk'+k+')')}</svg>${wx?.st==='ok'&&wx.k===k?`<span class="today">오늘 추천</span>`:''}<span class="big">${d.n}</span><span>${d.d}</span>${r?`<span class="chg">지난번: ${r.out===null?`72시간 버팀, 체력 ${r.body}`:`${since(r.out)} 멈춤`}</span>`:''}</button><p class="note">${d.why} <a href="${d.wu}">자료</a></p></div>`}).join('')}</div>${S.better===5?'<button class="alt" data-a="intro">처음으로</button>':'<button class="alt" data-a="pack">가방 다시 보기</button>'}</div>`,
-ev:()=>{const D=DZ[S.dz],e=EVS()[S.e];return `<div class="top"><span class="big">${when(S.h)}</span><span>${D.n} ${S.e+1}/${TT().length}</span></div>`+`<div class="clock" role="img" aria-label="72시간 가운데 ${long(S.h)} 지남"><i style="width:${S.h/END*100}%"></i></div>`+`<div class="panel${S.res?' fork-result':' fork-start'}">${frame()}<h2 class="cap"><small>${when(S.h)}</small>${atFork()?forkShot()[0]:S.res?e.ch[S.picks[S.e]].t:e.t}</h2></div>`+meters()+`<div class="in pale">${S.me&&!S.res?`<div class="miss" role="status"><h3>우리 상황</h3>${S.me.no.map(k=>`<p>${HURT[k]} <b class="chg">체력 -1칸</b></p>`).join('')}${S.me.yes.length?`<p>${S.me.yes.map(NAME).join(', ')}: 챙겨 온 덕분에 걱정을 덜었습니다.</p>`:''}</div>`:''}${S.fr&&!S.res?`<p class="miss" role="status"><b>${S.fr}</b></p>`:''}${S.res?'':`<p class="say">${e.d}</p>`}${S.away>=0?`<div class="miss"><p><b>${jo(nm(S.away),'은','는')} 잠시 떨어져 있습니다.</b> ${gone().length?`그 가방에만 있는 ${jo(gone().map(NAME).join(', '),'은','는')} 지금 쓸 수 없습니다.`:'필요한 물건은 다른 가방에도 나뉘어 있습니다.'}</p></div>`:''}${S.res?`<div class="miss" id="res" role="status"><p>${S.res.r}</p>${S.res.d?`<p class="chg">${S.res.d}</p>`:''}${S.res.kept?`<p class="kept">${S.res.kept}</p>`:''}${S.res.src?`<p class="note">${S.res.src} <a href="${D.url}">원문 보기</a></p>`:''}</div><button class="go" id="next" data-a="next">${!S.m.body?'결과 보기':leap(S.h,TT()[S.e+1]??END)+cost()}</button>`:
+pick:()=>`<div class="top"><h2>어떤 재난을 겪어 볼까요?</h2><span class="big">${total()}kg</span></div><div class="in pale">${S.better===5?`<section class="common"><h3>공통 준비물 ${shared.length}가지</h3><p>${sharedList()||'공통 품목 없음'}</p><p>물은 따로 하루 2L씩 총 6L를 넣었습니다. 1인용 게임 기준입니다.</p><p class="wk">${WEEK} 주 · <a href="${Q}">GenRank.com 생존 가방 답 ${B.length}편</a></p>${waterLine()}</section>`:wxbox()}<div class="dzs">${[...MODE,...(S.runs.some(r=>r.dz==='t'||r.dz==='h')&&S.better!==5?[['h',DZ.h]]:[])].map(([k,d])=>{const r=[...S.runs].reverse().find(r=>r.dz===k);return `<div class="dz"><button data-a="start" data-k="${k}"><svg viewBox="0 60 760 300" aria-hidden="true">${scene(d.pic).replaceAll('"sk"','"sk'+k+'"').replaceAll('#sk)','#sk'+k+')')}</svg>${wx?.st==='ok'&&wx.k===k?`<span class="today">오늘 추천</span>`:''}<span class="big">${d.n}</span><span>${d.d}</span>${r?`<span class="chg">지난번: ${r.out===null?`72시간 버팀, 체력 ${r.body}`:`${since(r.out)} 멈춤`}</span>`:''}</button>${d.why?`<p class="note">${d.why} <a href="${d.wu}">자료</a></p>`:''}</div>`}).join('')}</div>${S.better===5?'<button class="alt" data-a="intro">처음으로</button>':'<button class="alt" data-a="pack">가방 다시 보기</button>'}</div>`,
+ev:()=>{const D=DZ[S.dz],e=EVS()[S.e];return `<div class="top"><span class="big">${when(S.h)}</span><span>${D.n} ${S.e+1}/${TT().length}</span></div>`+`<div class="clock" role="img" aria-label="72시간 가운데 ${long(S.h)} 지남"><i style="width:${S.h/END*100}%"></i></div>`+`<div class="panel${S.res?' fork-result':' fork-start'}">${frame()}<h2 class="cap"><small>${when(S.h)}</small>${atFork()?forkShot()[0]:S.res?e.ch[S.picks[S.e]].t:e.t}</h2></div>`+meters()+`<div class="in pale">${S.me&&!S.res?`<div class="miss" role="status"><h3>우리 상황</h3>${S.me.no.map(k=>`<p>${HURT[k]} <b class="chg">체력 -1칸</b></p>`).join('')}${S.me.yes.length?`<p>${S.me.yes.map(NAME).join(', ')}: 챙겨 온 덕분에 걱정을 덜었습니다.</p>`:''}</div>`:''}${S.fr&&!S.res?`<p class="miss" role="status"><b>${S.fr}</b></p>`:''}${S.res?'':`<p class="say">${Object.entries(e.alt||{}).find(([k])=>S.m[k])?.[1]||e.d}</p>${flags()}`}${S.away>=0?`<div class="miss"><p><b>${jo(nm(S.away),'은','는')} 잠시 떨어져 있습니다.</b> ${gone().length?`그 가방에만 있는 ${jo(gone().map(NAME).join(', '),'은','는')} 지금 쓸 수 없습니다.`:'필요한 물건은 다른 가방에도 나뉘어 있습니다.'}</p></div>`:''}${S.res?`<div class="miss" id="res" role="status"><p>${S.res.r}</p>${S.res.d?`<p class="chg">${S.res.d}</p>`:''}${S.res.kept?`<p class="kept">${S.res.kept}</p>`:''}${flags()}${S.res.src?`<p class="note">${S.res.src} <a href="${S.res.url||D.url}">원문 보기</a></p>`:''}</div><button class="go" id="next" data-a="next">${!S.m.body?'결과 보기':leap(S.h,TT()[S.e+1]??END)+cost()}</button>`:
 S.q==='furniture'?`<div class="quest inspect"><h2>자는 곳으로 넘어질 가구가 있나요?</h2><p>평소 안전할 때 눈으로만 확인하세요. 가구를 밀거나 옮기지 마세요.</p><button class="go" data-a="inspect" data-k="yes">찾았어요</button><button class="alt" data-a="inspect" data-k="no">없어요</button><button class="alt" data-a="nohome">지금은 집이 아니에요</button></div>`:
-S.q?`<div class="quest">${spr(S.q)}<h2>${DRILL[S.dz][S.e][1]}</h2><p>지금 집이라면 휴대폰을 들고 진짜로 찾아오세요. 시간과 상관없이 찾으면 체력이 1칸 늘고, 못 찾으면 게임에서도 쓸 수 없습니다.</p>${last(S.q)?`<p><b>지난 기록: ${last(S.q).s?took(last(S.q).s):'못 찾음'}</b></p>`:''}<button class="go" data-a="find">찾으러 가기</button>${S.n>1&&TASK.includes(S.q)?`<button class="alt" data-a="relay">${nm(holder(S.q))}에게 임무 보내기</button>`:''}<button class="alt" data-a="nohome">지금은 집이 아니에요</button></div>`:`<div class="ch">${e.ch.map((c,i)=>{const no=c.need&&!here(c.need);return `<button data-a="act" data-i="${i}" ${no?'disabled':''}>${c.t}${no?`<small>${S.lost.includes(c.need)?'집에서 찾지 못함':any(c.need)?`${jo(nm(S.away),'이','가')} ${jo(NAME(c.need),'을','를')} 가지고 있음`:`가방에 ${NAME(c.need)} 없음`}</small>`:c.sub?`<small>${c.sub}</small>`:''}</button>`}).join('')}</div>`}</div>`},
+S.q?`<div class="quest">${spr(S.q)}<h2>${DRILL[S.dz][S.e][1]}</h2><p>지금 집이라면 휴대폰을 들고 진짜로 찾아오세요. 시간과 상관없이 찾으면 체력이 1칸 늘고, 못 찾으면 게임에서도 쓸 수 없습니다.</p>${last(S.q)?`<p><b>지난 기록: ${last(S.q).s?took(last(S.q).s):'못 찾음'}</b></p>`:''}<button class="go" data-a="find">찾으러 가기</button>${S.n>1&&TASK.includes(S.q)?`<button class="alt" data-a="relay">${nm(holder(S.q))}에게 임무 보내기</button>`:''}<button class="alt" data-a="nohome">지금은 집이 아니에요</button></div>`:`<div class="ch">${e.ch.map((c,i)=>{const L=lacks(c,S.m,here),no=L&&L!=='batt'&&L!=='food';if(L==='hide')return '';if(L&&!no)return `<button disabled>${c.t}<small>${L==='batt'?'배터리가 모자람':'먹을 것이 모자람'}</small></button>`;return `<button data-a="act" data-i="${i}" ${no?'disabled':''}>${c.t}${no?`<small>${S.lost.includes(c.need)?'집에서 찾지 못함':any(c.need)?`${jo(nm(S.away),'이','가')} ${jo(NAME(c.need),'을','를')} 가지고 있음`:`가방에 ${NAME(c.need)} 없음`}</small>`:c.sub||c.pay?`<small>${[c.sub,c.pay&&`배터리 ${-c.batt}칸`].filter(Boolean).join(', ')}</small>`:''}</button>`}).join('')}</div>`}</div>`},
 prep:()=>`<div class="find shine training"><div class="room2">${svg('lamp')}</div><h1>불을 꺼 볼까요?</h1><p>바닥에 걸릴 것이 없는지 보고, 어린이는 어른과 함께 하세요. 뛰지 말고 천천히 움직이세요.</p><button class="go" data-a="dim">카메라로 방 밝기 확인하기</button><button class="alt" data-a="manual">카메라 없이 시작하기</button><p class="note">밝기만 확인하고 영상은 저장하거나 보내지 않습니다.</p><button class="exit" data-a="stop">처음으로</button></div>`,
 dim:()=>`<div class="find shine training"><div class="room2">${svg('lamp')}</div><h1>정전 준비</h1><p id="cm" role="status">카메라를 준비합니다. 방이 밝을 때 허용해 주세요.</p><button class="go" data-a="manual">버튼으로 정전 시작하기</button><button class="exit" data-a="stop">훈련 그만하기</button></div>`,
 find:()=>{const k=S.fs.k;
@@ -820,7 +880,7 @@ ${oneBox(now)}${S.furniture&&now.k!=='@secure'&&!S.handled.includes('@secure')?'
 ${fact()}<div class="in pale">${f3.length?`<h2>${who}, 이것도 보완하세요</h2>`:''}
 ${f3.length?`<ol class="fix">${f3.map(x=>`<li>${spr(x.k.replace('@',''))}<div><h3>${x.t}</h3><p>${x.why}</p></div></li>`).join('')}</ol>`:''}
 <details id="o-todo"><summary>가족에게 찾기 임무 보내고 다음 연습 정하기</summary><div class="fold">${todo(slow?.[0]||S.finds[0]?.[0]||(any('light')?'light':'aid'))}</div></details>
-<h2>다시 해 보기</h2><div class="three"><button class="go" data-a="better">보완한 가방으로 다시 해 보기<small>${fx.length||j.length||sum('w')<6*S.n?'원래 짐을 두고 여유 무게만큼 채우기':'지금 가방에서 직접 바꿔 보기'}</small></button>
+<h2>다시 해 보기</h2>${S.dz==='t'?`<button class="go hard" data-a="hard">태풍 실전으로 다시 하기<small>같은 가방으로 시작합니다. 안전한 답이 바로 보이지 않습니다</small></button>`:''}<div class="three"><button class="go" data-a="better">보완한 가방으로 다시 해 보기<small>${fx.length||j.length||sum('w')<6*S.n?'원래 짐을 두고 여유 무게만큼 채우기':'지금 가방에서 직접 바꿔 보기'}</small></button>
 <button class="go sea" data-a="aibag">${top6.ai} 가방으로 다시 해 보기<small>가장 오래 버틴 AI (${fate(bx)}${bx.out===null?`, 체력 ${bx.m.body}`:''})</small></button>
 <button class="alt" data-a="home">우리 집 가방 싸 보기<small>집에 실제로 있는 물건으로</small></button></div>
 <details><summary>더할 것과 뺄 것 자세히 보기</summary><div class="fold">
@@ -841,7 +901,7 @@ ${rare.length?`<p><b>따로 챙기면 좋은 것:</b> 구청 안내에는 있지
 home:()=>{const p=PI[H.dz],need=H.n*9,ks=ksOf(),must=ks.filter(k=>k in X||mine().includes(k)||I[k]?.[p]||NP[H.dz].includes(k)),more=ks.filter(k=>!must.includes(k)),miss=must.filter(k=>!H.have.includes(k)),fl=3-H.f,wl=Math.max(0,need-H.w),all=must.length+2,ok=all-miss.length-(wl?1:0)-(fl?1:0);
 const tile=k=>`<label class="chk"><input type="checkbox" id="h-${k}" data-h="${k}" ${H.have.includes(k)?'checked':''}>${spr(k)}<span>${NAME(k)}</span></label>`;
 return `<div class="top"><span class="big">우리 집 가방 점검</span><button class="alt" style="width:auto;min-height:44px" data-a="intro">처음으로</button></div><div class="in pale check">
-<div class="seg" role="group" aria-label="재난 고르기">${Object.entries(DZ).map(([k,d])=>`<button data-a="dz" data-k="${k}" aria-pressed="${H.dz===k}">${d.h}</button>`).join('')}</div>
+<div class="seg" role="group" aria-label="재난 고르기">${MODE.map(([k,d])=>`<button data-a="dz" data-k="${k}" aria-pressed="${H.dz===k}">${d.h}</button>`).join('')}</div>
 <div class="sum" role="status"><h2>${ok===all?'모두 챙겼습니다':`${all}가지 중 ${ok}가지 챙겼습니다`}</h2><u class="prog"><i style="width:${ok/all*100}%"></i></u>${S.fh?`<p><b>${S.fh}</b></p>`:''}</div>
 <div class="rows"><div class="row"><h3>함께 사는 사람</h3>${stepper('사람',H.n+'명','n')}</div>
 <div class="row"><h3>마실 물<small>${wl?`${wl}L 더 필요`:'충분합니다'}</small></h3>${stepper('물 1리터',H.w+'L','hw')}</div>
@@ -855,6 +915,9 @@ return `<div class="top"><span class="big">우리 집 가방 점검</span><butto
 <details id="o-src"><summary>기준과 자료</summary><div class="fold"><p>물은 한 사람이 하루 3L씩 3일, 음식은 조리하지 않고 먹는 것으로 3일치가 기준입니다. 가방이 아니라 집에 둘 양입니다. 구청과 시청 안내는 "최소 3일분"이라고만 하고 하루 몇 L인지는 말하지 않습니다. <a href="${JP}">일본 총리관저</a>는 마실 물만 하루 3L, <a href="${RDY}">미국 정부</a>는 씻는 물까지 약 3.8L를 권합니다. 재난마다 꼭 챙길 물건은 저희가 골랐습니다.</p><ul><li><a href="${Q}">GenRank: 재난 대비 생존 가방 추천해 줘</a> (${WEEK} 답)</li><li><a href="${GD}">강동구 비상용품 체크리스트</a></li><li><a href="${IC}">인천시 비상용품 목록</a> (국민안전24 자료)</li><li><a href="${KMA}">기상청 태풍 행동요령</a></li><li><a href="${EQ}">인천시 지진 행동요령</a></li><li><a href="${YS}">연수구 산불 행동요령</a></li><li>체크한 내용은 이 브라우저에만 저장됩니다.</li></ul></div></details></div>
 <button class="alt" data-a="who">새 가방으로 처음부터 하기</button></div>`}};
 // 다음 장면까지 쓰는 것을 누르기 전에 알린다
+// 실전에서 다음 장면까지 이어지는 것
+const FLAG={wet:'옷이 젖음',mat:'받은 담요',friend:'옆집 연락처',checked:'점검 신청함'};
+const flags=()=>{const L=Object.keys(FLAG).filter(k=>S.m[k]);return L.length?`<p class="flags">${L.map(k=>`<span class="${k}">${FLAG[k]}</span>`).join('')}</p>`:''};
 const cost=()=>{const to=TT()[S.e+1]??END,w=drank(S.h,to),n=turns(S.h,to);return w<.1?'':S.m.water<w?`<small>물이 ${won(w-S.m.water)}L 모자랍니다</small>`:`<small>그동안 물 ${won(w)}L${n?`와 ${['','한','두','세'][n]} 끼, 배터리 ${n}칸`:''}을 씁니다</small>`.replace('L을','L를')};
 const meters=()=>`<div class="g4">${Object.keys(M).map(k=>{const v=S.m[k];return `<div class="${!v?'zero':v<=2?'low':''}">${M[k][0]}<b>${v?(k==="water"?Math.max(.1,won(v)):v)+M[k][1]:'없음'}</b><u><i style="width:${Math.min(100,v/M[k][2]*100)}%"></i></u></div>`}).join('')}</div>`;
 const due=()=>[['물은',H.wd],['음식은',H.fd]].filter(x=>x[1]).map(([n,d])=>{const [y,m,a]=d.split('-').map(Number),end=new Date(y,m-1,a+1),t=new Date(y,m-1,a-30),now=new Date();return `<b>${n} ${end<=now?'날짜가 지났습니다. 새것으로 바꾸세요.':t<=now?'한 달도 남지 않았습니다. 지금 먹고 새것으로 바꾸세요.':`${t.getFullYear()}년 ${t.getMonth()+1}월 ${t.getDate()}일쯤 새것으로 바꾸세요.`}</b>`}).join('<br>');
@@ -906,11 +969,11 @@ const A={retryArt:loadArt,exchange,resume,secure(){S.secureFirst=true;keep()},
  ics(){const ev=[['물',H.wd],['음식',H.fd]].filter(x=>x[1]).map(([n,d])=>{const [y,m,a]=d.split('-').map(Number);return [new Date(Math.max(new Date(y,m-1,a-30),Date.now())),`비상 가방의 ${jo(n,'을','를')} 새것으로 바꾸는 날`,`포장에 적힌 날짜는 ${d}입니다. 바꾸면서 손전등 찾기도 다시 해 보세요.`]});
   if(!ev.length){$('#icm').textContent='먼저 물이나 음식의 날짜를 넣어 주세요.';return}
   cal(ev,'비상가방.ics');$('#icm').textContent='달력 파일을 만들었습니다. 파일을 열면 달력에 추가됩니다.'},
- async ask(){const x=nowDo(),k=x.k.slice(1),m=S.v==='end'?await send(`[비상 가방] ${DZ[S.dz].h} 편에서 ${S.out===null?'72시간을 버텼습니다':since(S.out)+'에 체력이 다했습니다'}. 오늘 할 일: ${oneT(x)}. ${x.why} 같은 재난을 해 보세요.`,`${SITE}#try=${S.dz}`):await send(`[비상 가방] 오늘 할 일: ${oneT(x)}. ${x.why}`,x.k[0]==='@'&&TASK.includes(k)?`${SITE}#find=${k}&who=1`:SITE);if(m){S.om=m;keep()}},
+ async ask(){const x=nowDo(),k=x.k.slice(1),m=S.v==='end'?await send(`[비상 가방] ${DZ[S.dz].h} 편에서 ${S.out===null?'72시간을 버텼습니다':since(S.out)+'에 체력이 다했습니다'}. 오늘 할 일: ${oneT(x)}. ${x.why} 같은 재난을 해 보세요.`,`${SITE}#try=${base()}`):await send(`[비상 가방] 오늘 할 일: ${oneT(x)}. ${x.why}`,x.k[0]==='@'&&TASK.includes(k)?`${SITE}#find=${k}&who=1`:SITE);if(m){S.om=m;keep()}},
  later(){const x=nowDo();cal([[new Date(day(1)+'T00:00'),`비상 가방: ${oneT(x)}`,`${x.why} ${SITE}`]],'비상가방-할일.ics');$('#onem').textContent='내일 달력 파일을 만들었습니다. 파일을 열면 달력에 추가됩니다.'},
  did(){const k=nowDo().k;if(nowDo().icon){S.handled.push(k);S.om='';keep();return}H.did.push(k);if((k in I||k in N)&&k!=='food'&&!H.have.includes(k))H.have.push(k);put('jaenan-home',H);S.om='';keep()},
  plan(){const d=$('#nx').value;if(!d||d<=today()){$('#plm').textContent='내일 이후의 날짜를 골라 주세요.';return}H.nx=d;put('jaenan-home',H);const k=DR.find(k=>last(k))||'light';cal([[new Date(d+'T00:00'),'재난 훈련: 손전등 찾는 날',`${last(k)?.s?`지난번 ${NAME(k)}: ${took(last(k).s)}. `:''}불을 끄고 몇 초 만에 찾는지 다시 재 보세요. ${SITE}`]],'다음연습.ics');$('#plm').textContent=`${md(d)} 달력 파일을 만들었습니다. 파일을 열면 달력에 추가됩니다.`},
- carry(){const k=S.dn?.s&&S.dn.k;S.boost=S.dn?.s?[k,S.dn.s]:null;if(k&&!any(k))S.mem[0].has.push(k);S.better=0;show('who')},drill(d){S.fh='';if(S.v==='intro'&&d.k==='light'){S.fs={k:'light',back:'intro',training:true};show('prep');return}find(d.k,S.v==='done'?'intro':S.v)},got(){camOff();if(S.fs.training&&S.v==='find'){S.fs.t1=Date.now();S.v='shine'}if(S.v==='shine')shone();else found(true)},shine(){S.fs.t1=Date.now();show('shine');camOn()},lost(){camOff();found(false)},nohome(){S.out0=true;S.q=null;keep()},lit(){S.lit=true;keep()},start(d){start(d.k)},act(d){act(+d.i)},
+ carry(){const k=S.dn?.s&&S.dn.k;S.boost=S.dn?.s?[k,S.dn.s]:null;if(k&&!any(k))S.mem[0].has.push(k);S.better=0;show('who')},drill(d){S.fh='';if(S.v==='intro'&&d.k==='light'){S.fs={k:'light',back:'intro',training:true};show('prep');return}find(d.k,S.v==='done'?'intro':S.v)},got(){camOff();if(S.fs.training&&S.v==='find'){S.fs.t1=Date.now();S.v='shine'}if(S.v==='shine')shone();else found(true)},shine(){S.fs.t1=Date.now();show('shine');camOn()},lost(){camOff();found(false)},hard(){start('h')},nohome(){S.out0=true;S.q=null;keep()},lit(){S.lit=true;keep()},start(d){start(d.k)},act(d){act(+d.i)},
  who1(d){S.who=S.who.includes(d.k)?S.who.filter(k=>k!==d.k):[...S.who,d.k];S.mem.forEach(m=>m.has=m.has.filter(k=>!(k in X)||S.who.includes(k)));keep()},
  lim(d){const [i,k]=d.k.split('-');S.mem[+i].lim=+k;keep()},'sn-'(){S.n=Math.max(1,S.n-1);S.cur=0;keep()},'sn+'(){S.n=Math.min(4,S.n+1);keep()},
  hint(){S.hint=!S.hint;keep()},cur(d){S.cur=+d.k;S.said='';keep()},room(d){S.room=+d.k;keep()},
@@ -941,7 +1004,7 @@ function allowNew(a){
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&!unseen(b,e)&&allowNew(b.dataset.a))A[b.dataset.a](b.dataset)});
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset.h){H.have=t.checked?[...H.have,t.dataset.h]:H.have.filter(k=>k!==t.dataset.h);keep()}else if(t.id==='city'){H.city=t.value;put('jaenan-home',H);wx=null;keep();forecast()}else if(t.dataset.m){H.ms[t.dataset.m]=t.value;put('jaenan-home',H)}else if(t.id==='wd'||t.id==='fd'){H[t.id]=t.value;put('jaenan-home',H);$('#due').innerHTML=due()}});
 // 가족이 받은 주소. #try에는 재난 종류만 있고 이름이나 가방 내용은 없다
-const hash=()=>{const r=location.hash.match(/^#try=([tqf])$/);if(r){S.want=r[1];S.v='intro';return true}const m=location.hash.match(/^#find=([a-z]+)&who=([1-3])$/);if(m&&TASK.includes(m[1])){S.ms={k:m[1],i:+m[2]};S.v='mission';return true}};
+const hash=()=>{const r=location.hash.match(/^#try=([tqfh])$/);if(r){S.want=r[1];S.v='intro';return true}const m=location.hash.match(/^#find=([a-z]+)&who=([1-3])$/);if(m&&TASK.includes(m[1])){S.ms={k:m[1],i:+m[2]};S.v='mission';return true}};
 const boot=()=>{hash();draw();forecast()};
 boot();addEventListener('hashchange',()=>{if(hash())draw()});
 }

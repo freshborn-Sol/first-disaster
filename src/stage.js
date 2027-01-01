@@ -13,6 +13,20 @@ export const shots={
  ['truck','truck hold tumbler pour','trade hold choco','truck reach - cups'],
  ['news','news hold radio signal','checkpoint walk','office reach']
  ],
+ // 태풍 실전 11장면
+ h:[
+ ['tv','carup walk','bath reach - fill','home hold phone charge'],
+ ['garage','steps shout','ramp stop','garageoff hold phone','inside walk'],
+ ['outage','lit hold light beam','outage hold phone glow','outage hold lamp curtain','outage reach - grope'],
+ ['doorway','alley stop','hill walk raincoat','upper hold phone'],
+ ['lines','waterline hold water','blanketline hold mat','plugs hold phone charge'],
+ ['court sit','court sit blanket','court sit clothes','court sit mat','court sit - cold'],
+ ['gate','gatecall hold phone','wethome stop','lunch sit - wait'],
+ ['shop','shop hold cash buy','sink reach - cloudy','street hold water','street back'],
+ ['fridge sit','fridge sit - ache','lunch hold food','queue'],
+ ['gran sit','gran reach blanket give','gran sit blanket','gran reach mat give','gran reach - ask'],
+ ['news','news hold radio signal','blocked stop','news hold phone mail','gran2 hold food','office reach']
+ ],
  q:[
  ['shake','runout walk','under sit'],
  ['landing','lift stop','stairs reach gloves','stairs walk helmet'],
@@ -106,17 +120,24 @@ function hall(time,screen=false){
  (night?g(652,126,1,rect(0,0,92,38,'#2fae78',4)+say(46,28,'비상구',25,white)):'')+
  (screen?g(470,116,1,rect(0,0,266,172,night?'#3d5c69':'#5f9487')+rect(20,20,70,50,white,0)+rect(104,16,62,76,yellow,0)+rect(182,26,62,46,white,0)+path('M30 36H80M30 50H66M115 36H154M115 52H154M115 68H140M192 42H232M192 56H220','none',4)):'')
 }
+// 태풍 실전에 쓰는 것: 자동차, 지하주차장, 줄 안내판, 갠 담요, 할머니
+const auto=path('M0 118V72L36 62L72 18H168L212 62L244 74V118Z','#df6439')+path('M84 30H116V60H58ZM128 30H162L192 60H128Z',light,4)+dot(56,118,25,dark)+dot(190,118,25,dark)+dot(56,118,10,white)+dot(190,118,10,white)+rect(226,80,16,12,yellow,3);
+const garage=()=>rect(-4,-4,768,300,'#5b6384')+rect(-4,250,768,160,'#767d99')+rect(-4,34,768,16,'#434a68')+repeat(3,i=>rect(150+i*250,50,46,214,'#8f96b2')+rect(150+i*250,150,46,30,yellow))+repeat(3,i=>g(40+i*260,18,1,rect(0,0,120,14,'#fff3b0',4)))+path('M-4 300H764M250 264L210 400M520 264L540 400','none',4,'#eef1f8');
+const sign=(w,c)=>rect(-48,-28,96,56,c,5)+say(0,11,w,32,white)+path('M0 28V52','none',7);
+const folded=c=>rect(0,0,128,16,c,6)+rect(4,-16,120,16,c,6)+rect(0,-32,128,16,c,6)+path('M8-24H120M8-8H120M8 8H120','none',3);
+const granny=c=>path('M-46 0Q-52-62 0-70Q52-62 46 0Z',c||'#8b7aa8')+(c?path('M0-68V0M-24-60L-30 0M24-60L30 0','none',3,white):'')+dot(0,-88,28,'#efd0a4')+path('M-29-88Q-30-122 0-122T29-88Q14-104 0-104T-29-88Z','#e6e6ee')+dot(0,-124,11,'#e6e6ee')+path('M-14-86q5-4 9 0M6-86q5-4 9 0M-6-74q6 4 12 0','none',3);
 const outdoors=(a,night=false)=>a.sky(night?'#121736':'#529dd1',night?'#59639b':'#ffefbc')+
  dot(137,85,46,night?white:yellow)+path('M0 204L115 142L350 226L600 118L760 208V320H0Z',night?'#29305a':'#769f78')+
  rect(-5,279,770,128,night?'#424468':'#a8ae78');
 // 몸을 낮춘 사람 앞에 오는 것: 물, 연기. 인물보다 나중에 그린다
 function front(a,b){
+ if(b==='alley')return path('M-9 322Q40 304 92 320T196 320T300 320T404 320T508 320T612 320T716 320T820 320V410H-9Z','#3384b6',6)+path('M30 352q34-16 68 0M210 366q34-16 68 0M400 350q34-16 68 0M590 364q34-16 68 0','none',6,'#bfe6f7');
  if(b==='tunnel')return path('M-9 268Q40 246 92 266T196 266T300 266T404 266T508 266T612 266T716 266T820 266V410H-9Z','#3384b6',6)+path('M20 300q34-16 68 0M180 318q34-16 68 0M330 296q34-16 68 0M500 322q34-16 68 0M90 356q40-16 80 0M420 362q40-16 80 0','none',6,'#bfe6f7');
- if(b==='flood')return path('M-9 362Q60 346 130 362T270 364T410 360Q470 350 520 318L560 318Q640 322 769 312V410H-9Z','#3384b6',6)+path('M40 384q34-14 68 0M250 386q34-14 68 0M560 350q34-14 68 0','none',6,'#bfe6f7');
+ if(b==='flood'||b==='doorway')return path('M-9 362Q60 346 130 362T270 364T410 360Q470 350 520 318L560 318Q640 322 769 312V410H-9Z','#3384b6',6)+path('M40 384q34-14 68 0M250 386q34-14 68 0M560 350q34-14 68 0','none',6,'#bfe6f7');
  return ''
 }
 function typhoon(a,b,fx){
- const {rain,cloud,flats,P,boom}=a;
+ const {rain,cloud,flats,P,boom,S}=a;
  const chair=path('M0 0V80H84M4 82L-7 156M77 82L94 156','none',14)+rect(-4,70,93,20,'#f39149',6)+rect(-12,-20,34,86,'#f39149',9);
  const pot=path('M-23 0Q-112-90-18-46Q-3-136 20-41Q109-100 25 0Z','#58a464')+path('M-57 0H57L39 78H-39Z','#d76335');
  const gust=path('M8 96Q190 60 330 104T600 84Q640 64 622 44Q600 32 590 54M40 150Q180 124 300 152T500 150','none',7,'#d9ecf7');
@@ -140,10 +161,28 @@ function typhoon(a,b,fx){
  case 'desk':return hall('lit',true)+g(646,268,1,npc('#3f9d7c')+rect(-26,-46,52,22,white,3))+g(502,244,1,table)+(fx==='docs'?inset(478,74,rect(-30,-42,60,80,white)+dot(0,-20,12,'#f2b48c')+path('M-19 4H19M-19 18H8','none',5)+g(18,22,.7,path('M-20 0L-6 14L22-18','none',13,'#2f8f63')),'#8fd0ee'):fx==='photo'?inset(478,74,g(-30,-50,1.55,phone)+dot(0,-16,11,'#f2b48c')+path('M-15 14Q0-6 15 14Z',blue)+rect(-14,22,10,12,red)+rect(-14,22,28,12,'none'),'#ffb59c'):g(516,186,.8,rect(0,0,94,70,white,5)+rect(22,-9,50,20,yellow,6)+repeat(2,i=>path(`M15 ${28+i*20}h62`,'none',4)),-6));
  case 'court':return hall('night')+g(486,280,.92,mat)+(fx?'':path('M470 166q-14 16 0 32t0 32M506 152q-14 16 0 32t0 32M674 160q-14 16 0 32t0 32','none',6,'#9fb6ec'))+folk(690,300,'#5b5f94',.9);
  case 'heel':return hall('dawn')+g(462,262,1.1,seat)+g(500,222,.86,shoe,-3)+path('M566 218q8 12 0 20q-8-8 0-20M600 240q8 12 0 20q-8-8 0-20','#7fcdec',3)+(fx?'':inset(648,140,path('M-44-44V2Q-44 34-12 34H40Q52 34 50 20Q46 6 20 2L-6-10V-44Z','#f6c69c')+dot(-32,16,11,red)+g(-44,4,.5,marks,-70),'#ffd9b8',4));
- case 'shop':return street(false)+rect(428,70,312,232,'#2c3a68')+rect(446,140,166,142,'#d9f0f4')+path('M446 190H612M446 236H612','none',6)+g(458,146,.62,P.water)+g(560,192,.62,P.ramen)+rect(632,140,92,162,'#8fb9cc')+path('M678 140V302','none',5)+rect(414,38,338,58,white)+rect(414,82,338,16,'#49b483')+say(583,74,'편의점',38)+g(530,262,1,rect(-66,-34,132,46,red)+say(0,-1,'현금만',31,white))+rain;
- case 'street':return street(false)+g(20,92,1,rect(0,0,216,196,'#8fa3b8')+path('M-14 0L108-52L230 0Z','#54708c')+rect(28,18,160,46,'#2f8f63')+say(108,53,'대피소',34,white)+rect(78,92,62,104,dark))+rain;
- case 'sink':return washroom(g(560,172,.95,tap)+path('M470 262H740Q734 322 606 326Q476 322 470 262Z',white)+rect(584,326,44,76,white)+g(573,240,.42,drop)+(fx?'':folk(440,290,'#9a92c7',.01)+path('M632 108q20 12 0 26M652 98q32 20 0 46','none',0)));
- case 'lunch':return hall('day')+g(480,262,1,rect(0,0,212,26,'#c98a50')+path('M22 26V96M190 26V96','none',11))+g(542,198,1.05,P.food)+g(618,208,.84,P.choco)+inset(640,110,path('M-30-34Q24-46 34-6Q40 34-4 38Q-42 34-36 0','#f2b48c')+path('M-22-6q12-14 24 0t24 0M-20 14q12-14 24 0t20 0','none',7,'#a84a3a'),'#ffb59c',4,118,112);
+ case 'shop':return street(false)+rect(428,70,312,232,'#2c3a68')+rect(446,140,166,142,'#d9f0f4')+path('M446 190H612M446 236H612','none',6)+g(458,146,.62,P.water)+g(560,192,.62,P.ramen)+rect(632,140,92,162,'#8fb9cc')+path('M678 140V302','none',5)+rect(414,38,338,58,white)+rect(414,82,338,16,'#49b483')+say(583,74,'편의점',38)+g(530,262,1,rect(-66,-34,132,46,red)+say(0,-1,'현금만',31,white))+(S.dz==='h'?'':rain);
+
+ case 'carup':return street(false)+path('M-9 366L769 218V410H-9Z','#8b8798')+path('M-9 388L769 240','none',6,white)+g(498,132,.78,auto)+g(690,92,.84,post(0,0,'언덕 위'));
+ case 'garage':case 'garageoff':return garage()+g(470,182,.98,auto)+path('M330 340Q430 322 520 338T769 330V410H300Z','#3f8fbf',5)+path('M420 364q30-12 60 0M560 372q34-12 68 0','none',5,'#bfe6f7')+(b==='garageoff'?inset(662,92,path('M0-40A40 40 0 1 0 1-40Z',white)+path('M0-40A40 40 0 1 0 1-40ZM-28-28L28 28','none',11,red),'#ffe9a8',4,116,112):'');
+ case 'ramp':return rect(-4,-4,768,410,'#4a5072')+path('M250 400V150L420 40H769V400Z','#7d84a4')+wash('M430 50H769V130L330 300V200Z','#cfe6f5',.5)+path('M769 96Q640 120 560 190T330 300V410H769Z','#3f8fbf',6)+path('M700 140Q620 170 570 230M740 190Q650 220 600 290M560 290Q500 320 470 370','none',7,'#dff3fb')+g(432,262,.8,auto,-9)+boom('쏴아아',560,84,.84,-7,'#a8dcff');
+ case 'steps':return home(a,'dusk',{win:false,sofa:false})+g(590,40,1,rect(-16,-12,176,264,'#59617c')+rect(0,4,144,248,'#8fa3b8')+dot(18,136,8,yellow)+say(72,54,'601호',28))+g(636,330,1.12,npc('#9a92c7'))+balloon(476,72,196,'내려가지 마세요!',25,-1,red);
+ case 'doorway':return street()+pole(400,118)+g(470,96,1,rect(0,0,286,250,'#7a6f8f')+rect(-14,-14,314,26,'#59506e')+rect(28,52,94,198,'#2a2446')+rect(40,64,70,186,'#ffe08a')+rect(158,66,92,74,'#39406d')+say(204,186,'현관',34,white))+g(96,166,.66,post(0,0,'높은 길',-1))+rain;
+ case 'alley':return street()+pole(640,120)+g(96,166,.01,'')+g(470,210,1,rect(0,0,70,90,'#8b5a3c')+rect(-6,-10,82,14,'#a56b48'))+boom('첨벙!',560,92,.84,7,'#a8dcff')+rain;
+ case 'upper':return home(a,'night',{curtain:'#4b2b45'})+g(520,258,1,rect(0,0,196,24,'#c98a50')+path('M20 24V98M176 24V98','none',11))+g(566,206,.95,path('M-14 50V10Q0-8 14 10V50Z','#ffe98d')+rect(-20,46,40,10,'#59617c'))+wash('M566 200L420 400H712Z','#ffe98d',.22)+balloon(600,86,210,'곧 갑니다, 119',27,-1,blue);
+ case 'lines':return hall('lit',true)+g(420,70,1,sign('물',blue))+g(540,70,1,sign('담요','#c8643c'))+g(660,70,1,sign('충전','#2f8f63'))+repeat(3,i=>g(428+i*120,322,.9,npc(['#93adc0','#cab299','#a995aa'][i])));
+ case 'waterline':return hall('lit',true)+g(498,244,1,table)+repeat(3,i=>g(512+i*62,166,1.05,P.water))+g(672,70,1,sign('물',blue));
+ case 'blanketline':return hall('lit',true)+g(498,244,1,table)+g(540,212,1,folded('#c8643c'))+inset(672,104,say(0,-4,'마지막',29)+say(0,28,'한 장',29,red),'#ffe9a8',4,128,104);
+ case 'plugs':return hall('lit')+g(470,210,1,rect(0,0,240,64,white,8)+repeat(4,i=>dot(36+i*56,32,18,'#dfe3ea')+dot(30+i*56,32,3,ink)+dot(42+i*56,32,3,ink)))+path('M506 244Q480 330 420 286M618 244Q640 330 700 340','none',6)+inset(566,120,g(-27,-47,1.45,phone)+rect(-20,18,39,12,'#5fd38a',2)+rect(-20,4,39,12,'#5fd38a',2)+g(8,-26,.9,bolt),'#8fd0ee',4,126,126);
+ case 'gate':case 'gatecall':return outdoors(a)+g(470,128,.84,house())+path('M-9 366Q380 300 769 330V410H-9Z','#c9b184')+wash('M300 340q80-14 160 0q-80 16-160 0M520 366q70-12 140 0q-70 14-140 0','#4d8fb8',.8)+(b==='gate'?inset(686,90,path('M-44 30V-8L0-42L44-8V30Z',white)+path('M-44 14q22-12 44 0t44 0','none',7,blue)+say(0,10,'?',34,red),'#ffe9a8',4,120,116):balloon(600,74,232,'점검 신청할게요',28,-1,blue));
+ case 'wethome':return home(a,'day',{curtain:'#8a6a52'})+wash('M-4 210H764V290H-4Z','#8a6a3c',.45)+path('M-9 332Q200 318 380 334T769 326V410H-9Z','#8b9a8e',5)+g(590,150,1,rect(-34,-46,68,92,white,5)+rect(-14,-20,28,40,'#dfe3ea',3)+path('M0-12V4','none',7))+g(600,190,1.1,bolt)+g(540,110,1.2,bolt)+boom('찌릿!',610,64,.84,7);
+ case 'fridge':return hall('lit')+g(470,262,1,rect(0,0,230,26,'#c98a50')+path('M22 26V96M208 26V96','none',11))+g(488,202,1,path('M0 50Q-6 10 34 6Q78 4 76 50Z','#f09a93')+path('M14 44Q20 24 40 22','none',4,white))+g(584,178,1,path('M0 84V22L14 0H40L54 22V84Z',white)+rect(0,38,54,24,blue)+say(27,57,'우유',18,white))+(fx==='ache'?inset(676,104,path('M-30-34Q24-46 34-6Q40 34-4 38Q-42 34-36 0','#f2b48c')+path('M-22-6q12-14 24 0t24 0M-20 14q12-14 24 0t20 0','none',7,'#a84a3a'),'#ffb59c',4,118,112):g(716,326,.9,npc('#9a92c7')));
+ case 'gran':{const warm=fx==='give'||S.picks[S.e]===1&&S.res;return hall('night')+g(476,286,.92,mat)+g(610,300,1.15,granny(warm?(S.res&&S.picks[S.e]===2?'#c8643c':'#cfd8e6'):''))+(S.res?'':path('M540 190q-12 14 0 28t0 28M684 190q12 14 0 28t0 28','none',6,'#9fb6ec'))};
+ case 'gran2':return hall('lit')+g(470,300,.95,granny('#cfd8e6'))+g(634,324,1.25,npc('#4f9a68')+armOf('M-34-62L-66-76','#4f9a68'))+balloon(574,70,232,'길이 막혔대요',29,.6,blue);
+ case 'blocked':return street(false)+g(470,300,1.2,path('M-96 0L-70-34L-38-22L-22-58L20-66L38-30L70-44L100 0Z','#8a765c'))+g(482,236,1.05,path('M12 5L0 91M216 5L228 91','none',12)+rect(-13,0,253,42,yellow)+repeat(5,i=>path(`M${i*49} 39l28-36`,'none',14)))+g(592,196,1,rect(-92,-30,184,54,white)+say(0,10,'통행 금지',36,red))+rain;
+ case 'street':return street(false)+g(20,92,1,rect(0,0,216,196,'#8fa3b8')+path('M-14 0L108-52L230 0Z','#54708c')+rect(28,18,160,46,'#2f8f63')+say(108,53,'대피소',34,white)+rect(78,92,62,104,dark))+(S.dz==='h'?'':rain);
+ case 'sink':return washroom(fx==='cloudy'?g(560,172,.95,tap)+path('M470 262H740Q734 322 606 326Q476 322 470 262Z',white)+rect(584,326,44,76,white)+path('M574 238V300','none',16,'#b79a5f')+wash('M492 276Q606 300 718 276Q706 314 606 316Q506 314 492 276Z','#b79a5f',.9)+inset(672,96,path('M-30-34H30L22 40H-22Z','#e9f6f8')+path('M-27-6H27L22 40H-22Z','#d5c08a')+repeat(4,i=>dot(-14+i*9,10+i%2*14,3,'#8a6a34')),'#ffb59c',4,112,112):g(560,172,.95,tap)+path('M470 262H740Q734 322 606 326Q476 322 470 262Z',white)+rect(584,326,44,76,white)+g(573,240,.42,drop)+(fx?'':folk(440,290,'#9a92c7',.01)+path('M632 108q20 12 0 26M652 98q32 20 0 46','none',0)));
+ case 'lunch':return hall(S.dz==='h'&&S.e===8?'lit':'day')+g(480,262,1,rect(0,0,212,26,'#c98a50')+path('M22 26V96M190 26V96','none',11))+g(542,198,1.05,P.food)+g(618,208,.84,P.choco)+(S.dz==='h'?'':inset(640,110,path('M-30-34Q24-46 34-6Q40 34-4 38Q-42 34-36 0','#f2b48c')+path('M-22-6q12-14 24 0t24 0M-20 14q12-14 24 0t20 0','none',7,'#a84a3a'),'#ffb59c',4,118,112));
  }
 }
 const split=path('M0 0L-21 35L3 41L-20 79L-3 80L-43 155M-18 79L-54 58','none',8);
@@ -239,9 +278,9 @@ function fire(a,b,fx){
 function common(a,b,fx,key){
  const {S,P}=a;
  switch(b){
- case 'news':return hall(S.dz==='f'?'day':'lit',true)+folk(716,330,'#8b7aa8',1.25)+(key==='radio'||key==='search'?'':g(612,330,1.06,npc('#c98d6a')+armOf('M28-58Q58-76 48-104','#c98d6a')))+
-  (key==='radio'?balloon(590,84,238,'확인된 소식',36,1,blue):key==='search'?balloon(600,84,190,'연결 중…',36,1,blue):balloon(576,84,S.dz==='q'?276:246,S.dz==='t'?'둑이 터졌대!':S.dz==='q'?'더 큰 게 온대!':'불 다 꺼졌대!',38,.5,red));
- case 'queue':return hall(S.dz==='t'?'lit':'day')+line+inset(684,96,g(-41,-41,.76,clock),'#ffb59c',4);
+ case 'news':return hall(S.dz==='f'?'day':'lit',true)+folk(716,330,'#8b7aa8',1.25)+(key==='radio'||key==='search'||fx==='mail'?'':g(612,330,1.06,npc('#c98d6a')+armOf('M28-58Q58-76 48-104','#c98d6a')))+
+  (key==='radio'?balloon(590,84,238,'확인된 소식',36,1,blue):fx==='mail'?balloon(590,84,238,'내일 점검합니다',30,1,blue):key==='search'?balloon(600,84,190,'연결 중…',36,1,blue):balloon(576,84,'qh'.includes(S.dz)?276:246,S.dz==='h'?'집에 가도 된대!':S.dz==='t'?'둑이 터졌대!':S.dz==='q'?'더 큰 게 온대!':'불 다 꺼졌대!',38,.5,red));
+ case 'queue':return hall('th'.includes(S.dz)?'lit':'day')+line+inset(684,96,g(-41,-41,.76,clock),'#ffb59c',4);
  case 'exit':return a.sky('#2a3a78','#8a86b8')+a.cloud+a.flats(-6,128,178,'#465192',1)+a.flats(138,92,118,'#5964a0',1)+rect(-5,286,770,120,'#5b6078')+g(470,92,1,rect(0,0,300,206,'#8fa3b8')+path('M-16 0L146-58L308 0Z','#54708c')+rect(50,20,196,50,'#2f8f63')+say(148,57,'대피소',36,white)+rect(104,96,90,110,'#ffe08a'))+repeat(3,i=>g(478+i*104,334+i%2*10,.95,npc(['#9a92c7','#7c9bb4','#c98d8d'][i])+armOf('M-30-58L-58-78M30-58L54-84',['#9a92c7','#7c9bb4','#c98d8d'][i])+path('M-14 0L-30 28M14 0L34 22','none',13)))+a.rain;
  case 'office':return hall(S.dz==='f'?'day':'lit',true)+g(604,324,1.35,npc(blue)+rect(-32,-155,64,27,blue,5)+rect(-45,-129,81,7,dark)+rect(-21,-88,42,28,white))+balloon(500,96,112,'확인 중',26,.6,blue);
  }
@@ -280,8 +319,8 @@ function continued(S,b,owns,i){
  }
  if(!key||!owns(i,key))return '';
  if(['mask','smoke'].includes(key)&&['fields','paddy','ridge','block','dust','detour'].includes(b))return key;
- if(key==='raincoat'&&['hill','flood','tunnel','outside'].includes(b))return key;
- if(key==='blanket'&&['court','camp','empty'].includes(b))return key;
+ if(key==='raincoat'&&['hill','flood','tunnel','outside','alley'].includes(b))return key;
+ if(key==='blanket'&&['court','camp','empty','gran'].includes(b))return key;
  return ''
 }
 function cast(a,b,pose,prop,fx){
@@ -296,15 +335,17 @@ function cast(a,b,pose,prop,fx){
   const active=required?owns(i,required):i===hero;
   const item=active&&prop!=='-'?prop:'';
   const prior=continued(S,b,owns,i);
-  const key=['raincoat','blanket','helmet','light'].includes(item)?item:prior;
+  const key=item==='mat'?'':['raincoat','blanket','helmet','light'].includes(item)&&fx!=='give'?item:fx==='give'?'':prior;
   const sit=pose==='sit'||pose==='lie',lying=pose==='lie',walk=upright.includes(pose);
-  const mood=S.res?choice.bad?'wince':choice.nob&&!active?'tired':lying?(choice.body<0?'tired':'sleep'):pose==='shout'?'shout':choice.body<0?'tired':'calm':['court','camp','empty'].includes(b)?'cold':S.m.body<=3?'tired':'worry';
+  const mood=S.res?choice.bad?'wince':choice.nob&&!active?'tired':lying?(choice.body<0?'tired':'sleep'):pose==='shout'?'shout':choice.body<0?'tired':'calm':['court','camp','empty','gran'].includes(b)?'cold':S.m.body<=3?'tired':'worry';
   const r={face:mood,walk,run:pose==='run',gear:key,rest:sit,sit:sit&&!lying,lying,call:pose==='call'&&active};
   r.mask=['mask','smoke'].includes(item)?item:prior==='mask'||prior==='smoke'?prior:'';
   if(item==='clothes'&&fx!=='sock')r.coat=path('M-15-96L2-100L11-86L25-97L32-38H-16Z','#4699e1',4)+path('M10-85V-39M-12-54H28','none',3,white);
+  if(item==='mat'&&fx!=='give')r.coat=path('M-19-98Q2-106 20-98L39-24Q4-12-37-24Z','#c8643c',4)+path('M-28-50Q2-40 31-50M2-98V-20','none',3,white);
   if(fx==='sock'&&active)r.sock=light;
 
   if(item==='towel')r.extra=towel;
+  if(S.m.wet)r.extra=(r.extra||'')+g(-30,-150,.36,drop)+g(30,-164,.3,drop)+g(40,-60,.34,drop); // 젖은 채로 이어진다
   if(!S.res&&['ash','clinic'].includes(b)||fx==='rub'){
    r.extra=g(43,-142,.45,marks);
    const y=b==='clinic'?-133:-110;
@@ -339,6 +380,7 @@ function props(a,b,pose,key,fx){
  const {P,S,choice}=a;
  const ok=!choice?.need&&!choice?.alt||S.mem.slice(0,S.n).some((m,i)=>i!==S.away&&m.has.includes(choice.need||choice.alt)&&!S.lost.includes(choice.need||choice.alt));
  if(!ok)return '';
+ if(key==='lamp')return g(486,120,2.5,P.candle);
  if(key==='candle')return g(486,120,2.5,P.candle);
  if(key==='tent')return g(484,100,3.85,P.tent);
  if(key==='tears'||fx==='rub')return '';
