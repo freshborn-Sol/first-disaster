@@ -242,3 +242,7 @@ summary small{display:block;font-weight:400;font-size:14px;color:var(--soft);pad
 @keyframes lightSpread{from{transform:scale(1);opacity:.94}to{transform:scale(12);opacity:0}}
 .shine.on .night{transform-origin:50% 62%;--r:6%}
 @media(prefers-reduced-motion:reduce){.blackout .night,.shine.on .night{animation:none}.shine.on .night{opacity:0}}
+.common{display:grid;gap:10px;border-top:4px solid var(--ink);padding:18px 0 8px;text-align:left}
+.common h3,.common p{margin:0}.common h3{font-size:clamp(20px,5vw,26px);line-height:1.3}
+.common summary{padding:12px 0;font-weight:800;cursor:pointer}
+.common details p{font-size:15px}

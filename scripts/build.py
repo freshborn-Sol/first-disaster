@@ -140,6 +140,9 @@ for key, val in {"light": f"{sum('light' in b['has'] for b in D['bags'])}곳", "
     intro = re.sub(rf'(data-n="{key}">)[^<]*', rf"\g<1>{val}", intro)
 said6 = "".join(f'<li><b>{e(b["ai"])}</b><span>{chr(34) + e(b["lampq"]) + chr(34) if b.get("lampq") else "조명을 말하지 않음"}</span><small>찾는 연습 {"권함" if b.get("drill") else "없음"}</small></li>' for b in D["bags"])
 intro = re.sub(r'(<details class="proof".*?<ul>).*?(</ul>)', lambda m: m[1] + said6 + m[2], intro, count=1, flags=re.S)
+sets = [set(b["has"]) - {"water"} for b in D["bags"]]
+common = f'<section class="common"><h3>AI {len(sets)}곳이 말한 {len(set.union(*sets))}가지 중<br>모두가 말한 건 {len(set.intersection(*sets))}가지</h3><p class="wk">물 제외 · {WEEK} 주 · <a href="{Q}disaster-survival-bags">GenRank.com 생존 가방 원문</a></p><button class="alt" data-a="common">공통 준비물로 72시간 버텨 보기</button></section>'
+intro = intro.replace('</details>', '</details>' + common, 1)
 page("", f"{NAME} | 72시간 비상 가방 게임", "지금 정전되면 손전등을 찾을 수 있나요? 가족과 비상 가방을 싸고, 진짜 집에서 물건을 찾아오며 태풍, 지진, 산불의 72시간을 겪어 보세요. 무엇을 더 챙길지 알려 줍니다.",
      f'<main id="app" tabindex="-1">{intro}</main><noscript><p class="page">게임을 하려면 브라우저에서 자바스크립트를 켜 주세요. 물건별 안내는 아래에서 바로 읽을 수 있습니다.</p></noscript>', "", f'<script src="load.js?v={ver("load.js")}" defer></script>\n<script src="game.js?v={ver("game.js")}" defer></script>')
 
