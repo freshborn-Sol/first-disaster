@@ -267,8 +267,8 @@ const atFork=()=>S.v==='ev'&&S.dz==='f'&&S.e===2;
 // 산불 3. 선택 전 / 대피용 마스크 / 일반 마스크 / 우회 / 신고 / 연기 진입
 const forkShots=[
  ['연기가 대피로를 덮었습니다','wait'],
- ['화재 대피용 마스크를 쓰고 우회했습니다','walk','smoke'],
- ['일반 마스크를 쓰고 우회했습니다','walk','mask'],
+ ['화재 대피용 마스크를 쓰고 돌아갔습니다','walk','smoke'],
+ ['일반 마스크를 쓰고 돌아갔습니다','walk','mask'],
  ['안내를 따라 옆길로 돌아갔습니다','walk'],
  ['연기 밖에서 119에 위치를 알렸습니다','call'],
  ['연기 속에서 걸음을 멈췄습니다','stop']
@@ -281,9 +281,9 @@ function plume(x,y,k,color){
 function forkScene(){
  const [,pose,mask]=forkShot(),walk=pose==='walk',call=pose==='call',stop=pose==='stop';
  const ids=mem().map((_,i)=>i).filter(i=>i!==S.away),n=ids.length;
- const z=[0,1.65,1.45,1.26,1.06][n],mid=stop?404:walk?415:call?270:298;
+ const z=[0,1.65,1.45,1.26,1.06][n],mid=stop?404:walk?415:call?237:298;
  const lead=mid+(n-1)*65*z;
- const edge=stop?280:Math.max(485,(walk?760-mid:mid)+(n-1)*65*z+68*z);
+ const edge=call?605:stop?280:Math.max(485,(walk?760-mid:mid)+(n-1)*65*z+68*z);
  const worn=i=>stop?['mask','smoke'].find(key=>S.mem[i].has.includes(key)&&!S.lost.includes(key)):mask;
  const people=ids.map((i,j)=>one(i,lead-j*130*z,358,z,S.c,0,{walk,mask:worn(i),call:call&&!j})).reverse().join('');
  return sky('#f66c39','#ffe286')+`
@@ -299,7 +299,7 @@ function forkScene(){
  ${!stop&&!call?`<g transform="translate(30 68)" stroke="#14110f" stroke-width="6" stroke-linejoin="round">
  <path d="M77 22V193H93V22Z" fill="#e6c19e"/><path d="M0 46L48 0H166V92H48Z" fill="#ffda28"/>
  <path d="M32 46L76 14V34H136V58H76V78Z" fill="#14110f"/></g>`:''}
- ${walk?`<g transform="translate(760 0) scale(-1 1)">${people}</g>`:people}
+ <g transform="translate(0 ${S.res?0:-30})">${walk?`<g transform="translate(760 0) scale(-1 1)">${people}</g>`:people}</g>
  ${call?`<g transform="translate(${Math.min(565,lead+58)} 22)">
  <path d="M25 0H145Q170 0 170 25V68Q170 92 145 92H45L-14 122L7 86Q0 80 0 68V25Q0 0 25 0Z" fill="#fff7d9" stroke="#14110f" stroke-width="7"/>
  <text x="85" y="70" text-anchor="middle" font-family="sans-serif" font-weight="1000" font-size="66" fill="#c62d1d">119</text></g>`:''}
@@ -373,7 +373,7 @@ kit:'<rect x="4" y="24" width="56" height="32" rx="4" fill="#e0a93b"/><path d="M
 const spr=k=>`<svg class="spr" viewBox="-2 -2 68 68" aria-hidden="true"><ellipse class="no" cx="32" cy="61" rx="24" ry="3" fill="#14110f" opacity=".25"/>${P[k]}</svg>`;
 // 배경 위에 망점을 얹는다. 표지(hero)는 제목 자리만큼 더 높다
 const scene=k=>HT+pic[k]().replace(/<rect width="760" height="400"[^>]*\/>/,m=>m+dots());
-const svg=k=>`<svg class="pic" viewBox="0 0 760 ${k==='hero'?640:400}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${scene(k)}</svg>`;
+const svg=k=>`<svg class="pic" viewBox="0 0 760 ${k==='hero'?640:400}" preserveAspectRatio="${k==='fork'?'xMidYMid slice':'xMidYMax meet'}" aria-hidden="true">${scene(k)}</svg>`;
 
 // 앞말의 받침에 맞춰 조사를 고른다
 const jo=(w,a,b)=>{if(w==='나'&&b==='가')return '내가';
