@@ -737,8 +737,8 @@ intro:()=>`<div class="cover">${svg('hero')}<h1><span>이번 생에</span> <span
 <h2 class="aim">우리 집 비상 가방으로 72시간을 버틸 수 있을까요?</h2>
 <div class="gap"><div class="line"><p>손전등이나 랜턴을 챙기라고 한 AI</p>${six('light')}<b data-n="light">${cnt('light')}곳</b></div><div class="line zero"><p>집에서 미리 찾아보라고 한 AI</p>${six(DW)}<b data-n="who">${DW.length}곳</b></div></div>
 <p class="wk">${WEEK} 주, GenRank.com의 생존 가방 답 <b data-n="ans">${BQ.answers}편</b>. <a href="${Q}">원문</a></p>
-<button class="go" data-a="drill" data-k="light">우리 집 불 끄고 시작하기<small>진짜 손전등으로 만화 속 방을 밝혀 보세요</small></button><button class="alt" data-a="who">가방 싸고 72시간 버티기<small>AI 6곳의 실제 답을 보며 가방을 싸 보세요</small></button>
-<p class="note">손전등이나 카메라가 없어도 할 수 있습니다. 천천히 찾아도 체력은 1칸 늘어납니다.</p>${resumeLinks()}${proof()}${sharedCard()}</div>
+${resumeLinks()}<button class="go" data-a="drill" data-k="light">우리 집 불 끄고 시작하기<small>진짜 손전등으로 만화 속 방을 밝혀 보세요</small></button><button class="alt" data-a="who">가방 싸고 72시간 버티기<small>AI 6곳의 실제 답을 보며 가방을 싸 보세요</small></button>
+<p class="note">손전등이나 카메라가 없어도 할 수 있습니다. 천천히 찾아도 체력은 1칸 늘어납니다.</p>${proof()}${sharedCard()}</div>
 ${twist()}<div class="in pale board">${board()}<button class="alt" data-a="home">${H.have.length?`우리 집 가방 이어서 점검하기 (${H.have.length}가지 있음)`:'우리 집에 있는 것부터 점검하기'}</button>${why()}</div>`,
 done:()=>{const {k,s,cmp}=S.dn,rest=DR.filter(x=>x!==k);return `<div class="who won"><p>진짜 우리 집에서</p><h1 class="big">${s?`${NAME(k)} ${took(s)}`:`${jo(NAME(k),'을','를')} 못 찾았습니다`}</h1><p>${s?(cmp.trim()||'가족과 보관 장소를 정해 두세요.'):'지금 가족과 함께 찾아서 자리를 정해 두세요.'}</p></div><div class="in pale">
 <p>AI 6곳 중 ${D0.place}곳은 비상 가방을 <b>현관이나 신발장 근처</b>에 두라고 권했습니다. <span class="wk">${WEEK} 주, 생존 가방 답 6편. <a href="${Q}">원문</a></span></p>
@@ -894,7 +894,15 @@ addEventListener('pointerdown',e=>{from=spot;beam(e.clientX,e.clientY)});addEven
 app.addEventListener('focusin',e=>{if($('#veil')&&e.target.matches('button:focus-visible')){const q=e.target.getBoundingClientRect();beam(q.left+q.width/2,q.top+q.height/2)}});
 // 아직 비추지 않은 단추를 모르고 누르면 먼저 비추기만 한다
 const unseen=(b,e)=>$('#veil')&&e.detail&&e.pointerType!=='mouse'&&b.dataset.a==='act'&&Math.hypot(e.clientX-from[0],e.clientY-from[1])>150;
-app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&!unseen(b,e))A[b.dataset.a](b.dataset)});
+function allowNew(a){
+ const light=a==='drill'&&S.v==='intro',common=a==='common';
+ if(!light&&!common&&!['carry','homego'].includes(a)&&!(a==='who'&&S.v==='intro'))return true;
+ const key=light?trainingSlot:slot(common),label=light?'정전 훈련':common?'공통 준비물':'내 가방';
+ if(!(light?get(key,null):saved(common)))return true;
+ if(!confirm(label+' 진행 기록을 지우고 새로 시작할까요?'))return false;
+ put(key,null);return true
+}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&!unseen(b,e)&&allowNew(b.dataset.a))A[b.dataset.a](b.dataset)});
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset.h){H.have=t.checked?[...H.have,t.dataset.h]:H.have.filter(k=>k!==t.dataset.h);keep()}else if(t.id==='city'){H.city=t.value;put('jaenan-home',H);wx=null;keep();forecast()}else if(t.dataset.m){H.ms[t.dataset.m]=t.value;put('jaenan-home',H)}else if(t.id==='wd'||t.id==='fd'){H[t.id]=t.value;put('jaenan-home',H);$('#due').innerHTML=due()}});
 const hash=()=>{const m=location.hash.match(/^#find=([a-z]+)&who=([1-3])$/);if(m&&TASK.includes(m[1])){S.ms={k:m[1],i:+m[2]};S.v='mission';return true}};
 const boot=()=>{hash();draw();forecast()};
