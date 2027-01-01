@@ -248,7 +248,7 @@ function faceCover(i,key){
 const callHand=a=>`<g data-gear="call"><rect x="0" y="-131" width="16" height="33" rx="4" transform="rotate(-13 8 -115)" fill="#33384d"/>
  <circle cx="5" cy="-125" r="2" fill="white" stroke="none"/>${limb('M5-83Q32-57 12-106',a,12)}
  <circle cx="12" cy="-106" r="8" fill="#f6c69c"/></g>`;
-const kid=(x,y,c,k=1,lean=0,o={})=>{const {a='#ffd93b',b='#e0a312',s=.92,hair=0,hot=0}=o,joy=S.v==='end'&&S.out===null||S.v==='shine'&&S.fs?.on,calm=S.v==='who'||S.v==='pack'||S.v==='end',L=`stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"`;
+const kid=(x,y,c,k=1,lean=0,o={})=>{const {a='#ffd93b',b='#e0a312',s=.92,hair=0,hot=0}=o,joy=S.v==='end'&&S.out===null||S.v==='shine'&&S.fs?.on,calm=S.v==='who'||S.v==='pack'||S.v==='end'&&S.out===null,L=`stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"`;
  // 발끝은 같은 좌표에 두고 골반과 무릎만 내린다.
  const bend=Math.max(0,Math.min(1,lean/17)),hip=9*bend;
  const leg=n=>`<g class="leg${n}" transform="rotate(${o.route?.walk?(n?-14:13):0} 0 -44)"><g transform="translate(${n?6:-2} -44)">${limb(n?`M0 ${hip}L${8+9*bend} 24L5 40`:`M0 ${hip}L${-4+12*bend} 23L-13 40`,'#23335f',12)}<path d="${n?'M-2 38h15q8 0 8 9H-3z':'M-20 38h15q8 0 8 9h-24z'}" fill="#fff" ${L}/></g></g>`;
@@ -630,7 +630,9 @@ const advice={
  f:{1:'대피 안내가 오면 바로 출발하기',2:'연기를 피해 안내된 길로 돌아가기',3:'산에서 멀어지는 대피로 확인하기',4:'눈을 비비지 말고 의료진에게 알리기',5:'연기를 마신 뒤 두통이 생기면 의료진에게 알리기',9:'귀가 전에 공식 안내 확인하기'}
 };
 function worst(){
- return S.losses.reduce((a,b)=>!a||b.loss>a.loss||b.loss===a.loss&&(b.bad||!a.bad)?b:a,null)
+ // 게임 수치에는 쓰지 않는 동점 표시 순서. 직접적인 화재·침수·붕괴 노출을 우선한다.
+ const priority=x=>!x.bad?0:({t:{3:4,1:3,2:2},q:{0:4,6:4,1:3},f:{2:4,3:4,1:3,5:2}}[S.dz][x.e]||1);
+ return S.losses.reduce((a,b)=>!a||b.loss>a.loss||b.loss===a.loss&&priority(b)>priority(a)?b:a,null)
 }
 function nextAction(x){
  if(x.bad)return advice[S.dz][x.e];
@@ -647,11 +649,12 @@ function lesson(){
  return {k:'@route',t:nextAction(x),why:'가족과 함께 이 상황에서 할 행동을 정해 보세요.',icon:'radio'}
 }
 function cause(){
- const x=worst();
+ const x=worst(),risks=S.picks.filter((p,i)=>EVS()[i]?.ch[p]?.bad).length;
+ const count=risks?`위험한 선택 ${risks}회 · `:'';
  const end=S.out!==null&&S.ending!=='choice'?S.ending+' 부족으로 체력이 다했습니다. ':'';
- if(!x)return end?`<p class="cause">${end}</p>`:'';
+ if(!x)return end||risks?`<p class="cause">${end}${risks?'위험한 선택 '+risks+'회':''}</p>`:'';
  const tip=nextAction(x);
- return `<p class="cause">${end}${x.h}시간째 ‘${x.t}’에서 체력 −${x.loss}칸 · 다음에는 ${tip}</p>`
+ return `<p class="cause">${end}${count}${x.h}시간째 ‘${x.t}’에서 체력 −${x.loss}칸 · 다음에는 ${tip}</p>`
 }
 const furnitureTask=()=>S.furniture?{k:'@secure',icon:'helmet',t:'가구 고정하기',why:'가족과 함께 벽과 가구에 맞는 고정 방법을 확인하세요. 직접 밀지 말고 필요하면 전문가에게 맡기세요.'}:null;
 const nowDo=()=>[S.secureFirst&&furnitureTask(),S.out!==null&&lesson(),furnitureTask(),lesson()].find(x=>x&&!S.handled.includes(x.k))||fixes().find(x=>x.k!=='tent'&&!H.did.includes(x.k))||{k:'@light',t:'손전등 자리 정하기',why:'온 가족이 어두울 때도 손전등을 찾을 수 있게 자리를 정하세요.',last:1};
