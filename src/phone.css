@@ -76,3 +76,10 @@
 @media(max-width:699px){
  body[data-v=ev] .panel.fork-start:has(~.in .ch button:nth-child(5)) .pic{height:min(42vw,24svh)}
 }
+@media(max-width:699px){
+ body[data-v=ev] .panel.fork-start .pic{width:100%;height:min(52vw,30svh)}
+ body[data-v=ev] .panel.fork-start:has(~.in .quest) .pic{height:min(51vw,27svh)}
+ body[data-v=ev] .panel.fork-start:has(~.in .ch button:nth-child(4)) .pic{height:min(48vw,27svh)}
+ body[data-v=ev] .panel.fork-start:has(~.in .ch button:nth-child(5)) .pic{height:min(42vw,24svh)}
+ body[data-v=ev] .fork-result~.in .miss{margin:0}
+}

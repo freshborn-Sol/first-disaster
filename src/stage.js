@@ -1,0 +1,181 @@
+// 각 행은 선택 전, 이후에는 화면의 선택지 순서. 각 칸은 장소 / 자세 / 도구 / 배경 소품.
+// 점(.)은 같은 장소, -는 도구 없음. 계산은 game.js에서만 한다.
+export const shots={
+ t:[
+ ['bath','bath reach - fill','home hold phone charge','balcony reach rope tie'],
+ ['window','outside reach - chair','inside walk','window stand - crack'],
+ ['outage','lit hold light beam','outage hold candle curtain','outage hold phone glow'],
+ ['flood','tunnel stop','hill walk raincoat'],
+ ['desk','desk hold docs','desk hold phone photo','queue'],
+ ['court sit','court sit blanket','court sit clothes','court sit tent','court lie - box'],
+ ['heel sit','heel sit aid patch','heel sit clothes sock','heel stand shoes','heel sit - sore'],
+ ['shop','shop hold cash buy','shop hold power trade','street back'],
+ ['sink','sink wipe hygiene','sink wipe thermo','sink reach water wash','lunch hold food'],
+ ['news','news hold radio signal','exit walk - crowd','office reach']
+ ]
+};
+const ink='#14110f',yellow='#ffda35',red='#f54a2e',blue='#4772b9',white='#fff8dc',light='#aee8f5',dark='#2a3049';
+const g=(x,y,s,body,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${body}</g>`;
+const path=(d,c='none',w=5,stroke=ink)=>`<path d="${d}" fill="${c}" stroke="${stroke}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const rect=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const cross=path('M-12-38H12V-12H38V12H12V38H-12V12H-38V-12H-12Z',red);
+const arrow=path('M0 18H57V0L103 36L57 72V54H0Z',yellow);
+const waves=path('M0 0Q21 19 0 38M17-12Q52 19 17 50', 'none',7);
+const phone=rect(0,0,38,64,dark,7)+rect(5,7,28,44,light,2)+dot(19,57,2,white);
+const bolt=path('M26 8L6 35H18L13 55L34 25H22Z',yellow,3);
+const tap=path('M0 70V20Q0 0 20 0H80V38H55V24H25V70Z','#94abc4')+path('M13 0V-20M-3-20H29');
+const drop=path('M0 0Q-25 32 0 33Q25 32 0 0Z',light,3);
+const seat=rect(0,0,185,24,'#d29858',6)+path('M15 24V81M170 24V81','none',11);
+const npc=(c='#abb4c7',med=false)=>path('M-39 0V-65Q-33-102 0-99Q33-102 39-65V0Z',c)+dot(0,-116,30,'#efd0a4')+
+ (med?rect(-32,-152,64,30,'white',5)+g(0,-137,.3,cross):path('M-31-118Q-35-159 6-149Q34-146 32-120L-11-133Z',dark))+dot(-12,-115,2,ink);
+const line=repeat(3,i=>g(552+i*68,300-i*7,.8,npc(['#a995aa','#93adc0','#cab299'][i])));
+const table=rect(0,0,221,100,'#a36441')+rect(-8,-16,237,24,'#efb46f',5);
+const house=(c=white)=>rect(0,0,214,165,c)+path('M-18 0L105-98L230 0Z',red)+rect(89,65,67,100,dark)+rect(20,38,42,55,light);
+const lamp=path('M0 0V45')+path('M-27 45H27L53 78H-53Z',yellow)+path('M-16 78Q0 115 16 78',white);
+const mat=path('M0 0H220L275 65H-50Z','#b5c9da')+rect(5,6,76,32,white,12);
+const shoe=path('M0 0L26 11L51 6L67 31L107 43Q124 52 116 70H0Z','#df6439')+path('M0 55H118M53 19L41 26M67 32L56 39');
+const tree=rect(-10,-110,20,110,'#a05e37')+path('M0-239L-63-143H-40L-84-76H84L40-143H63Z','#4d906b');
+const marks=path('M0 0L-12-32M16 0L35-35M31 12L65 0','none',8,red);
+function hall(time,screen=false){
+ const [wall,floor,glass]=({night:['#383b63','#625883','#111d39'],dawn:['#f5c698','#c17e5c','#ff914a'],day:['#c5e4e5','#d6a270',light]})[time];
+ return rect(-4,-4,768,410,wall)+rect(-5,286,770,120,floor)+rect(-4,0,770,38,dark)+
+ repeat(3,i=>g(36+i*139,83,1,rect(0,0,106,95,glass)+path('M53 0V95M0 47H106')))+
+ path('M0 344H760M145 286L18 400M377 286V400M610 286L745 400','none',3,'#704f47')+
+ g(503,0,.85,lamp)+(screen?rect(462,110,276,188,'#6d999e',9)+path('M563 110V298M647 110V298'):'')
+}
+const outdoors=(a,night=false)=>a.sky(night?'#121736':'#529dd1',night?'#59639b':'#ffefbc')+
+ dot(137,85,46,night?white:yellow)+path('M0 204L115 142L350 226L600 118L760 208V320H0Z',night?'#29305a':'#769f78')+
+ rect(-5,279,770,128,night?'#424468':'#a8ae78');
+function typhoon(a,b,fx){
+ const {rain,cloud,flats,P}=a;
+ const bathroom=g(508,152,1,tap)+rect(472,219,260,106,white,28)+rect(462,200,280,31,'#d0e2ec',13);
+ const chair=path('M0 0V80H84M4 82L-7 156M77 82L94 156','none',14)+rect(-4,70,93,20,'#f39149',6)+rect(-12,-20,34,86,'#f39149',9);
+ const glass=rect(430,33,296,235,blue)+path('M578 33V268M430 150H726','none',9)+g(435,48,.37,rain);
+ const pot=path('M-23 0Q-112-90-18-46Q-3-136 20-41Q109-100 25 0Z','#58a464')+path('M-57 0H57L39 78H-39Z','#d76335');
+ const street=a.sky('#243971',light)+cloud+flats(0,130,160,'#6c71a3')+flats(540,188,238,'#848298')+rect(-5,275,770,135,'#555675')+rain;
+ switch(b){
+ case 'bath':return hall('day')+bathroom+(fx==='fill'?rect(479,242,246,71,'#57c8ed',18)+path('M574 192V255','none',15,light):g(587,165,.56,drop));
+ case 'home':return hall('day')+g(546,77,3,phone+bolt)+path('M604 273V314H702V223','none',9)+rect(677,166,57,60,white,7);
+ case 'balcony':return street+g(576,207,1.15,pot)+path('M448 178H760M485 134V304M707 134V304M500 185L680 212M500 212L680 185','none',10,'#efbc69');
+ case 'window':return hall('dawn')+glass+g(534,92,.93,chair,-15)+g(452,90,1,marks)+(fx==='crack'?path('M683 62L569 142L632 162L529 239M569 142L495 114M632 162L689 200'): '');
+ case 'outside':return street+g(539,140,1.14,chair,12)+path('M466 210Q603 149 619 221T744 184','none',9,white);
+ case 'inside':return hall('day')+rect(506,55,185,244,'#946244')+rect(528,74,145,225,dark)+g(540,152,1.2,arrow);
+ case 'lit':case 'outage':return rect(-4,-4,770,414,b==='lit'?'#c2a46c':'#222542')+rect(0,301,760,100,'#554560')+glass+g(173,0,1,lamp)+
+  (fx==='curtain'?path('M420 23H540Q514 179 386 268L333 221Q441 150 420 23Z',red):'');
+ case 'hill':return street+path('M0 353L760 224V400H0Z','#aa9067')+g(527,122,1.4,arrow,-12);
+ case 'flood':case 'tunnel':return street+path('M430 308V225Q580 48 754 225V316Z',dark)+
+ path('M376 224L732 72L760 116L390 272Z','#cfbd99')+g(540,131,.9,arrow,-21)+
+ path('M0 387Q44 350 92 383T200 381T321 380T476 323Q552 256 611 285T760 267V400H0Z','#3797c6')+
+ (b==='tunnel'?path('M0 257Q84 230 164 257T328 257T492 257T656 257T820 257V400H0Z','#3384b6')+g(546,164,1.1,marks):'');
+ case 'desk':return hall('day',true)+g(627,266,1,npc())+g(523,241,.96,table)+g(522,190,.92,rect(0,0,94,119,white,5)+rect(22,-9,50,20,yellow,6)+repeat(4,i=>path(`M15 ${26+i*21}h62`, 'none',4)),-9);
+ case 'court':return hall('night')+g(493,265,.86,mat)+path('M0 353H760','none',6,white);
+ case 'heel':return hall('dawn')+g(496,196,1.2,seat)+g(540,262,1.4,shoe,-8)+g(622,178,.95,marks);
+ case 'shop':return street+rect(434,58,297,248,'#303e6e')+rect(453,136,255,162,light)+rect(416,47,333,78,white)+rect(417,58,331,23,'#49b483')+dot(566,198,57,yellow)+path('M531 172L548 224L566 177L585 224L602 172M523 194H610','none',9)+g(638,219,1.2,P.water);
+ case 'street':return street+g(536,140,.94,house(),0);
+ case 'sink':return hall('day')+rect(490,65,211,134,'#87bcda',14)+g(533,194,1,tap)+g(609,239,.59,drop)+path('M457 269H738Q733 333 605 334Q471 336 457 269Z',white)+rect(576,334,48,67,white);
+ case 'lunch':return hall('night')+g(514,249,1,table)+g(564,145,1.6,P.food);
+ }
+}
+function common(a,b,fx){
+ const {S,P}=a;
+ switch(b){
+ case 'news':return hall(S.dz==='f'?'dawn':'day',true)+g(630,317,1,npc('#a3a0ac'))+
+  g(510,76,1,path('M-25 0H186V78H73L101 113L23 78H-25Z',white)+
+  (S.dz==='t'?path('M-9 28Q10 8 30 28T70 28T110 28T150 28M-9 52Q10 32 30 52T70 52T110 52T150 52','none',9,blue):
+  S.dz==='q'?path('M-8 42H45L62 12L85 66L98 35H156','none',9,red):g(56,5,.82,flame)));
+ case 'queue':return hall('day')+line+g(508,87,1.15,clock);
+ case 'exit':return outdoors(a)+line+g(523,60,1.64,arrow);
+ case 'office':return hall('day',true)+g(604,324,1.35,npc(blue)+rect(-32,-155,64,27,blue,5)+rect(-45,-129,81,7,dark)+rect(-21,-88,42,28,white))+g(493,108,.8,waves);
+ }
+}
+const clock=dot(54,54,50,white)+path('M54 19V54L82 67','none',9);
+const flame=path('M29 0Q82 35 50 74Q19 102 0 63Q-11 42 17 22V48Q34 38 29 0Z','#fa652b');
+const badge=(body)=>g(525,116,1,rect(0,0,190,150,white,26)+body);
+const envelope=rect(0,0,116,80,white,6)+path('M1 2L58 46L114 2');
+const towel=path('M7-113L37-116L45-84L11-93Z','#78c6de',3);
+const phoneKeys=['phone','text','off','search'];
+function armFor(a,key,pose,fx){
+ const {limb,P}=a;
+ const [x,y]=pose==='wipe'?[32,-103]:pose==='shout'?[33,-108]:pose==='reach'?[57,-91]:[45,-79];
+ return c=>{
+  const icon=phoneKeys.includes(key)?phone+(fx==='charge'?bolt:''):P[key];
+  const hand=dot(x,y,7,key==='gloves'?'#df6039':'#ffce98');
+  const reach=limb(`M6-84Q19 ${pose==='reach'?-74:-54} ${x} ${y}`,c,11);
+  const tool=key==='light'?g(43,-91,.49,P.light):key==='whistle'?g(30,-116,.43,P.whistle):
+   key==='thermo'?g(35,-113,.51,P.thermo):key==='tears'?g(41,-137,.4,P.tears,20):
+   key==='hygiene'?rect(24,-113,20,21,white,3):
+   key==='gloves'?g(46,-107,.44,P.gloves):
+   key==='goggle'?g(20,-88,.64,P.goggle):
+   icon?g(x-(phoneKeys.includes(key)?9:17),y-29,.61,icon):'';
+  return reach+tool+(key==='gloves'?'':hand)
+ }
+}
+const upright=['walk','back','run'];
+function cast(a,b,pose,prop,fx){
+ const {S,choice,one,P}=a;
+ const ids=S.mem.slice(0,S.n).map((_,i)=>i).filter(i=>i!==S.away);
+ const owns=(i,key)=>S.mem[i].has.includes(key)&&!S.lost.includes(key);
+ const required=choice?.need||choice?.alt;
+ const hero=ids.find(i=>!required||owns(i,required))??ids[0];
+ const order=[hero,...ids.filter(i=>i!==hero)],n=order.length;
+ const scale=[0,1.62,1.39,1.08,.86][n],lead=[0,292,337,382,409][n];
+ const row=order.map((i,j)=>{
+  const active=required?owns(i,required):i===hero;
+  const item=active&&prop!=='-'?prop:'';
+  const key=['raincoat','blanket','helmet','light'].includes(item)?item:'';
+  const sit=pose==='sit'||pose==='lie',lying=pose==='lie',walk=upright.includes(pose);
+  const r={walk,gear:key,rest:sit,sit:sit&&!lying,call:pose==='call'&&active,danger:choice?.bad};
+  if(['mask','smoke'].includes(item))r.mask=item;
+  if(item==='clothes'&&fx!=='sock')r.extra=path('M-15-96L2-100L11-86L25-97L32-38H-16Z','#4699e1',4)+path('M10-85V-39M-12-54H28','none',3,white);
+  if(fx==='sock'&&active)r.sock=light;
+  
+  
+  if(item==='towel')r.extra=towel;
+  if(['reach','hold','shout','wipe','call'].includes(pose)&&active&&!r.call&&!['light','raincoat','helmet','shoes'].includes(item))
+   r.arm=armFor(a,item,pose,fx);
+  if(item==='light'||item==='phone'&&fx==='glow'){
+   const hand=armFor(a,item,'hold',fx);
+   r.arm=c=>path('M52-87L349-172V-37Z','#fff99988',0)+hand(c)
+  }
+  const x=lead-j*132*scale,y=343;
+  const actor=one(i,0,0,1,S.c,0,r)+(item==='shoes'?g(-22,-20,.37,shoe):'')+(fx==='patch'&&active?g(0,0,S.mem[i].lim===5?.7:1,rect(29,-19,12,16,white,2)):'');
+  const stamp=body=>`<g data-actor="${i}" data-item="${item}">${body}</g>`;
+  if(lying){
+   const size=[0,1.46,1.22,1.06,.94][n];
+   return stamp(g(92+j%2*268,283-Math.floor(j/2)*123,size,actor,90))
+  }
+  const py=b==='hill'?345-(x-65)*.17:b==='stairs'?239+x*.24:y;
+  return stamp(g(x,py,scale,actor))
+ }).reverse().join('');
+ return pose==='back'?`<g transform="translate(550 0) scale(-1 1)">${row}</g>`:row
+}
+function props(a,b,pose,key,fx){
+ const {P,S,choice}=a;
+ const ok=!choice?.need&&!choice?.alt||S.mem.slice(0,S.n).some((m,i)=>i!==S.away&&m.has.includes(choice.need||choice.alt)&&!S.lost.includes(choice.need||choice.alt));
+ if(!ok)return '';
+ if(key==='candle')return g(486,120,2.5,P.candle);
+ if(key==='tent')return g(484,100,3.85,P.tent);
+ if(fx==='signal')return g(429,110,.88,waves);
+ if(fx==='patch')return g(486,121,1.66,P.aid);
+ if(fx==='sock')return g(534,84,1.25,path('M0 0H60V70L107 100Q126 145 73 139L0 107Z',light)+path('M0 19H60'));
+ if(fx==='trade')return g(446,144,1.53,P.power);
+ if(fx==='photo')return g(405,75,1.12,rect(0,0,87,70,white)+dot(44,23,12,ink)+path('M19 61Q44 18 70 61Z',blue));
+ if(fx==='glow'||fx==='beam')return '';
+ if(fx==='chair')return g(465,182,.8,marks);
+ if(fx==='sore')return g(480,100,.9,clock);
+ if(fx==='buy')return g(450,216,1.56,P.water);
+ if(fx==='wash')return g(480,146,1.42,P.water,56)+g(465,248,.75,drop);
+ return ''
+}
+export function paint(a){
+ const {S}=a,row=shots[S.dz]?.[S.e];
+ if(!row)return hall('day');
+ const raw=row[S.res?S.picks[S.e]+1:0];
+ const [loc,pose='stand',key='-',fx='']=raw.split(' ');
+ const b=loc==='.'?row[0].split(' ')[0]:loc;
+ const bg=common(a,b,fx)??typhoon(a,b,fx);
+ const floor=fx==='box'?path('M20 290H533L578 359H3Z','#c8935f')+path('M197 290L181 359M411 290L457 359'):'';
+ return bg+a.dots(.105)+floor+props(a,b,pose,key,fx)+cast(a,b,pose,key,fx)
+}

@@ -128,7 +128,7 @@ def page(path, title, desc, body, up, js=""):
 PAGES = []
 shutil.rmtree(DIST, ignore_errors=True)
 DIST.mkdir()
-for f in ("style.css", "phone.css", "load.js", "game.js", "og.png", "icon.svg"):
+for f in ("style.css", "phone.css", "load.js", "game.js", "stage.js", "og.png", "icon.svg"):
     shutil.copy(ROOT / "src" / f, DIST / f)
 shutil.copytree(ROOT / "src" / "og", DIST / "og")
 (DIST / "data").mkdir()
