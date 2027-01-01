@@ -264,3 +264,7 @@ body[data-v=end] main>.pic :is(.leg0,.leg1,.bob,.arm){animation:none}
  .sunup{animation:sunup 1.2s ease-out both}
  @keyframes sunup{from{transform:translateY(70px);opacity:.45}}
 }
+
+.solo{width:53px;height:53px;flex:none;margin-left:auto}
+body:is([data-v=pack],[data-v=who],[data-v=ev]) :is(.leg0,.leg1,.bob,.arm){animation:none}
+body[data-v=pack] .top h2{font-size:clamp(17px,5vw,25px)}
