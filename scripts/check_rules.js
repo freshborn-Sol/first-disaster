@@ -8,15 +8,16 @@ const G=new Function(`const KIRI='',KMA='',EQ='',YS='',S={n:4},s=x=>x.split(' ')
 ${cut('const DZ={','const EVS=')}${line('const M={')}
 ${line('function check(')}
 ${line('function step(')}
-${line('function pass(')}
+${cut('function pass(','const score=')}
 ${line('const T=')}
-return{DZ,S,step,pass,check,T}`)();
+${line('const r2=')}
+return{DZ,S,step,pass,check,T,END}`)();
 let n=0,bad=[];
-for(const d of Object.values(G.DZ))d.ev.forEach((e,i)=>{
+for(const [key,d] of Object.entries(G.DZ))d.ev.forEach((e,i)=>{
   const no=e.ch.filter(c=>c.bad),ok=e.ch.filter(c=>!c.bad);if(!no.length)return;
   for(let body=1;body<=9;body++)for(const water of[0,.5,.75,1.5,3,7])for(const food of[0,1,6])for(const heavy of[false,true])for(const has of[0,1,4]){
-    const run=c=>{const m={water,food,batt:3,body},log=[];G.step(m,()=>has,heavy,c,e.ch);G.check(m,G.T[i],log);const now=m.body;let out=now?null:G.T[i];
-      for(let h=G.T[i];h<72&&out===null;h+=9){G.pass(m,h);G.check(m,h+9,log);if(!m.body)out=h+9}
+    const run=c=>{const m={water,food,batt:3,body},log=[];G.step(m,()=>has,heavy,c,e.ch);const at=G.T[key];G.check(m,at[i],log);const now=m.body;let out=now?null:at[i];
+      for(let j=i;j<at.length&&out===null;j++)out=G.pass(m,at[j],at[j+1]??G.END,log);
       return{now,out:out??99,end:m.body}};
     for(const a of ok){if(a.need&&!has)continue;const x=run(a);for(const b of no){if(b.need&&!has)continue;const y=run(b);n++;
       // 바로 뒤의 체력은 항상 더 많고, 그 뒤에 버티는 시간과 남는 체력도 짧거나 적지 않다

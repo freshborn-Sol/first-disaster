@@ -85,7 +85,8 @@ details{border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer
 .rain{animation:r .7s linear infinite}@keyframes r{from{transform:translate(12px,-40px)}to{transform:translate(0,0)}}
 .sway{animation:s 2.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes s{to{transform:rotate(-3deg)}}
 @media(prefers-reduced-motion:reduce){.rain,.sway{animation:none}}
-.clock{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;padding:0 20px 10px;background:var(--deep)}.clock i{height:6px;background:#6b6459;border-radius:3px}.clock .past{background:#ffd93b}.clock .now{background:var(--hot)}
+/* 72시간 막대. 세로 금은 하루마다 */
+.clock{padding:0 20px 10px;background:var(--deep)}.clock i{display:block;height:7px;min-width:7px;background:#ffd93b;border-radius:3px}.clock{position:relative}.clock:before{content:'';position:absolute;inset:0 20px 10px;border-radius:3px;background:linear-gradient(90deg,#0000 33%,var(--deep) 33% 33.8%,#0000 33.8% 66.4%,var(--deep) 66.4% 67.2%,#0000 67.2%),#6b6459}.clock i{position:relative;z-index:0}
 .fate{list-style:none;padding:0;display:grid;gap:14px}.fate li{display:grid;grid-template-columns:44px 1fr;gap:12px;margin:0}.fate svg{width:44px;height:50px}.fate h3 span{font-weight:700;color:#1f3f94;margin-left:4px}.fate u{display:block;height:10px;background:#e8dcb8;border-radius:5px;overflow:hidden;margin:6px 0}.fate i{display:block;height:100%;background:var(--sea)}.fate p{font-size:15px}.fate .off svg{filter:grayscale(1);opacity:.5}.fate .off h3 span{color:var(--hotink)}.fate .off i{background:var(--hot)}
 .src{background:var(--deep);color:#f3ead0;font-size:14px;padding:14px 20px}
 .fail{background:#fff;color:#14110f;padding:18px 20px;display:grid;gap:12px}

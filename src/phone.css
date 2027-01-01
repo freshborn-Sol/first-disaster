@@ -41,7 +41,7 @@
  body[data-v=ev] .cap small{display:none}
  body[data-v=ev] .top{padding:5px 14px}
  body[data-v=ev] .top .big{font-size:23px}
- body[data-v=ev] .clock{padding:3px 14px 6px}
+ body[data-v=ev] .clock{padding:3px 14px 6px}body[data-v=ev] .clock:before{inset:3px 14px 6px}
  body[data-v=ev] .g4{padding:5px 14px 8px;gap:8px}
  body[data-v=ev] .g4 b{font-size:16px}
  body[data-v=ev] .in{padding:10px 14px 16px;gap:8px}
