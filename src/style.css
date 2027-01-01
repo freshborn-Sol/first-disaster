@@ -227,3 +227,18 @@ summary small{display:block;font-weight:400;font-size:14px;color:var(--soft);pad
 .one .lnk{background:none;border:0;color:var(--ink);text-decoration:underline;font:inherit;padding:10px 0;justify-self:start}
 /* 자료를 받지 못했을 때 */
 .fail h2{font-size:28px}.fail p{margin:0}.fail .note{color:#14110f}.fail a{color:var(--ink)}.failed .first button,.failed .first .note{display:none}
+
+/* 정전 훈련 */
+.find.training{padding:16px;gap:12px;grid-template-columns:minmax(0,1fr)}
+.find.training h1{font-size:clamp(25px,6vw,36px)}
+.find .exit{background:none;color:white;border:0;box-shadow:none;text-decoration:underline;min-height:44px;font-size:15px}
+.find.blackout{background:#101530}
+.blackout .night{--r:0%;opacity:.86;animation:lightsOut .24s ease-out}
+.clickfx{position:absolute;top:28%;right:23%;color:#ffe278;font-size:26px;transform:rotate(-10deg)}
+.find.blackout .tm{font-size:28px;line-height:1.1;padding:6px}
+.shine{--r:0%}
+.shine.on .night{animation:lightSpread 1s ease-out both}
+@keyframes lightsOut{from{opacity:0}}
+@keyframes lightSpread{from{transform:scale(1);opacity:.94}to{transform:scale(12);opacity:0}}
+.shine.on .night{transform-origin:50% 62%;--r:6%}
+@media(prefers-reduced-motion:reduce){.blackout .night,.shine.on .night{animation:none}.shine.on .night{opacity:0}}
