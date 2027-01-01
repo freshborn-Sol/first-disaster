@@ -24,7 +24,7 @@ const REST=[[[20,-60],[31,-70]],[[34,-103],[28,-66]],[[19,-56],[32,-72]],[[24,-7
 const maskAt=[26,-107];
 // p: {x,z,i,dir,act,mask,dist,wait,...}. act는 wait, go, call, stop
 // 손이 하는 일마다 걸리는 시간(ms)
-const SPAN={hold:950,tap:1900,eat:1900,tune:1700,turn:1700,reach:1250,sway:1900,wipe:1750,puff:1700,shout:1450,call:1000,don:1250,keep:1100,wrap:1150,stoop:1600,beam:1800,drops:1500,table:1300,aid:1700,cheer:1500,rest:900};
+const SPAN={hold:950,pour:1800,tap:1900,eat:1900,tune:1700,turn:1700,reach:1250,sway:1900,wipe:1750,puff:1700,shout:1450,call:1000,don:1250,keep:1100,wrap:1150,stoop:1600,beam:1800,drops:1500,table:1300,aid:1700,cheer:1500,rest:900};
 const POCKET=[-6,-62];
 const length=ps=>Math.max(...ps.map(p=>p.end||0));
 function plan(ps){ps.forEach((p,j)=>{const late=[0,130,60,190][j]||0;p.late=late;
@@ -40,13 +40,14 @@ const travel=(ps,t)=>{const a=Math.min(...ps.map(p=>p.from)),b=Math.max(...ps.ma
 function deed(p,q){const k=p.kind||'rest',[a,b]=REST[p.i],to=p.to||[45,-79],o={nh:a,fh:b,nod:0,tip:0,sink:0,put:1,turn:0,grip:null};
  const wave=(from,ms,n)=>q>from&&q<from+ms*n?Math.sin((q-from)/ms*Math.PI*2):0,bump=(from,ms)=>q>from&&q<from+ms?Math.sin((q-from)/ms*Math.PI):0;
  const fetch=(x,...rest)=>{o.grip=clamp((q-210)/130);return track([[0,...a],[210,...POCKET],[290,...POCKET],[680,...x],...rest],q)};
- if(['hold','tap','eat','tune','turn'].includes(k)){const m=[27,-103];
+ if(['hold','tap','eat','tune','turn','pour'].includes(k)){const m=[27,-103];
   o.nh=k==='eat'?fetch(to,[860,...to],[1080,...m],[1300,...m],[1560,...to]):fetch(to);
   if(k==='tap'){o.fh=track([[0,...b],[560,...b],[860,to[0]+5,to[1]+4]],q);o.fh=[o.fh[0]-2*Math.max(0,wave(900,260,3)),o.fh[1]+4*Math.max(0,wave(900,260,3))];o.nod=6*soft((q-420)/300)}
+  if(k==='pour'){o.fh=track([[0,...b],[560,...b],[860,to[0]+27,to[1]+37]],q);o.fh=[o.fh[0]+3*wave(900,300,3),o.fh[1]];o.nod=6*soft((q-420)/300)}
   if(k==='tune'){o.nod=5*soft((q-500)/300)+1.6*wave(800,400,2)}
   if(k==='turn'){o.fh=track([[0,...b],[560,...b],[820,to[0]+6,to[1]-8]],q);o.fh=[o.fh[0]+4*wave(840,280,3),o.fh[1]];o.nod=6*soft((q-420)/300);o.turn=7*wave(840,280,3)}
   if(k==='eat')o.nod=5*soft((q-420)/300)-3*bump(1040,420)}
- if(k==='reach'||k==='sway'){const w=k==='sway'?wave(560,400,3):0;if(p.item){o.nh=fetch(to,[880,to[0]-7,to[1]+3],[1120,...to])}else o.nh=track([[0,...a],[190,26,-64],[540,...to],[760,to[0]-8,to[1]+4],[1020,...to]],q);
+ if(k==='reach'||k==='sway'){if(p.glove)o.put=q>330?1:0;const w=k==='sway'?wave(560,400,3):0;if(p.item){o.nh=fetch(to,[880,to[0]-7,to[1]+3],[1120,...to])}else o.nh=track([[0,...a],[190,26,-64],[540,...to],[760,to[0]-8,to[1]+4],[1020,...to]],q);
   o.nh=[o.nh[0]+7*w,o.nh[1]+2*Math.abs(w)];o.tip=7*soft((q-180)/380)-3*bump(560,420)+3*w;if(k==='sway')o.fh=[mix(b[0],to[0]-9,soft(q/500))+7*w,mix(b[1],to[1]+13,soft(q/500))]}
  if(k==='wipe'){o.nh=p.item?fetch(to):track([[0,...a],[440,...to]],q);const w=wave(700,330,3);o.nh=[o.nh[0]+5*w,o.nh[1]-2*Math.abs(w)];o.nod=5*soft((q-250)/300)+1.5*w}
  if(k==='puff'){o.nh=fetch(to);o.tip=-3*bump(620,220)+5*bump(840,330)+5*bump(1250,330);o.nod=-3*(bump(840,330)+bump(1250,330))}
@@ -94,7 +95,7 @@ const shoe=(f,c='#fff',skin)=>`<g transform="translate(${pt(f)}) rotate(${r(f[2]
 // k: game.js가 준 그리기 도구와 사람의 생김새
 function figure(p,t,k){const q=state(p,t),{limb}=k,dir=p.act==='go'&&q.tau>=.5?-p.dir:p.dir,slip=-14*q.dip,hy=HIP+q.drop+p.bend*3;
  const shift=p.seat?12*clamp(q.sink/29):0,leg=(f,x,c)=>{x+=shift;const near=x-shift===5;const e=[f[0]+x,f[1]],j=joint([x,hy],e,LEG,1);const laced=p.shoes&&(p.kind!=='stoop'||q.put),sole=shoe([j.end[0]+(p.seat?4:0),j.end[1],f[2]],laced?p.shoes:'#fff',laced?'':p.foot),cloth=limb(`M${r(x)} ${r(hy)}L${pt(j.mid)}L${pt(j.end)}`,c,12);return p.seat?cloth+sole+(p.patch&&near?`<rect x="${r(j.end[0]-10)}" y="${r(j.end[1]-6)}" width="12" height="9" rx="2" fill="#fff" stroke="${INK}" stroke-width="3"/>`:''):sole+(p.patch&&near?`<rect x="${r(j.end[0]-10)}" y="${r(j.end[1]-6)}" width="12" height="9" rx="2" fill="#fff" stroke="${INK}" stroke-width="3"/>`:'')+cloth};
- const arm=(sx,sy,h,c,hand=1)=>{const j=joint([sx,sy],h,clamp(Math.hypot(h[0]-sx,h[1]-sy)/2+.5,ARM,27),-1);return limb(`M${sx} ${sy}L${pt(j.mid)}L${pt(j.end)}`,c,11)+(hand?`<circle cx="${r(j.end[0])}" cy="${r(j.end[1])}" r="7" fill="#f6c69c" stroke="${INK}" stroke-width="4.5"/>`:'')};
+ const skin=p.glove&&(q.grip===null||q.put)?p.glove:'#f6c69c',arm=(sx,sy,h,c,hand=1)=>{const j=joint([sx,sy],h,clamp(Math.hypot(h[0]-sx,h[1]-sy)/2+.5,ARM,27),-1);return limb(`M${sx} ${sy}L${pt(j.mid)}L${pt(j.end)}`,c,11)+(hand?`<circle cx="${r(j.end[0])}" cy="${r(j.end[1])}" r="${p.glove?8.5:7}" fill="${skin}" stroke="${INK}" stroke-width="4.5"/>`:'')};
  const L=`stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"`,own=p.act==='do'?(p.dist?p.dir*(q.s*p.z-p.dist):0):p.dist?(p.act==='go'?-1:1)*p.dir*(q.s*p.z-(p.act==='go'?0:p.dist)):0;
  const mask=p.mask&&q.on?k.cover(p.i,p.mask):'',held=q.held?(p.act==='call'?`<g transform="translate(${pt(q.held[0])}) rotate(-14)" opacity="${q.held[1]?1:0}"><rect x="-6" y="-26" width="17" height="40" rx="4" fill="#8fb4e8" ${L}/></g>`:`<g transform="translate(${pt(q.held[0])}) rotate(${r(-60*(1-q.held[1]))}) scale(${r(mix(.5,1,q.held[1]))}) translate(${-maskAt[0]-8} ${-maskAt[1]+3})">${k.cover(p.i,p.mask)}</g>`):'';
  const DO=p.act==='do',near=q.nh,sleeve=p.sleeve&&q.put>.5?p.sleeve:k.a,sleeve2=p.sleeve&&q.put>.5?p.sleeve:k.b;
