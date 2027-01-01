@@ -274,3 +274,4 @@ body[data-v=pack] .top h2{font-size:clamp(17px,5vw,25px)}
 .flight .spr{width:100%;height:100%}
 @media(prefers-reduced-motion:reduce){.flight{display:none}}
 #next small{display:block;font-weight:500;font-size:14px;line-height:1.35}
+.dock{grid-column:1/-1;position:sticky;bottom:0;z-index:2;padding:10px 20px calc(10px + env(safe-area-inset-bottom));background:var(--deep)}.dock .go{width:100%;margin:0}.days{padding:12px 20px 0;background:var(--pale,#fff8e3)}.days .alt{width:100%;margin:0}
