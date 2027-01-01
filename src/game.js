@@ -458,15 +458,55 @@ function fixes(){const o=[],L=[...S.log].sort((a,b)=>a[1]-b[1]),at=k=>L.find(l=>
  for(const k of [...Object.keys(I),...Object.keys(N)].filter(k=>!any(k)&&cnt(k)>=5).sort((a,b)=>cnt(b)-cnt(a)))add(k,NAME(k),'이번 재난에서는 쓸 일이 없었지만 AI 대부분이 권한 물건입니다.','AI 다수');
  return o}
 // 물을 더 넣을 자리가 없는 사람의 가방에서 먼저 뺄 만한 것: 이번에 꺼내지 않았고 AI도 적게 말한 무거운 물건
-function swap(){if(!fixes().some(x=>x.k==='water'))return[];const o=[];for(const m of mem()){let ov=kg(m.has.filter(k=>!(k in J)),6,m.f)-m.lim,c=0;for(const k of m.has.filter(k=>(k in I||k in N)&&!S.used.includes(k)&&W[k][1]>=.3&&!mine().includes(k)&&!['food','light','power','aid','helmet','smoke'].includes(k)).sort((a,b)=>cnt(a)-cnt(b)||W[b][1]-W[a][1])){if(ov<=0||c>4)break;o.push([m,k]);c++;ov-=W[k][1]}}return o}
+function swap(){if(!fixes().some(x=>x.k==='water'))return[];const o=[];for(const m of mem()){let ov=kg(m.has.filter(k=>!(k in J)),6,m.f)-m.lim,c=0;for(const k of m.has.filter(k=>(k in I||k in N)&&!S.used.includes(k)&&W[k][1]>=.3&&!mine().includes(k)&&!['food','light','power','aid','helmet','smoke','clothes'].includes(k)).sort((a,b)=>cnt(a)-cnt(b)||W[b][1]-W[a][1])){if(ov<=0||c>4)break;o.push([m,k]);c++;ov-=W[k][1]}}return o}
 // 집 점검에서 재난마다 더 살필 물건 (구청 안내 목록에는 없음)
 const NP={t:[],q:['shoes'],f:['smoke','shoes']}, PI={t:2,q:3,f:4};
 const junk=()=>allHas().filter(k=>k in J), uniq=a=>[...new Set(a)];
-function better(){const fx=fixes(),sw=swap();for(const m of mem())m.has=m.has.filter(k=>!(k in J)&&!sw.some(([x,y])=>x===m&&y===k));
- for(const {k} of fx)if(k==='food')mem().forEach(m=>{m.f=3;if(!m.has.includes('food'))m.has.push('food')});else if(k!=='water'&&k[0]!=='@')put1(k);
- pour(Math.max(sum('w'),fx.some(x=>x.k==='water')?6*S.n:0),true);
- S.said=[sw.length?`뺀 것: ${uniq(sw.map(x=>x[1])).map(NAME).join(', ')}.`:'',fx.some(x=>x.k[0]!=='@')?`넣은 것: ${fx.filter(x=>x.k[0]!=='@').map(x=>x.k==='water'?`물 모두 ${sum('w')}L`:x.t).join(', ')}.`:'',over().length?`${S.n>1?over().map(([,i])=>nm(i)).join(', ')+' 가방이':'가방이'} 멜 수 있는 무게를 넘었습니다. 더 뺄 것이 있는지 보세요.`:''].filter(Boolean).join(' ')||'무엇을 바꿔 볼지 골라 보세요.';
- S.better=fx.length||sw.length?1:3;S.cur=0;S.room=0;show('pack')}
+function better(){
+ const fx=fixes(),added=[],left=[];
+ S.undo=null;
+ if(over().length){
+  S.said=over().map(([m,i])=>{
+   const candidate=m.has.filter(k=>!mine().includes(k)&&!['food','light','aid','clothes','helmet'].includes(k))
+    .sort((a,b)=>Number(b in J)-Number(a in J)||W[b][1]-W[a][1])[0];
+   return `${i?nm(i)+'의':'내'} 가방은 ${won(wt(m)-m.lim)}kg 초과입니다. ${candidate?NAME(candidate)+'부터 나눠 들 수 있는지 확인하세요.':'무거운 짐을 나눠 들 수 있는지 확인하세요.'}`
+  }).join(' ')+' 가방은 그대로 두었습니다.';
+  S.better=3;
+ }else{
+  // 원래 짐은 그대로 두고 개인별 남은 무게 안에서만 채운다.
+  const priorities=['food','water',...mine(),'light','aid','radio','power','blanket','raincoat','helmet'];
+  const rank=k=>priorities.includes(k)?priorities.indexOf(k):priorities.length;
+  for(const {k} of fx.sort((a,b)=>rank(a.k)-rank(b.k))){
+   if(k.startsWith('@'))continue;
+   if(k==='tent'){left.push('텐트(직접 선택)');continue}
+   if(k==='water'){
+    const goal=6*S.n,before=sum('w');
+    while(sum('w')<goal){const m=roomiest(m=>free(m)>=1);if(!m)break;m.w++}
+    if(sum('w')>before)added.push('물 '+(sum('w')-before)+'L');
+    if(sum('w')<goal)left.push('물 '+(goal-sum('w'))+'L');
+    continue
+   }
+   const candidates=EACH.has(k)?mem():[roomiest(m=>!m.has.includes(k))];
+   let changed=false,missing=0;
+   for(const m of candidates){
+    if(!m)continue;
+    if(k==='food'){
+     const old=m.f;
+     while(m.f<3&&free(m)>=.5){if(!m.has.includes(k))m.has.push(k);m.f++}
+     if(old<m.f)changed=true;
+     if(m.f<3)missing++;
+    }else if(!m.has.includes(k)){
+     if(won(free(m))>=W[k][1]){m.has.push(k);changed=true}else missing++;
+    }
+   }
+   if(changed)added.push(NAME(k));
+   if(missing)left.push(NAME(k)+(S.n>1&&EACH.has(k)?' '+missing+'명분':''));
+  }
+  S.said=[added.length?'추가한 것: '+added.join(', ')+'.':'기존 가방을 유지했습니다.',left.length?'남은 것: '+left.join(', ')+'.':''].join(' ');
+  S.better=added.length?1:3;
+ }
+ S.cur=0;S.room=0;show('pack')
+}
 function official(){const all=6*S.n;packAll([...Object.keys(I),...mine()],3,all);const w=sum('w');S.said=`구청 안내에 있는 물건을 모두 담았습니다. ${w<all?`멜 수 있는 무게에 맞추니 물은 ${w}L만 들어갔습니다. ${S.n>1?S.n+'명이 ':''}사흘 마실 물은 ${all}L입니다. 무엇을 뺄지 골라 보세요.`:`${S.n>1?S.n+'명이 ':''}사흘 마실 물 ${w}L도 들어갔습니다.`}`;keep()}
 // 가장 오래 버틴 AI의 답대로 가방을 싼다. 순서: 버틴 시간, 남은 체력, 남은 물
 const bestAI=(AI=runAI())=>B.map((b,i)=>[b,AI[i]]).sort((a,b)=>score({out:b[1].out,body:b[1].m.body})-score({out:a[1].out,body:a[1].m.body})||b[1].m.water-a[1].m.water)[0][0];
@@ -591,13 +631,13 @@ ${oneBox(now)}<div class="who">${S.fh?`<p role="status"><b>${S.fh}</b></p>`:''}$
 ${fact()}<div class="in pale">${f3.length?`<h2>${who}, 이것도 보완하세요</h2>`:''}
 ${f3.length?`<ol class="fix">${f3.map(x=>`<li>${spr(x.k.replace('@',''))}<div><h3>${x.t}</h3><p>${x.why}</p></div></li>`).join('')}</ol>`:''}
 <details id="o-todo"><summary>가족에게 찾기 임무 보내고 다음 연습 정하기</summary><div class="fold">${todo(slow?.[0]||S.finds[0]?.[0]||(any('light')?'light':'aid'))}</div></details>
-<h2>다시 해 보기</h2><div class="three"><button class="go" data-a="better">보완한 가방으로 다시 해 보기<small>${fx.length||j.length||sw.length?'위에서 알려 드린 대로 넣고 뺀 가방':'지금 가방에서 직접 바꿔 보기'}</small></button>
+<h2>다시 해 보기</h2><div class="three"><button class="go" data-a="better">보완한 가방으로 다시 해 보기<small>${fx.length||j.length||sw.length?'원래 짐을 두고 여유 무게만큼 채우기':'지금 가방에서 직접 바꿔 보기'}</small></button>
 <button class="go sea" data-a="aibag">${top6.ai} 가방으로 다시 해 보기<small>가장 오래 버틴 AI (${fate(bx)}${bx.out===null?`, 체력 ${bx.m.body}`:''})</small></button>
 <button class="alt" data-a="home">우리 집 가방 싸 보기<small>집에 실제로 있는 물건으로</small></button></div>
 <details><summary>더할 것과 뺄 것 자세히 보기</summary><div class="fold">
 ${f4.length?`<p><b>그 밖에 있으면 좋은 것:</b> ${f4.map(x=>x.t).join(', ')}</p>`:''}
 ${j.map(k=>`<p><b>${NAME(k)} (${W[k][1]}kg)은 빼세요.</b> ${J[k][2]}</p>`).join('')}
-${sw.length?`<p><b>물을 더 넣으려면 이것부터 빼세요:</b> ${uniq(sw.map(x=>x[1])).map(k=>`${NAME(k)}(${W[k][1]}kg)`).join(', ')}. 이번 재난에서 쓰지 않았고, 권한 AI도 적은 편입니다. 버리지 말고 집에 두세요.</p>`:''}
+${sw.length?`<p><b>물을 더 담을 때 나눠 들 후보:</b> ${uniq(sw.map(x=>x[1])).map(k=>`${NAME(k)}(${W[k][1]}kg)`).join(', ')}. 이번 재난에서 쓰지 않았고, 권한 AI도 적은 편입니다. 버리지 말고 집에 두세요.</p>`:''}
 ${hv.length?`<p>${hv.map(([m,i])=>`${S.n>1?nm(i)+'의 가방':'가방'} ${wt(m)}kg`).join(', ')}: 멜 수 있는 무게를 넘어서, 걸을 때마다 체력이 줄었습니다.</p>`:''}
 ${idle.length?`<p class="note">이번에 쓰지 않은 것: ${idle.map(NAME).join(', ')}. 다른 재난에서는 필요할 수 있으니 바로 빼지는 마세요.</p>`:''}
 ${fx.map(x=>names(x.k)).join('')}</div></details>
