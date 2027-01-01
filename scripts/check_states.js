@@ -16,5 +16,6 @@ const WANT=[['slow','AI의 답을 받고 있습니다',4000],['timeout','AI의 �
   if(!ok||!none)bad++;console.log(ok&&none?'통과':'실패','정상일 때는 안내가 뜨지 않음');
   await b.close();
   if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,`## 느린 응답, 빈 결과, 오류 안내\n\n| 화면의 안내 | 결과 |\n|---|---|\n${out.join('\n')}\n`);
+  if(process.env.GITHUB_ACTIONS)console.log(`::${bad?'error':'notice'} title=자료를 못 받을 때의 안내 ${bad?'실패':'통과'}::느린 응답, 10초 초과, 빈 결과, 오류 화면을 열어 확인`);
   process.exitCode=bad?1:0;
 })();

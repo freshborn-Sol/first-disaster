@@ -27,5 +27,7 @@ const W=[[320,568],[360,640],[375,667],[390,664],[412,732],[430,740]], U=process
   // 가로 넘침이 있거나, 버튼이 44px보다 작거나, 글씨가 13px보다 작으면 실패로 끝낸다 (GitHub Actions가 자동으로 확인)
   const bad=rows.flatMap(r=>r.R.filter(x=>x.over>0||x.min<44||x.font<13));
   if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,`## 휴대폰 폭별로 잰 결과: ${bad.length?`기준에 못 미친 화면 ${bad.length}개`:'모두 통과'}\n\n기준: 가로 넘침 0px, 버튼 44px 이상, 글씨 13px 이상\n\n${t}\n`);
+  // 실행 화면의 알림(Annotations)은 로그인하지 않아도 보인다
+  if(process.env.GITHUB_ACTIONS)for(const r of rows){const ok=!r.R.some(x=>bad.includes(x));console.log(`::${ok?'notice':'error'} title=휴대폰 ${r.w}x${r.h} ${ok?'통과':'실패'}::화면 ${r.R.length}개, 가로 넘침 ${Math.max(...r.R.map(x=>x.over))}px, 가장 작은 버튼 ${Math.min(...r.R.map(x=>x.min))}px, 가장 작은 글씨 ${Math.min(...r.R.map(x=>x.font))}px, 시작 버튼 아래 끝 ${r.go}px`)}
   process.exitCode=bad.length?1:0;
 })();

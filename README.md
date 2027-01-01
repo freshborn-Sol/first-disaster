@@ -44,7 +44,7 @@ python3 scripts/fetch_genrank.py
 
 [![화면과 규칙 확인](https://github.com/freshborn-Sol/first-disaster/actions/workflows/check.yml/badge.svg)](https://github.com/freshborn-Sol/first-disaster/actions/workflows/check.yml)
 
-코드를 올릴 때마다 GitHub가 휴대폰 여섯 크기(폭 320~430px)에서 첫 화면부터 끝 화면까지 여덟 화면을 열어 잽니다. 가로 넘침이 있거나, 버튼이 44px보다 작거나, 글씨가 13px보다 작으면 실패로 표시합니다. 실행 기록을 누르면 표를 볼 수 있습니다. 실제 휴대폰이 아니라 브라우저의 휴대폰 보기로 잰 값입니다. [재는 코드](scripts/measure_phone.js), [휴대폰 배치](src/phone.css), [최근 표](docs/phone-check.md)
+코드를 올릴 때마다 GitHub가 휴대폰 여섯 크기(폭 320~430px)에서 첫 화면부터 끝 화면까지 여덟 화면을 열어 잽니다. 가로 넘침이 있거나, 버튼이 44px보다 작거나, 글씨가 13px보다 작으면 실패로 표시합니다. 실행 기록을 열면 아래 Annotations에 크기마다 잰 값이 나옵니다. 실제 휴대폰이 아니라 브라우저의 휴대폰 보기로 잰 값입니다. [재는 코드](scripts/measure_phone.js), [휴대폰 배치](src/phone.css), [최근 표](docs/phone-check.md)
 
 | 태블릿 (820px) | 컴퓨터 (1366px) |
 |---|---|
