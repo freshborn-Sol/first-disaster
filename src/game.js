@@ -221,7 +221,7 @@ const torch=i=>`<g data-gear="light" data-owner="${i}" transform="translate(54 -
  <path class="no" d="M21-6L355-99V87L21 6Z" fill="#fff1a1" opacity=".68"/>
  <path d="M-9-6H10L14-11H26V11H14L10 6H-9Z" fill="#ff6137" stroke="#14110f" stroke-width="4"/>
  <path d="M22-8V8" stroke="#fff9c0" stroke-width="6"/></g>`;
-const kid=(x,y,c,k=1,lean=0,o={})=>{const {a='#ffd93b',b='#e0a312',s=.92,hair=0,hot=0}=o,joy=S.v==='end'&&S.out===null||S.v==='shine'&&S.fs?.on,calm=S.v==='who'||S.v==='pack',L=`stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"`;
+const kid=(x,y,c,k=1,lean=0,o={})=>{const {a='#ffd93b',b='#e0a312',s=.92,hair=0,hot=0}=o,joy=S.v==='end'&&S.out===null||S.v==='shine'&&S.fs?.on,calm=S.v==='who'||S.v==='pack'||S.v==='end',L=`stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"`;
  // 발끝은 같은 좌표에 두고 골반과 무릎만 내린다.
  const bend=Math.max(0,Math.min(1,lean/17)),hip=9*bend;
  const leg=n=>`<g class="leg${n}"><g transform="translate(${n?6:-2} -44)">${limb(n?`M0 ${hip}L${8+9*bend} 24L5 40`:`M0 ${hip}L${-4+12*bend} 23L-13 40`,'#23335f',12)}<path d="${n?'M-2 38h15q8 0 8 9H-3z':'M-20 38h15q8 0 8 9h-24z'}" fill="#fff" ${L}/></g></g>`;
@@ -432,7 +432,7 @@ async function send(text,url=''){if(navigator.share)try{await navigator.share(ur
  const all=url?text+'\n'+url:text;try{await navigator.clipboard.writeText(all);return '복사했습니다. 가족 대화방에 붙여 넣으세요.'}catch{return `이 글을 복사해 보내 주세요: ${all}`}}
 const task=(k,i)=>send(`[재난 훈련] ${nm(i)}, 진짜 ${jo(NAME(k),'을','를')} 찾아오세요. 뛰지 말고 천천히 찾아보세요.`,`${SITE}#find=${k}&who=${i}`);
 const holder=k=>{const i=mem().findIndex(m=>m.has.includes(k));return i>0?i:1};
-function found(ok){const {k,back}=S.fs,s=ok?spent():null,was=rec(k).filter(x=>x.s).at(-1);H.rec[k]=[...rec(k),{s,d:new Date().toLocaleDateString('sv')}].slice(-5);H.nx=day(30);if(ok&&k in I&&!H.have.includes(k))H.have.push(k);put('jaenan-home',H);
+function found(ok){if(S.fs.training)put(trainingSlot,null);const {k,back}=S.fs,s=ok?spent():null,was=rec(k).filter(x=>x.s).at(-1);H.rec[k]=[...rec(k),{s,d:new Date().toLocaleDateString('sv')}].slice(-5);H.nx=day(30);if(ok&&k in I&&!H.have.includes(k))H.have.push(k);put('jaenan-home',H);
  const cmp=ok&&was?s<was.s?` 지난번보다 ${took(was.s-s)} 빨라졌습니다.`:s>was.s?` 지난번에는 ${took(was.s)} 걸렸습니다.`:'':'';
  if(back==='ev'){let e='';if(!ok){S.lost.push(k);e=' 이번 판에서는 쓸 수 없습니다.'}else{S.m.body+=1;e=' 체력 +1칸.'}check(S.m,S.h,S.log);S.finds.push([k,s]);S.q=null;S.fr=(ok?`우리 집 ${jo(NAME(k),'을','를')} ${took(s)} 만에 찾았습니다.${cmp}`:`${jo(NAME(k),'을','를')} 찾지 못했습니다.`)+e}
  else if(back==='mission')S.ms.s=s,S.ms.done=1;
@@ -561,20 +561,29 @@ const advice={
 function worst(){
  return S.losses.reduce((a,b)=>!a||b.loss>a.loss||b.loss===a.loss&&(b.bad||!a.bad)?b:a,null)
 }
+function nextAction(x){
+ if(x.bad)return advice[S.dz][x.e];
+ const tips={
+  t:['태풍 전에 물과 배터리 준비하기','창문에서 떨어져 있기','손전등 준비하기','우비를 챙기고 높은 길로 돌아가기','신분증 사본 챙기기','은박 담요 챙기기','상처를 보호할 구급상자 챙기기','비상용 현금 챙기기','식사 전 손 씻기','공식 안내 확인하기'],
+  q:['탁자 아래에서 몸 보호하기','머리를 보호하고 계단으로 대피하기','먼지를 피해 안전한 곳 찾기','호루라기로 위치 알리기','담요로 체온 유지하기','대피소에서 따개 빌리기','귀가 안내 기다리기','임시 화장실 위치 확인하기','가족에게 문자 남기기','공식 안내 확인하기'],
+  f:['안전한 대피로 확인하기','지체 없이 대피하기','연기가 없는 길로 돌아가기','걷기 편한 신발 준비하기','눈을 비비지 않기','증상을 의료진에게 알리기','손전등 챙기기','은박 담요 준비하기','물을 받을 용기 챙기기','공식 안내 확인하기']
+ };
+ return tips[S.dz][x.e]
+}
 function lesson(){
  const x=worst();
- if(!x?.bad)return null;
- return {k:'@route',t:advice[S.dz][x.e],why:'가족과 함께 이 상황에서 할 행동을 정해 보세요.',icon:'radio'}
+ if(!x||(!x.bad&&S.ending!=='choice'))return null;
+ return {k:'@route',t:nextAction(x),why:'가족과 함께 이 상황에서 할 행동을 정해 보세요.',icon:'radio'}
 }
 function cause(){
  const x=worst();
  const end=S.out!==null&&S.ending!=='choice'?S.ending+' 부족으로 체력이 다했습니다. ':'';
  if(!x)return end?`<p class="cause">${end}</p>`:'';
- const tip=x.bad?advice[S.dz][x.e]:'짐의 무게와 빠진 준비물 확인하기';
+ const tip=nextAction(x);
  return `<p class="cause">${end}${x.h}시간째 ‘${x.t}’에서 체력 −${x.loss}칸 · 다음에는 ${tip}</p>`
 }
 const furnitureTask=()=>S.furniture?{k:'@secure',icon:'helmet',t:'가구 고정하기',why:'가족과 함께 벽과 가구에 맞는 고정 방법을 확인하세요. 직접 밀지 말고 필요하면 전문가에게 맡기세요.'}:null;
-const nowDo=()=>[S.secureFirst&&furnitureTask(),S.out!==null&&lesson(),furnitureTask(),lesson()].find(x=>x&&!S.handled.includes(x.k))||fixes().find(x=>!H.did.includes(x.k))||{k:'@light',t:'손전등 자리 정하기',why:'이번 재난에서 더 챙길 것은 없습니다. 이제 온 가족이 어두울 때도 손전등을 찾을 수 있게 자리를 정하세요.',last:1};
+const nowDo=()=>[S.secureFirst&&furnitureTask(),S.out!==null&&lesson(),furnitureTask(),lesson()].find(x=>x&&!S.handled.includes(x.k))||fixes().find(x=>x.k!=='tent'&&!H.did.includes(x.k))||{k:'@light',t:'손전등 자리 정하기',why:'온 가족이 어두울 때도 손전등을 찾을 수 있게 자리를 정하세요.',last:1};
 const oneT=x=>x.k[0]==='@'?x.t:`${x.t.replace(/ \(.*\)$/,'')} 챙기기`;
 const oneBox=x=>{const k=x.k.replace('@',''),n=x.k[0]==='@'?0:cnt(k);return `<section class="one" aria-labelledby="one"><p>오늘 할 일</p>${spr(x.icon||k)}<h2 id="one">${oneT(x)}</h2><p>${x.why}${x.k==='@secure'?` 일본 지진 부상자의 <a href="${TFD}">약 30~50%</a>는 가구가 넘어지거나 떨어지거나 움직여 다쳤습니다. <a href="https://www.tfd.metro.tokyo.lg.jp/content/000010484.pdf">도쿄소방청 가구 고정 안내</a>`:''}${n?` AI 6곳 중 ${n}곳이 권했습니다. <a href="${Q}">${WEEK} 주 원문</a>`:''}</p><button class="go" data-a="ask">가족에게 보내기</button><button class="alt" data-a="later">내일 달력에 넣기</button>${x.last?'':'<button class="lnk" data-a="did">확인했어요. 다음 할 일 보기</button>'}<p id="onem" role="status">${S.om||''}</p></section>`};
 const todo=(k,n=1)=>{if(k&&TASK.includes(k))H.ms[n]=k;return `<div class="todo"><div class="send"><label for="ms${n}">${S.n>1||H.n>1?nm(n):'가족'}</label><select id="ms${n}" data-m="${n}">${TASK.map(x=>`<option value="${x}" ${x===H.ms[n]?'selected':''}>${NAME(x)}</option>`).join('')}</select><button data-a="task" data-k="${n}">찾기 임무 보내기</button></div>${S.hm?`<p role="status"><b>${S.hm}</b></p>`:''}<div class="send plan"><label for="nx">다음 연습</label><input type="date" id="nx" min="${today()}" value="${H.nx>today()?H.nx:day(30)}"><button data-a="plan">달력에 넣기</button></div><p id="plm" role="status" class="note"></p></div>`};
@@ -584,6 +593,7 @@ const twist=()=>`<section class="in twist"><h2>실제 재난을 보면 더 챙�
 // 첫 화면의 숫자를 AI마다 어떤 말에서 셌는지 보여 준다. 매주 새 답에서 다시 뽑는다
 const proof=()=>`<details class="proof" id="o-proof"><summary>AI마다 뭐라고 했을까요?</summary><ul>${B.map(b=>`<li><b>${b.ai}</b><span>${b.lampq?`"${b.lampq}"`:'조명을 말하지 않음'}</span><small>찾는 연습 ${b.drill?'권함':'없음'}</small></li>`).join('')}</ul><p class="note">「${BQ.text}」의 답에서 뽑은 말입니다. 챙길 물건을 물었으니 연습 이야기는 빠질 수 있습니다. 다른 방재용품 질문까지 모두 <span data-n="all">${D0.answers}편</span>을 봐도 찾는 연습을 권한 답은 <span data-n="said">${D0.said}편</span>이었습니다. 원문: ${D0.qs.slice(1).map((q,i)=>`<a href="${GQ+q}">${['방연 마스크','소화기','화재 감지기'][i]}</a>`).join(', ')}</p></details>`;
 let previousGame;
+const trainingSlot='jaenan-v2-training';
 const slot=common=>'jaenan-play-v2-'+(common?'shared':'own');
 const blank=JSON.stringify(S);
 function saved(common){
@@ -591,14 +601,23 @@ function saved(common){
  return x?.ver===S.ver&&x.mem?.length===4&&['pack','pick','ev','find','shine'].includes(x.v)?x:null
 }
 function checkpoint(){
+ if(S.fs?.training&&['find','shine'].includes(S.v))put(trainingSlot,S.fs);
  const key=slot(!!previousGame);
  if(S.v==='end'){put(key,null);return}
  if(['pack','pick','ev'].includes(S.v)||(['shine','find'].includes(S.v)&&S.fs?.back==='ev'))put(key,S)
 }
 function resumeLinks(){
- return [false,true].map(c=>saved(c)?`<button class="alt" data-a="resume" data-k="${+c}">${c?'공통 준비물':'내 가방'} 이어서 하기</button>`:'').join('')
+ const drill=get(trainingSlot,null)?'<button class="alt" data-a="resume" data-k="light">정전 훈련 이어서 하기</button>':'';
+ return drill+[false,true].map(c=>saved(c)?`<button class="alt" data-a="resume" data-k="${+c}">${c?'공통 준비물':'내 가방'} 이어서 하기</button>`:'').join('')
 }
 function resume(d){
+ if(d.k==='light'){
+  const f=get(trainingSlot,null);
+  if(!f?.training)return;
+  S.fs=f;
+  if(f.on)return found(true);
+  delete f.t1;show('find');return
+ }
  const common=d.k==='1',snap=saved(common);
  if(!snap)return;
  previousGame=common?JSON.parse(blank):null;
@@ -748,7 +767,7 @@ const A={resume,secure(){S.secureFirst=true;keep()},
  },retryCam(){camOn()},common:openCommon,
  dim(){show('dim');camOn()},
  manual(){S.fs.manual=S.fs.denied||S.v==='prep'||!navigator.mediaDevices?.getUserMedia;blackout()},
- stop(){camOff();S.fs=null;show('intro')},
+ stop(){camOff();put(trainingSlot,null);S.fs=null;show('intro')},
  intro(){if(previousGame){S=previousGame;previousGame=null}S.hm='';if(S.ms){S.ms=null;history.replaceState(null,'',location.pathname+location.search)}show('intro')},home(){if(S.runs.length){H.dz=S.dz;H.n=S.n}S.fh='';show('home')},who(){S.better=0;show('who')},pack(){S.room=0;S.said='';show('pack')},pick(){S.said='';show('pick')},again(){start(S.dz)},
  homego(){S.n=H.n;S.cur=0;S.room=0;packAll(ksOf().filter(k=>H.have.includes(k)),H.f,H.w,true);S.better=2;const left=H.w-sum('w');S.said=`우리 집에 있는 것으로 쌌습니다. 물 ${sum('w')}L, 먹을 것 한 사람당 ${H.f}일치입니다.${left>0?` 물 ${left}L는 무거워 집에 두고 나갑니다.`:''}${S.n>1?' 옷이나 우비처럼 각자 필요한 것은 사람 수만큼 있다고 보았습니다. 없으면 빼 주세요.':''}`;show('pack')},
  better,aibag,official,undoOfficial,next,find(){S.fmsg='';find(S.q,'ev')},async relay(){const k=S.q,i=holder(k),m=await task(k,i);if(m&&S.q===k&&S.v==='ev'){S.fmsg=m;find(k,'ev',i)}},async task(d){const m=await task(H.ms[d.k],+d.k);if(m){S.hm=m;keep()}},mgo(){S.fmsg='';find(S.ms.k,'mission')},async mback(){const {k,i,s}=S.ms;S.ms.msg=await send(`[재난 훈련] ${jo(nm(i),'은','는')} ${jo(NAME(k),'을','를')} ${s?took(s)+' 만에 찾았습니다.':'찾지 못했습니다.'}`);keep()},
