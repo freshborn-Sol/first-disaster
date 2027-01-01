@@ -128,7 +128,7 @@ function earthquake(a,b,fx){
  case 'stairs':return stairBG+g(579,114,1.13,arrow,21);
  case 'lift':return rect(0,0,760,400,'#646885')+rect(49,6,481,378,'#b6bfd1')+rect(70,31,439,333,dark)+g(584,59,1,rect(0,0,115,245,'#cad4df',9)+repeat(4,i=>dot(55,41+54*i,16,i===1?red:dark))+g(56,96,1.29,warning));
  case 'dust':return park(a)+dust+path('M0 122Q70 93 142 134T282 128T445 119T599 105T780 116','none',24,'#ffecd199');
- case 'block':return outdoors(a)+rect(493,0,267,285,'#ae725a')+repeat(6,i=>path('M493 '+45*i+'h266m-119 0v45'))+g(498,213,1,rect(0,0,104,59,'#b57955'),-17)+g(533,255,.91,barrier);
+ case 'block':return outdoors(a)+dust+rect(493,0,267,285,'#ae725a')+repeat(6,i=>path('M493 '+45*i+'h266m-119 0v45'))+g(498,213,1,rect(0,0,104,59,'#b57955'),-17)+g(533,255,.91,barrier);
  case 'detour':return outdoors(a)+path('M0 305L613 185H730L436 400H0Z','#837e80')+g(506,131,1.5,arrow,-21);
  case 'camp':return park(a,true)+repeat(7,i=>dot(202+i*62,34+(i%3)*31,3,white))+g(490,256,.83,mat);
  case 'cans':return park(a)+g(510,251,1,table)+g(593,120,1.11,can)+(fx==='opened'?g(597,125,1,path('M0 0L64-65L111-49L53 3Z','#ddd9c6')):'');
@@ -170,7 +170,7 @@ function fire(a,b,fx){
  case 'lane':return village+path('M0 362L639 161H744L395 400H0Z','#ded1a0')+g(532,119,1.43,arrow,-20);
  case 'roof':return village+g(480,145,1,house())+path('M382 212Q478 0 583 73','none',12,light)+g(611,88,.94,drop);
  case 'fields':return field+path('M0 379L406 235L540 132L570 152L475 239L760 293L753 350L403 279L115 400H0Z','#eec890')+g(544,135,1,arrow,-41)+g(591,233,1,arrow,18);
- case 'ridge':return village+path('M0 347L760 163V400H0Z','#674a40')+g(557,101,1.34,flame)+g(483,93,.89,marks);
+ case 'ridge':return village+g(571,14,.46,a.plume(0,0,1,'#554854'))+path('M0 347L760 163V400H0Z','#674a40')+g(557,101,1.34,flame)+g(483,93,.89,marks);
  case 'paddy':return field+path('M0 300L721 237L760 265L0 390Z','#efd6a2')+g(533,130,1.5,arrow);
  case 'ash':return hall('day')+g(501,245,.82,seat)+g(556,142,1.51,P.water)+cloudAsh;
  case 'basin':return hall('day')+path('M453 214H740Q718 317 603 320Q469 320 453 214Z',light)+g(577,53,1.54,P.water,53)+g(529,165,1,drop);
@@ -220,6 +220,21 @@ function armFor(a,key,pose,fx){
  }
 }
 const upright=['walk','back','run'];
+// 새로고침과 재시도 모두 원래 선택 기록으로 재구성한다. 장소가 달라지면 벗는다.
+function continued(S,b,owns,i){
+ const index=S.e-1,prev=S.picks[index];
+ if(index<0||prev==null)return '';
+ const source=shots[S.dz][index];
+ let key=source?.[prev+1]?.split(' ')[2];
+ if(S.dz==='f'&&index===2){
+  key=prev===4?['mask','smoke'].find(k=>owns(i,k)):['smoke','mask'][prev]
+ }
+ if(!key||!owns(i,key))return '';
+ if(['mask','smoke'].includes(key)&&['fields','paddy','ridge','block','dust'].includes(b))return key;
+ if(key==='raincoat'&&['hill','flood','tunnel','outside'].includes(b))return key;
+ if(key==='blanket'&&['court','camp','empty'].includes(b))return key;
+ return ''
+}
 function cast(a,b,pose,prop,fx){
  const {S,choice,one,P}=a;
  const ids=S.mem.slice(0,S.n).map((_,i)=>i).filter(i=>i!==S.away);
@@ -231,11 +246,12 @@ function cast(a,b,pose,prop,fx){
  const row=order.map((i,j)=>{
   const active=required?owns(i,required):i===hero;
   const item=active&&prop!=='-'?prop:'';
-  const key=['raincoat','blanket','helmet','light'].includes(item)?item:'';
+  const prior=continued(S,b,owns,i);
+  const key=['raincoat','blanket','helmet','light'].includes(item)?item:prior;
   const sit=pose==='sit'||pose==='lie',lying=pose==='lie',walk=upright.includes(pose);
   const r={walk,gear:key,rest:sit,sit:sit&&!lying,lying,call:pose==='call'&&active};
-  if(['mask','smoke'].includes(item))r.mask=item;
-  if(item==='clothes'&&fx!=='sock')r.extra=path('M-15-96L2-100L11-86L25-97L32-38H-16Z','#4699e1',4)+path('M10-85V-39M-12-54H28','none',3,white);
+  r.mask=['mask','smoke'].includes(item)?item:prior==='mask'||prior==='smoke'?prior:'';
+  if(item==='clothes'&&fx!=='sock')r.coat=path('M-15-96L2-100L11-86L25-97L32-38H-16Z','#4699e1',4)+path('M10-85V-39M-12-54H28','none',3,white);
   if(fx==='sock'&&active)r.sock=light;
   
   
