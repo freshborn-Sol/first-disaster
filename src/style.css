@@ -138,7 +138,7 @@ main:has(#veil){padding-bottom:84px}
  .first .go,.first .alt{max-width:none}.gap{display:block}
  body[data-v=pack] .rooms,body[data-v=pack] .room{grid-column:1}body[data-v=pack] .room{align-self:start}body[data-v=pack] .in{grid-column:2;grid-row:3/7}
  body[data-v=ev] main>.pic,body[data-v=ev] .g4{grid-column:1}body[data-v=ev] main>.in{grid-column:2;grid-row:3/7}body[data-v=ev] .ch{grid-template-columns:1fr}
- body[data-v=end] main>.pic,body[data-v=end] .in.dark,body[data-v=end] main>.in:not(.pale),body[data-v=end] main>.who,body[data-v=end] main>.fact{grid-column:1}body[data-v=end] main>.pale{grid-column:2;grid-row:1/7}
+ body[data-v=end] main>.pic,body[data-v=end] .in.dark,body[data-v=end] main>.in:not(.pale),body[data-v=end] main>.who,body[data-v=end] main>.one,body[data-v=end] main>.fact{grid-column:1}body[data-v=end] main>.pale{grid-column:2;grid-row:1/9}
  .three{grid-template-columns:1fr}
  body[data-v=who] main,body[data-v=pick] main,body[data-v=home] main,body[data-v=done] main{max-width:920px}
 }
@@ -221,3 +221,9 @@ summary small{display:block;font-weight:400;font-size:14px;color:var(--soft);pad
 .first button small{display:block;font-weight:500;font-size:14px;line-height:1.35}
 .proof{border:0;padding:0;margin:0}.proof ul{list-style:none;margin:0;padding:0}.proof li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin:0;padding:9px 0;border-top:2px solid #cfc3a0}.proof li span{grid-column:1/-1;font-size:15px}.proof li small{font-size:14px;color:var(--soft);grid-row:1;grid-column:2}
 @media(min-width:700px) and (max-width:1039px){.cover .pic{width:100%;height:min(50vh,560px);aspect-ratio:auto}}
+/* 끝 화면 맨 위의 오늘 할 일 하나 */
+.one{background:#ffd93b;color:var(--ink);border-block:5px solid var(--ink);padding:20px;display:grid;grid-template-columns:1fr auto;gap:10px 14px;align-items:center}
+.one>*{grid-column:1/-1}.one>p:first-child{grid-column:1;grid-row:1;font-weight:700;margin:0}.one .spr{grid-column:2;grid-row:1/3;width:76px;height:76px}.one h2{grid-column:1;grid-row:2;font-size:clamp(32px,9vw,46px)}.one p{margin:0}.one #onem{font-weight:700}.one #onem:empty{display:none}
+.one .lnk{background:none;border:0;color:var(--ink);text-decoration:underline;font:inherit;padding:10px 0;justify-self:start}
+/* 자료를 받지 못했을 때 */
+.fail h2{font-size:28px}.fail p{margin:0}.fail .note{color:#14110f}.fail a{color:var(--ink)}.failed .first button,.failed .first .note{display:none}

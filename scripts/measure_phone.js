@@ -24,4 +24,8 @@ const W=[[320,568],[360,640],[375,667],[390,664],[412,732],[430,740]], U=process
   fs.writeFileSync(path.join(__dirname,'..','docs','phone-check.md'),`# 휴대폰 폭별로 잰 결과\n\n\`scripts/measure_phone.js\`가 Chromium의 휴대폰 보기로 첫 화면, 찾기, 찾은 뒤, 가족 고르기, 가방 싸기, 재난 고르기, 장면, 끝 화면을 차례로 열어 잰 값입니다. 버튼은 가로와 세로 가운데 짧은 쪽이고, 글 속 링크는 넣지 않았습니다. 실제 휴대폰에서 잰 값은 아닙니다.\n\n${t}\n`);
   console.log(t);for(const r of rows)console.log(r.w,r.R.filter(x=>x.over>0||x.min<44||x.font<13).map(x=>`${x.name} ${x.over} ${x.min} ${x.what} ${x.font}`).join(' / '));
   await b.close();
+  // 가로 넘침이 있거나, 버튼이 44px보다 작거나, 글씨가 13px보다 작으면 실패로 끝낸다 (GitHub Actions가 자동으로 확인)
+  const bad=rows.flatMap(r=>r.R.filter(x=>x.over>0||x.min<44||x.font<13));
+  if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,`## 휴대폰 폭별로 잰 결과: ${bad.length?`기준에 못 미친 화면 ${bad.length}개`:'모두 통과'}\n\n기준: 가로 넘침 0px, 버튼 44px 이상, 글씨 13px 이상\n\n${t}\n`);
+  process.exitCode=bad.length?1:0;
 })();

@@ -128,7 +128,7 @@ def page(path, title, desc, body, up, js=""):
 PAGES = []
 shutil.rmtree(DIST, ignore_errors=True)
 DIST.mkdir()
-for f in ("style.css", "phone.css", "game.js", "og.png", "icon.svg"):
+for f in ("style.css", "phone.css", "load.js", "game.js", "og.png", "icon.svg"):
     shutil.copy(ROOT / "src" / f, DIST / f)
 shutil.copytree(ROOT / "src" / "og", DIST / "og")
 (DIST / "data").mkdir()
@@ -141,7 +141,7 @@ for key, val in {"light": f"{sum('light' in b['has'] for b in D['bags'])}곳", "
 said6 = "".join(f'<li><b>{e(b["ai"])}</b><span>{chr(34) + e(b["lampq"]) + chr(34) if b.get("lampq") else "조명을 말하지 않음"}</span><small>찾는 연습 {"권함" if b.get("drill") else "없음"}</small></li>' for b in D["bags"])
 intro = re.sub(r'(<details class="proof".*?<ul>).*?(</ul>)', lambda m: m[1] + said6 + m[2], intro, count=1, flags=re.S)
 page("", f"{NAME} | 72시간 비상 가방 게임", "지금 정전되면 손전등을 찾을 수 있나요? 가족과 비상 가방을 싸고, 진짜 집에서 물건을 찾아오며 태풍, 지진, 산불의 72시간을 겪어 보세요. 무엇을 더 챙길지 알려 줍니다.",
-     f'<main id="app" tabindex="-1">{intro}</main><noscript><p class="page">게임을 하려면 브라우저에서 자바스크립트를 켜 주세요. 물건별 안내는 아래에서 바로 읽을 수 있습니다.</p></noscript>', "", f'<script src="game.js?v={ver("game.js")}" defer></script>')
+     f'<main id="app" tabindex="-1">{intro}</main><noscript><p class="page">게임을 하려면 브라우저에서 자바스크립트를 켜 주세요. 물건별 안내는 아래에서 바로 읽을 수 있습니다.</p></noscript>', "", f'<script src="load.js?v={ver("load.js")}" defer></script>\n<script src="game.js?v={ver("game.js")}" defer></script>')
 
 for k, (name, use) in ITEM.items():
     n = named(k)

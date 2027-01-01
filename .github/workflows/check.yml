@@ -1,0 +1,37 @@
+name: 화면과 규칙 확인
+# 코드를 올릴 때마다 휴대폰 여섯 크기, 오류 안내, 게임 규칙을 확인한다. 결과 표는 실행 화면의 요약에 남는다.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 브라우저 준비
+        run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: 작품 만들고 열기
+        run: |
+          python3 scripts/build.py
+          python3 -m http.server -d dist 8000 > /dev/null 2>&1 &
+          sleep 2
+      - name: 휴대폰 여섯 크기에서 모든 화면 재기
+        run: node scripts/measure_phone.js http://localhost:8000/
+      - name: 느린 응답, 빈 결과, 오류 안내 확인
+        if: always()
+        run: node scripts/check_states.js http://localhost:8000/
+      - name: 위험한 선택이 더 유리하지 않은지 확인
+        if: always()
+        run: node scripts/check_rules.js
+      - name: 안내 화면 사진 남기기
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: docs/state-*.png
