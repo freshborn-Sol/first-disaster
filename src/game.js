@@ -194,6 +194,7 @@ const HAIR=['#2b2320','#7a3b1d','','#a8642a'];
 // 사람 한 명. o: 옷 색, 가방 크기, 머리 모양, 무거우면 땀. 다리와 몸은 걷는 동작으로 움직인다
 // 장면의 주인공과 해당 물건을 실제로 가진 가족을 일치시킨다.
 function gear(i){
+ if(S.v==='shine'&&S.fs?.on&&i===0)return 'light';
  if(S.v!=='ev'||S.away===i)return '';
  const e=EVS()[S.e], choice=S.res?e.ch[S.picks[S.e]]:null;
  const key=e.pic==='dark'?'light':e.pic==='road'?'raincoat':
@@ -377,9 +378,10 @@ async function camOn(){
  camOff();
  const dim=S.v==='dim',me=cam={view:S.v,n:0,base:[],hit:0};
  const say=text=>{const m=$('#cm');if(m)m.textContent=text};
- const fail=()=>{if(cam===me){camOff();say(dim?'카메라 없이 아래 버튼으로 시작하세요.':'카메라를 쓸 수 없습니다. 아래 버튼으로 불을 켜세요.')}};
+ const fail=()=>{if(cam===me){camOff();if(dim)S.fs.denied=true;say(dim?'카메라 없이 아래 버튼으로 시작하세요.':'카메라를 쓸 수 없습니다. 아래 버튼으로 불을 켜세요.')}};
  me.timeout=setTimeout(fail,30000);
  try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:320},height:{ideal:240}},audio:false});if(cam!==me){s.getTracks().forEach(x=>x.stop());return}me.s=s;
+  s.getVideoTracks()[0]?.addEventListener('ended',fail,{once:true});
   const v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=s;await v.play();if(cam!==me)return;
   const c=document.createElement('canvas');c.width=48;c.height=36;const g=c.getContext('2d',{willReadFrequently:true});say(dim?'불을 켠 채로 잠시 기다려 주세요.':'잠시 후 손전등을 비춰 주세요.');
   me.t=setInterval(()=>{if(cam!==me)return;
@@ -547,7 +549,7 @@ S.q?`<div class="quest">${spr(S.q)}<h2>${DRILL[S.dz][S.e][1]}</h2><p>지금 집�
 prep:()=>`<div class="find shine training"><div class="room2">${svg('lamp')}</div><h1>불을 꺼 볼까요?</h1><p>발밑을 먼저 살피고 뛰지 마세요.<br>위험하면 불을 켠 채로 연습하세요.</p><button class="go" data-a="dim">카메라로 방 밝기 확인하기</button><button class="alt" data-a="manual">카메라 없이 시작하기</button><p class="note">밝기만 확인하고 영상은 저장하거나 보내지 않습니다.</p><button class="exit" data-a="stop">처음으로</button></div>`,
 dim:()=>`<div class="find shine training"><div class="room2">${svg('lamp')}</div><h1>정전 준비</h1><p id="cm" role="status">카메라를 준비합니다. 방이 밝을 때 허용해 주세요.</p><button class="go" data-a="manual">버튼으로 정전 시작하기</button><button class="exit" data-a="stop">훈련 그만하기</button></div>`,
 find:()=>{const k=S.fs.k;
- if(S.fs.training)return `<div class="find shine training blackout"><div class="room2">${svg('lamp')}<div class="night"></div><b class="clickfx">툭.</b></div><h1>정전이 시작됐습니다</h1><p>뛰지 말고 손전등을 찾아보세요.</p><p class="tm" id="tm" role="timer">${clock()}</p>${S.fs.manual?'':'<button class="go" data-a="shine">찾았어요 · 카메라에 비추기</button>'}<button class="${S.fs.manual?'go':'alt'}" data-a="got">카메라 없이 불 켜기</button><button class="alt" data-a="lost">손전등이 없거나 못 찾았어요</button><button class="exit" data-a="stop">훈련 그만하기</button></div>`;
+ if(S.fs.training)return `<div class="find shine training blackout"><div class="room2">${svg('lamp')}<div class="night"></div><b class="clickfx">툭.</b></div><h1>정전이 시작됐습니다</h1><p>뛰지 말고 손전등을 찾아보세요.</p><p class="tm" id="tm" role="timer">${clock()}</p>${S.fs.manual?'':'<button class="go" data-a="shine">찾았어요 · 카메라에 비추기</button>'}<button class="${S.fs.manual?'go':'alt'}" data-a="got">찾았어요 · 버튼으로 불 켜기</button><button class="alt" data-a="lost">손전등이 없거나 못 찾았어요</button><button class="exit" data-a="stop">훈련 그만하기</button></div>`;
  return `<div class="find">${spr(k)}<h1>${S.fs.who?`${jo(nm(S.fs.who),'이','가')} ${jo(NAME(k),'을','를')} 찾는 중입니다`:`진짜 ${jo(NAME(k),'을','를')} 찾아오세요`}</h1>${S.fmsg?`<p role="status">${S.fmsg}</p>`:''}<p id="tm" class="tm" role="timer">${clock()}</p><p>찾는 동안 화면이 꺼져도 시간은 계속 갑니다. 어두운 곳에서는 발밑을 조심하세요.</p>${k==='light'&&navigator.mediaDevices?.getUserMedia?'<button class="go" data-a="shine">찾았어요, 휴대폰에 비추기</button><button class="alt" data-a="got">카메라 없이 찾았어요</button>':'<button class="go" data-a="got">찾았어요</button>'}<button class="alt" data-a="lost">못 찾겠어요</button></div>`},
 shine:()=>{const on=S.fs.on;return `<div class="find shine ${on?'on':''}" id="shine"><div class="room2">${svg('lamp')}<div class="night"></div></div><h1>${on?'방에 불이 켜졌습니다!':'손전등을 비춰 불을 켜세요'}</h1><p id="cm" role="status">${on?`우리 집 손전등을 ${took(spent())} 만에 찾았습니다.`:'카메라를 켜고 있습니다. 허용을 눌러 주세요.'}</p>${on?'':'<p class="note">눈에는 비추지 마세요. 영상은 휴대폰 안에서 밝기만 재고, 저장하거나 보내지 않습니다.</p><button class="alt" data-a="got">카메라 없이 불 켜기</button>'}${!on&&S.fs.training?'<button class="exit" data-a="stop">훈련 그만하기</button>':''}</div>`},
 mission:()=>{const {k,i,s,done,msg}=S.ms;return `<div class="find">${spr(k)}${!done?`<p>${jo(nm(i),'이','가')} 맡은 재난 훈련</p><h1>진짜 ${jo(NAME(k),'을','를')} 찾아오세요</h1><p>지금 집에 불이 꺼지거나 연기가 찼다고 생각하고 찾아보세요. 시간은 지난 기록과 비교할 때만 씁니다. 뛰지 말고 발밑을 조심하세요.</p><button class="go" data-a="mgo">시간 재기 시작</button>`:`<h1>${s?`${took(s)} 만에 찾았습니다`:'찾지 못했습니다'}</h1><p>${!s?'가족과 함께 찾아서 가방 가까이에 두세요.':'보관 장소를 가족에게도 알려 주세요.'}</p><button class="go" data-a="mback">가족에게 결과 알리기</button>${msg?`<p role="status">${msg}</p>`:''}`}<button class="alt" data-a="intro">나도 비상 가방 싸 보기</button></div>`},
@@ -614,7 +616,7 @@ const giveTo=k=>{if(S.n<2||(EACH.has(k)&&k!=='water'))return -1;const w=k==='wat
 const cal=(ev,name)=>{const z=x=>`${x.getFullYear()}${String(x.getMonth()+1).padStart(2,'0')}${String(x.getDate()).padStart(2,'0')}`,l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//first-disaster//KO\r\n'+ev.map(([t,s,d],i)=>`BEGIN:VEVENT\r\nUID:${z(t)}-${name}-${i}@first-disaster\r\nDTSTAMP:${z(new Date())}T000000Z\r\nDTSTART;VALUE=DATE:${z(t)}\r\nSUMMARY:${s}\r\nDESCRIPTION:${d}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${s}\r\nTRIGGER:PT9H\r\nEND:VALARM\r\nEND:VEVENT\r\n`).join('')+'END:VCALENDAR\r\n'],{type:'text/calendar'}));l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),9000)};
 const A={common:openCommon,
  dim(){show('dim');camOn()},
- manual(){S.fs.manual=true;blackout()},
+ manual(){S.fs.manual=S.fs.denied||S.v==='prep'||!navigator.mediaDevices?.getUserMedia;blackout()},
  stop(){camOff();S.fs=null;show('intro')},
  intro(){if(previousGame){S=previousGame;previousGame=null}S.hm='';if(S.ms){S.ms=null;history.replaceState(null,'',location.pathname+location.search)}show('intro')},home(){if(S.runs.length){H.dz=S.dz;H.n=S.n}S.fh='';show('home')},who(){S.better=0;show('who')},pack(){S.room=0;S.said='';show('pack')},pick(){S.said='';show('pick')},again(){start(S.dz)},
  homego(){S.n=H.n;S.cur=0;S.room=0;packAll(ksOf().filter(k=>H.have.includes(k)),H.f,H.w,true);S.better=2;const left=H.w-sum('w');S.said=`우리 집에 있는 것으로 쌌습니다. 물 ${sum('w')}L, 먹을 것 한 사람당 ${H.f}일치입니다.${left>0?` 물 ${left}L는 무거워 집에 두고 나갑니다.`:''}${S.n>1?' 옷이나 우비처럼 각자 필요한 것은 사람 수만큼 있다고 보았습니다. 없으면 빼 주세요.':''}`;show('pack')},
