@@ -61,3 +61,14 @@
  body[data-v=ev] .quest .spr{width:48px;height:48px}
  body[data-v=ev]:has(.quest) .panel .pic{height:15svh}
 }
+@media(max-width:699px){
+ body[data-v=ev] .panel.fork-result .pic{height:min(52.63vw,34svh);width:100%;background:#302331}
+ body[data-v=ev] .fork-result~.in #res{display:grid;gap:4px}
+ body[data-v=ev] .fork-result~.in #res p{margin:0}
+}
+@media(max-width:380px) and (max-height:680px){
+ body[data-v=ev] .fork-start~.in:has(.ch){gap:5px;padding:6px 10px}
+ body[data-v=ev] .fork-start~.in .ch{gap:5px}
+ body[data-v=ev] .fork-start~.in .ch button{font-size:14px;padding:3px 6px;min-height:44px}
+ body[data-v=ev] .fork-start~.in .say{font-size:14px}
+}
