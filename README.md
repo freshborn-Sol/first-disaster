@@ -50,7 +50,7 @@ python3 scripts/fetch_genrank.py
 
 [![화면과 규칙 확인](https://github.com/freshborn-Sol/first-disaster/actions/workflows/check.yml/badge.svg)](https://github.com/freshborn-Sol/first-disaster/actions/workflows/check.yml)
 
-코드를 올릴 때마다 GitHub가 휴대폰 여섯 크기(폭 320~430px)에서 첫 화면부터 끝 화면까지 여덟 화면을 열어 잽니다. 가로 넘침이 있거나, 버튼이 44px보다 작거나, 글씨가 13px보다 작으면 실패로 표시합니다. 실행 기록을 열면 아래 Annotations에 크기마다 잰 값이 나옵니다. 실제 휴대폰이 아니라 브라우저의 휴대폰 보기로 잰 값입니다. [재는 코드](scripts/measure_phone.js), [휴대폰 배치](src/phone.css), [최근 표](docs/phone-check.md)
+main에 코드를 올리면 GitHub가 정전 훈련과 공통 가방을 포함해 휴대폰 여섯 크기(폭 320~430px)에서 화면을 검사합니다. 가로 넘침이 있거나, 버튼이 44px보다 작거나, 글씨가 13px보다 작으면 실패로 표시합니다. 실행 기록을 열면 아래 Annotations에 크기마다 잰 값이 나옵니다. 실제 휴대폰이 아니라 브라우저의 휴대폰 보기로 잰 값입니다. [재는 코드](scripts/measure_phone.js), [휴대폰 배치](src/phone.css), [최근 표](docs/phone-check.md)
 
 | 태블릿 (820px) | 컴퓨터 (1366px) |
 |---|---|
@@ -69,11 +69,11 @@ python3 scripts/fetch_genrank.py
 
 | 무엇 | 어디 |
 |---|---|
-| 오늘 할 일 하나를 고르고 보내기, 달력에 잇기 | [`nowDo`](src/game.js#L424), [`ask`, `later`](src/game.js#L540) |
+| 오늘 할 일 하나를 고르고 보내기, 달력에 잇기 | [`nowDo`](src/game.js#L496), [`ask`, `later`](src/game.js#L627) |
 | "찾는 연습 0곳"을 세는 규칙과 계산 | [`DRILL`](scripts/fetch_genrank.py#L17), [세는 곳](scripts/fetch_genrank.py#L156) |
-| 첫 화면의 숫자와 AI마다 한 말 | [`intro`](src/game.js#L434), [`proof`](src/game.js#L432) |
-| 손전등 빛을 알아채는 카메라 (영상은 저장하거나 보내지 않음) | [`camOn`](src/game.js#L333) |
-| 위험한 선택이 더 유리하지 않은지 확인 | [`step`](src/game.js#L289), [`check_rules.js`](scripts/check_rules.js) |
+| 첫 화면의 숫자와 AI마다 한 말 | [`intro`](src/game.js#L513), [`proof`](src/game.js#L504) |
+| 손전등 빛을 알아채는 카메라 (영상은 저장하거나 보내지 않음) | [`camOn`](src/game.js#L377) |
+| 위험한 선택이 더 유리하지 않은지 확인 | [`step`](src/game.js#L329), [`check_rules.js`](scripts/check_rules.js) |
 | 질문 27개의 쪽 만들기 | [`build.py`](scripts/build.py#L183) |
 | 태블릿, 컴퓨터 배치 | [700px부터](src/style.css#L122), [1040px부터](src/style.css#L130) |
 
