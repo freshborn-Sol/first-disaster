@@ -788,7 +788,7 @@ ${oneBox(now)}${S.furniture&&now.k!=='@secure'&&!S.handled.includes('@secure')?'
 ${fact()}<div class="in pale">${f3.length?`<h2>${who}, 이것도 보완하세요</h2>`:''}
 ${f3.length?`<ol class="fix">${f3.map(x=>`<li>${spr(x.k.replace('@',''))}<div><h3>${x.t}</h3><p>${x.why}</p></div></li>`).join('')}</ol>`:''}
 <details id="o-todo"><summary>가족에게 찾기 임무 보내고 다음 연습 정하기</summary><div class="fold">${todo(slow?.[0]||S.finds[0]?.[0]||(any('light')?'light':'aid'))}</div></details>
-<h2>다시 해 보기</h2><div class="three"><button class="go" data-a="better">보완한 가방으로 다시 해 보기<small>${fx.length||j.length||sw.length?'원래 짐을 두고 여유 무게만큼 채우기':'지금 가방에서 직접 바꿔 보기'}</small></button>
+<h2>다시 해 보기</h2><div class="three"><button class="go" data-a="better">보완한 가방으로 다시 해 보기<small>${fx.length||j.length||sum('w')<6*S.n?'원래 짐을 두고 여유 무게만큼 채우기':'지금 가방에서 직접 바꿔 보기'}</small></button>
 <button class="go sea" data-a="aibag">${top6.ai} 가방으로 다시 해 보기<small>가장 오래 버틴 AI (${fate(bx)}${bx.out===null?`, 체력 ${bx.m.body}`:''})</small></button>
 <button class="alt" data-a="home">우리 집 가방 싸 보기<small>집에 실제로 있는 물건으로</small></button></div>
 <details><summary>더할 것과 뺄 것 자세히 보기</summary><div class="fold">
