@@ -281,3 +281,10 @@ body[data-v=pack] .top h2{font-size:clamp(17px,5vw,25px)}
 
 /* AI 추천은 눌러야 보인다 */
 .ask{padding:12px 20px 0;background:var(--pale,#fff8e3);display:grid;gap:6px}.ask button{width:100%;min-height:48px;font:inherit;font-weight:700;background:#ffda35;color:#14110f;border:3px solid #14110f;cursor:pointer}.ask button[aria-pressed=true]{background:#fff}.ask p{margin:0;font-size:14px;line-height:1.5;color:var(--soft)}
+
+/* 관절 인물(actor.js): 멈춰 있을 때의 숨, 눈 깜빡임, 연기. 사람마다 --w만큼 어긋난다 */
+@media(prefers-reduced-motion:no-preference){
+ .breath{transform-origin:0 -44px;animation:breath 1.7s ease-in-out var(--w,0s) infinite alternate}@keyframes breath{to{transform:scaleY(1.014)}}
+ .blink{transform-box:fill-box;transform-origin:50% 60%;animation:blink 4.3s linear var(--w,0s) infinite}@keyframes blink{0%,95%,100%{transform:none}96.5%,98%{transform:scaleY(.1)}}
+ .drift{animation:drift 3.4s ease-in-out infinite alternate}.drift.two{animation-duration:4.6s;animation-direction:alternate-reverse}@keyframes drift{to{transform:translate(-9px,-5px)}}
+}

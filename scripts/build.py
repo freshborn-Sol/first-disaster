@@ -128,10 +128,10 @@ def page(path, title, desc, body, up, js=""):
 PAGES = []
 shutil.rmtree(DIST, ignore_errors=True)
 DIST.mkdir()
-for f in ("style.css", "phone.css", "load.js", "game.js", "stage.js", "og.png", "icon.svg"):
+for f in ("style.css", "phone.css", "load.js", "game.js", "stage.js", "actor.js", "og.png", "icon.svg"):
     shutil.copy(ROOT / "src" / f, DIST / f)
 game = DIST / "game.js"
-game.write_text(game.read_text("utf-8").replace("__ART__", ver("stage.js")), "utf-8")
+game.write_text(game.read_text("utf-8").replace("__ART__", ver("stage.js")).replace("__RIG__", ver("actor.js")), "utf-8")
 shutil.copytree(ROOT / "src" / "og", DIST / "og")
 (DIST / "data").mkdir()
 shutil.copy(ROOT / "data" / "genrank.json", DIST / "data" / "genrank.json")

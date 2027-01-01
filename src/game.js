@@ -450,35 +450,53 @@ function plume(x,y,k,color){
  return `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 300Q-32 238 36 210Q-23 126 61 94Q39 9 135 30Q179-45 246 17Q312-19 365 39V460H0Z" fill="${color}"/>
  <path d="M56 204Q79 154 122 177Q113 98 191 107M210 52Q248 32 265 78" stroke="#fff" stroke-width="7" opacity=".19" fill="none"/></g>`
 }
+// 사람의 생김새를 관절 인물(actor.js)에 넘긴다
+const build=i=>{const m=S.mem[i],w=wt(m),q=w/m.lim,L=LOOK[i],child=m.lim===5,weak=S.m.body<=3,lean=Math.min(17,Math.max(weak?13:0,(q-.3)*17)),hot=q>1||weak,
+  ink=`stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"`,hair=L[2];
+ return{child,lean:lean*.7,bend:clamp1(lean/17),kit:{limb,a:L[0],b:L[1],cover:faceCover,strap:shoulder(),pack:sidePack(i?L[3]:S.c,Math.min(1.25,.5+w/(child?9:15)*.65)),
+  back:hair===1?`<path d="M-14-132q-20 26-12 66q18 6 30-2l-2-56z" fill="${HAIR[1]}" ${ink}/>`:'',
+  hair:hair===2?`<path d="M-18-124q0-30 29-30 26 0 26 27l14 4H-17z" fill="#2f7fd1" ${ink}/>`:`<path d="M-18-118q-6-40 30-38 28 2 27 29-14-13-30-11-8 14-20 17z" fill="${HAIR[hair]}" ${ink}/>`,
+  sweat:hot?`<path d="M46-146q9 13 0 17-9-4 0-17zM58-128q7 9 0 13-7-4 0-13z" fill="#5cc8ee" stroke="${INK}" stroke-width="3"/>`:'',
+  face:q=>face(hot?'tired':'worry').replaceAll('<ellipse class="no"',`<ellipse class="no${q.idle?' blink':''}" style="--w:${-i*1.3}s"`)}}};
+const clamp1=v=>Math.max(0,Math.min(1,v));
+// t: 선택한 뒤 지난 시간(ms). 비우면 마지막 모습
+function forkParts(t=1e6){
+ const [,pose,mask]=forkShot(),walk=pose==='walk',call=pose==='call',stop=pose==='stop',act=walk?'go':pose;
+ const ids=mem().map((_,i)=>i).filter(i=>i!==S.away),n=ids.length,z=[0,1.65,1.45,1.26,1.06][n],gap=130*z;
+ const lead=(stop?404:298)+(n-1)*65*z,dist=walk?[0,330,240,215,190][n]:stop?[0,105,95,85,75][n]:0;
+ const has=(i,k)=>S.mem[i].has.includes(k)&&!S.lost.includes(k),ps=rig.plan(ids.map((i,j)=>{const b=build(i);return{...b,i,x:lead-j*gap,y:358,z:z*(b.child?.7:1),dir:1,act,dist,caller:call&&!j,mask:stop?['mask','smoke'].find(k=>has(i,k)):mask&&has(i,mask)?mask:''}}));
+ // 연기: 걸어서 멀어지면 뒤로 물러나고, 들어가면 다가온다
+ const go=dist?rig.travel(ps,t):1,start=Math.max(485,298+(n-1)*65*z+68*z),edge=call?Math.min(651,start+70):stop?mixn(start,280,go):walk?start+(90*go):start;
+ return{end:rig.length(ps),people:ps.map(p=>rig.figure({...p,ground:walk?dist*go:0},t,p.kit)).reverse().join(''),ground:walk?dist*go:0,far:walk?dist*.3*go:0,edge,stop,call,lead,go}}
+const mixn=(a,b,k)=>a+(b-a)*k,slide=x=>`translate(${Math.round(x*10)/10} 0)`;
 function forkScene(){
- const [,pose,mask]=forkShot(),walk=pose==='walk',call=pose==='call',stop=pose==='stop';
- const ids=mem().map((_,i)=>i).filter(i=>i!==S.away),n=ids.length;
- const z=[0,1.65,1.45,1.26,1.06][n],mid=stop?404:walk?415:call?286:298;
- const lead=mid+(n-1)*65*z;
- const edge=call?651:stop?280:Math.max(485,(walk?760-mid:mid)+(n-1)*65*z+68*z);
- const worn=i=>stop?['mask','smoke'].find(key=>S.mem[i].has.includes(key)&&!S.lost.includes(key)):mask;
- const people=ids.map((i,j)=>one(i,lead-j*130*z,358,z,S.c,0,{walk,mask:worn(i),call:call&&!j})).reverse().join('');
+ const f=forkParts(film?0:undefined),{stop,call,lead}=f;
  return sky('#f66c39','#ffe286')+`
- <circle cx="190" cy="106" r="61" fill="#fff1ac" stroke="none"/>
- <path d="M0 163L130 94L271 181L408 66L590 170L760 59V300H0Z" fill="#b4432a"/>
- <path d="M0 175L200 211L320 162L620 233L760 172V400H0Z" fill="#543335"/>
- ${Array.from({length:14},(_,i)=>`<path transform="translate(${i*60} ${200+i*19%50})" d="M0 0V-24H-27L-10-51H-20L0-96L21-51H11L27-24H4V0Z" fill="#302331"/>`).join('')}
- <path d="M0 235L333 260L760 199V248L498 301L760 400H0L221 300L0 272Z" fill="#a08375"/>
- <path d="M0 252L341 284L760 223M340 295L383 400" fill="none" stroke="#ffe8b4" stroke-width="8" stroke-dasharray="42 27"/>
+ <g data-part="far" transform="${slide(f.far)}"><circle cx="190" cy="106" r="61" fill="#fff1ac" stroke="none"/>
+ <path d="M-130 120L-60 90L0 163L130 94L271 181L408 66L590 170L760 59V300H-130Z" fill="#b4432a"/>
+ <path d="M-130 205L0 175L200 211L320 162L620 233L760 172V400H-130Z" fill="#543335"/>
+ ${Array.from({length:16},(_,i)=>`<path transform="translate(${i*60-120} ${200+(i*19+12)%50})" d="M0 0V-24H-27L-10-51H-20L0-96L21-51H11L27-24H4V0Z" fill="#302331"/>`).join('')}</g>
+ <g data-part="ground" transform="${slide(f.ground)}"><path d="M-350 218L0 235L333 260L760 199V248L498 301L760 400H-350V322L-20 334L221 300L0 272L-350 252Z" fill="#a08375"/>
+ <path d="M-350 235L0 252L341 284L760 223M340 295L383 400" fill="none" stroke="#ffe8b4" stroke-width="8" stroke-dasharray="42 27"/></g>
  ${dots(.22)}
- ${plume(edge,-28,1.27,'#39343e')}
- ${plume(edge+49,65,1,'#62525a')}
- ${!stop&&!call?`<g transform="translate(30 68)" stroke="#14110f" stroke-width="6" stroke-linejoin="round">
+ <g data-part="smoke" transform="${slide(f.edge)}"><g class="drift">${plume(0,-28,1.27,'#39343e')}</g><path d="M330 -10H900V460H330Z" fill="#39343e" stroke="none"/><g class="drift two">${plume(49,65,1,'#62525a')}</g></g>
+ ${`<g data-part="sign" transform="${slide(f.ground)}"><g transform="translate(30 68)" stroke="#14110f" stroke-width="6" stroke-linejoin="round">
  <path d="M77 22V193H93V22Z" fill="#e6c19e"/><path d="M0 46L48 0H166V92H48Z" fill="#ffda28"/>
- <path d="M32 46L76 14V34H136V58H76V78Z" fill="#14110f"/></g>`:''}
- <g transform="translate(0 ${S.res?0:-30})">${walk?`<g transform="translate(760 0) scale(-1 1)">${people}</g>`:people}</g>
- ${call?`<g transform="translate(${Math.min(555,lead+58)} 22)">
+ <path d="M32 46L76 14V34H136V58H76V78Z" fill="#14110f"/></g></g>`}
+ <g transform="translate(0 ${S.res?0:-30})" data-part="people">${f.people}</g>
+ ${call?`<g class="ring" transform="translate(${Math.min(555,lead+58)} 22)">
  <path d="M25 0H145Q170 0 170 25V68Q170 92 145 92H45L-14 122L7 86Q0 80 0 68V25Q0 0 25 0Z" fill="#fff7d9" stroke="#14110f" stroke-width="7"/>
  <text x="85" y="70" text-anchor="middle" font-family="sans-serif" font-weight="1000" font-size="66" fill="#c62d1d">119</text></g>`:''}
- ${stop?`<rect width="760" height="400" fill="#28222c" opacity=".26"/>${plume(Math.min(lead+45,650),106,1.3,'#433d47')}
+ ${stop?`<g data-part="veil" opacity="${film?0:1}"><rect width="760" height="400" fill="#28222c" opacity=".26"/>${plume(Math.min(lead+45,650),106,1.3,'#433d47')}
  <path d="M-8 384Q34 278 135 325Q180 247 279 311Q290 267 367 285Q445 216 495 275Q601 203 656 276Q738 230 777 252V410H-8Z" fill="#68606b"/>
- <path d="M-10 362Q124 281 291 347T770 324V400H-10" fill="#413942"/><path d="M205 170Q390 130 595 188" stroke="#99858a" stroke-width="24" opacity=".53" fill="none"/>`:''}`
+ <path d="M-10 362Q124 281 291 347T770 324V400H-10" fill="#413942"/><path d="M205 170Q390 130 595 188" stroke="#99858a" stroke-width="24" opacity=".53" fill="none"/></g>`:''}`
 }
+// 고른 직후 한 번만 움직인다. 버튼은 처음부터 눌리고, 다음 화면으로 가면 바로 멈춘다
+let film=null;
+const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function seek(t){const q=k=>document.querySelector(`.panel [data-part=${k}]`),box=q('people');if(!box||!atFork()||!S.res)return false;
+ const f=forkParts(t);box.innerHTML=f.people;for(const [k,x] of [['far',f.far],['ground',f.ground],['sign',f.ground],['smoke',f.edge]])q(k)?.setAttribute('transform',slide(x));q('veil')?.setAttribute('opacity',clamp1((f.go-.35)/.65));return t<f.end}
+function roll(){if(!film)return;const me=film,step=now=>{if(film!==me)return;me.at??=now;if(seek(now-me.at))requestAnimationFrame(step);else film=null};requestAnimationFrame(step)}
 const pic={fork:forkScene,
  quake:()=>`<rect width="760" height="400" fill="#ffe08a"/><g class="quake"><g transform="rotate(-3 380 200)"><path d="M-20 320h800v110H-20z" fill="#b5783f"/><path d="M380-20v70" stroke="#14110f" stroke-width="4"/><g transform="rotate(24 380 50)"><path d="M346 50h68l22 44H324z" fill="#e0a93b"/><circle cx="380" cy="100" r="11" fill="#fff6dc"/></g><g transform="rotate(13 640 320)"><path d="M560 90h140v230H560z" fill="#7a5f45"/><path d="M572 104h116v58H572zM572 174h116v58H572zM572 244h116v62H572z" fill="#4d3a29"/><path d="M578 118h14v44h-14zM622 124h14v38h-14z" fill="#d8482a"/><path d="M596 122h12v40h-12zM600 190h14v42h-14z" fill="#5487b8"/></g><g><path d="M520 210l34-12 10 26-34 12z" fill="#3f9d7c"/><path d="M492 268l36 8-6 26-36-8z" fill="#d8482a"/><path d="M548 296l30-16 12 22-30 16z" fill="#e0a93b"/></g><path d="M120 216h270v20H120z" fill="#6e4423"/><path d="M136 236h18v90h-18zM356 236h18v90h-18z" fill="#6e4423"/><g stroke="#14110f" stroke-width="4" fill="none" opacity=".55"><path d="M60 70q-14 14 0 28t0 28M90 60q-14 14 0 28t0 28M716 50q14 14 0 28t0 28"/></g>${duck()}</g></g>`+boom('쿠르릉!',200,84,1.1,-5),
  fire:()=>sky('#7a2f22','#f0a25a')+`<circle cx="610" cy="96" r="34" fill="#ffd9a0" opacity=".75"/><path d="M0 0h760v44q-70 40-150 8-60 44-140 8-80 44-160 6-70 40-150 2-80 34-160-8z" fill="#4d2a28" opacity=".75"/><path d="M0 250L120 150l90 70 110-110 120 120 90-80 230 130v150H0z" fill="#4a2320"/><g class="sway">${[[70,196,.9],[150,170,1.1],[250,190,.8],[318,118,1.2],[392,190,.9],[470,206,1],[540,160,1.1],[630,216,.9],[710,252,1]].map(([x,y,k])=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M0-52q26 26 20 48 12-6 12-20 18 34-6 50h-52q-26-22-4-52 4 14 12 16-4-26 18-42z" fill="#ff5b35"/><path d="M0-22q14 16 10 30 8 14-4 18h-12q-14-8-4-24 6-8 10-24z" fill="#ffe3a0"/></g>`).join('')}</g><path d="M0 306q190-26 380-4t380-10v108H0z" fill="#2e3f36"/><path d="M0 350q190-14 380 0t380-6v56H0z" fill="#25332d"/><g fill="#f6e3cf" opacity=".85">${Array.from({length:34},(_,i)=>`<rect x="${(i*113)%760}" y="${(i*71)%330}" width="7" height="4" transform="rotate(${i*37%90} ${(i*113)%760} ${(i*71)%330})"/>`).join('')}</g>`+fam(420,376,S.c,1.35,5)+boom('휘이잉',640,150,.8,6,'#a8dcff'),
@@ -536,18 +554,19 @@ ext:'<path d="M20 24q0-8 12-8t12 8v30q0 4-4 4H24q-4 0-4-4z" fill="#d8482a"/><pat
 kit:'<rect x="4" y="24" width="56" height="32" rx="4" fill="#e0a93b"/><path d="M4 38h56" stroke="#8a4a10" stroke-width="3"/><path d="M22 24v-9h20v9" stroke="#24454f" stroke-width="5" fill="none"/><path d="M26 34h12v9H26z" fill="#24454f"/>'});
 const spr=k=>`<svg class="spr" viewBox="-2 -2 68 68" aria-hidden="true"><ellipse class="no" cx="32" cy="61" rx="24" ry="3" fill="#14110f" opacity=".25"/>${P[k]}</svg>`;
 // 배경 위에 망점을 얹는다. 표지(hero)는 제목 자리만큼 더 높다
-let painter,artLoad,artRetry=0;
+let painter,rig,artLoad,artRetry=0;
 function loadArt(){
  if(artLoad)return;
- artLoad=import('./stage.js?v=__ART__'+(artRetry?'&retry='+artRetry:'')).then(({paint})=>{
-  painter=paint;
+ const again=artRetry?'&retry='+artRetry:'';
+ artLoad=Promise.all([import('./stage.js?v=__ART__'+again),import('./actor.js?v=__RIG__'+again)]).then(([{paint},actor])=>{
+  painter=paint;rig=actor;
   if(S.v==='ev')draw()
  }).catch(err=>{console.error(err);artLoad=null;artRetry++;
   if(S.v==='ev')document.querySelector('.panel')?.insertAdjacentHTML('beforeend','<button class="alt" data-a="retryArt">그림을 불러오지 못했습니다. 다시 받기</button>')})
 }
 function frame(){
- if(atFork())return svg('fork');
  if(!painter)return '<div class="miss" role="status">그림을 준비하고 있습니다.</div>';
+ if(atFork())return svg('fork');
  const body=painter({S,P,one,limb,boom,bagOf:i=>i?LOOK[i][3]:S.c,pack:(c,i)=>{const k=S.mem[i].lim===5?.44:.6;return bag(c,-96*(k/.6),-86*k,k)},sky,dots,flats,rain,cloud,plume,choice:S.res?EVS()[S.e].ch[S.picks[S.e]]:null});
  return `<svg class="pic" viewBox="0 0 760 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${HT}${body}</svg>`
 }
@@ -708,7 +727,7 @@ function act(i){const e=EVS()[S.e],c=e.ch[i],b={...S.m},ov=over().filter(([,i])=
  for(const x of e.ch){const k=x.need||x.alt;if(!k||k in J||here(k)||S.lost.includes(k))continue;const L=any(k)?S.split:S.lack;if(!L.includes(k)&&(x.need||x===c))L.push(k)}
  if(few&&!S.few.includes(u))S.few.push(u);check(S.m,S.h,S.log);
  if(b.body>S.m.body)S.losses.push({e:S.e,h:S.h,t:c.t,loss:b.body-S.m.body,bad:!!c.bad});
- S.res={kept:kept(c,e.ch,b,ok),r:(ok?c.r:c.no)+(few?` 그런데 ${jo(NAME(u),'은','는')} ${here(u)}명 몫뿐이라 나머지는 고생했습니다.`:'')+(heavy?` ${S.n>1?ov.map(([,i])=>nm(i)).join(', ')+'의 가방이':'가방이'} 너무 무거워 자주 쉬어야 했습니다.`:'')+(chill?' 젖은 옷이 몸의 열을 빼앗아 밤새 떨었습니다.':'')+(sore?{cut:' 다친 발이 욱신거려 더 힘들었습니다.',lung:' 연기를 마신 탓에 기침이 멎지 않았습니다.'}[c.hit]:''),src:c.src,url:c.url,d:Object.keys(M).filter(k=>S.m[k]!==b[k]).map(k=>`${M[k][0]} ${S.m[k]>b[k]?'+':'-'}${won(Math.abs(S.m[k]-b[k]))}${M[k][1]}`).join(', ')};draw();$('#next')?.focus({preventScroll:true});scrollTo(0,0)}
+ S.res={kept:kept(c,e.ch,b,ok),r:(ok?c.r:c.no)+(few?` 그런데 ${jo(NAME(u),'은','는')} ${here(u)}명 몫뿐이라 나머지는 고생했습니다.`:'')+(heavy?` ${S.n>1?ov.map(([,i])=>nm(i)).join(', ')+'의 가방이':'가방이'} 너무 무거워 자주 쉬어야 했습니다.`:'')+(chill?' 젖은 옷이 몸의 열을 빼앗아 밤새 떨었습니다.':'')+(sore?{cut:' 다친 발이 욱신거려 더 힘들었습니다.',lung:' 연기를 마신 탓에 기침이 멎지 않았습니다.'}[c.hit]:''),src:c.src,url:c.url,d:Object.keys(M).filter(k=>S.m[k]!==b[k]).map(k=>`${M[k][0]} ${S.m[k]>b[k]?'+':'-'}${won(Math.abs(S.m[k]-b[k]))}${M[k][1]}`).join(', ')};film=rig&&atFork()&&!still()?{}:null;draw();roll();$('#next')?.focus({preventScroll:true});scrollTo(0,0)}
 function next(){S.ending='choice';if(S.m.body){const to=TT()[S.e+1]??END;S.dry||={water:0,food:0};S.h=pass(S.m,S.h,to,S.log,S.dry)??to;if(!S.m.body)S.ending=!S.m.water&&!S.m.food?'물과 식량':!S.m.water?'물':'식량'}S.e++;S.res=null;leave();ask();if(S.m.body&&S.e<TT().length)personal();
  if(!S.m.body||S.e>=TT().length){S.out=S.m.body?null:S.h;const f=first();S.runs.push({n:bagName(),dz:S.dz,out:S.out,body:S.m.body,h:f?f[1]:END,k:f&&f[0]});S.fh='';S.hm='';S.om='';show('end')}else show('ev')}
 const first=()=>top1(S.log);
