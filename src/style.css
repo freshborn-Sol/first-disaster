@@ -283,3 +283,4 @@ body[data-v=pack] .top h2{font-size:clamp(17px,5vw,25px)}
  .pop{transform-box:fill-box;transform-origin:50% 70%;animation:pop .38s cubic-bezier(.2,1.1,.4,1) .55s both}@keyframes pop{from{transform:scale(.5);opacity:0}}
  .drift{animation:drift 3.4s ease-in-out infinite alternate}.drift.two{animation-duration:4.6s;animation-direction:alternate-reverse}@keyframes drift{to{transform:translate(-9px,-5px)}}
 }
+.hard small{display:block;font-weight:500;font-size:14px;line-height:1.35}

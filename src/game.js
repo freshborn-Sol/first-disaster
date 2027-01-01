@@ -889,7 +889,7 @@ function nextAction(x){
 function lesson(){
  const x=worst();
  if(thirst()||!x||(!x.bad&&S.ending!=='choice'))return null;
- return {k:'@route',t:nextAction(x),why:'가족과 함께 이 상황에서 할 행동을 정해 보세요.',icon:'radio'}
+ return {k:'@route',t:nextAction(x),why:'가족과 함께 이 상황에서 할 행동을 정해 보세요.',icon:/길|대피|걷|이동|나가/.test(nextAction(x))?'shoes':'radio'}
 }
 function cause(){
  const x=worst(),risks=S.picks.filter((p,i)=>EVS()[i]?.ch[p]?.bad).length;
@@ -959,7 +959,7 @@ intro:()=>`<div class="cover">${svg('hero')}<h1><span>이번 생에</span> <span
 <h2 class="aim">지금 정전되면 손전등을 찾을 수 있나요?</h2><p class="lede">비상 가방으로 72시간을 버티는 만화 게임입니다.</p>
 <div class="gap"><div class="line"><p>손전등이나 랜턴을 챙기라고 한 AI</p>${six('light')}<b data-n="light">${cnt('light')}곳</b></div><div class="line zero"><p>집에서 미리 찾아보라고 한 AI</p>${six(DW)}<b data-n="who">${DW.length}곳</b></div></div>
 <p class="wk">${WEEK} 주, GenRank.com의 생존 가방 답 <b data-n="ans">${BQ.answers}편</b>. <a href="${Q}">원문</a></p>
-${S.want?`<button class="go" data-a="who">${DZ[S.want].h} 72시간 해 보기<small>${DZ[S.want].base?'':'가족이 보낸 재난입니다. '}가방을 싸면 바로 시작합니다.</small></button>`:''}${resumeLinks()}<button class="${S.want?'alt':'go'}" data-a="drill" data-k="light">우리 집 불 끄고 시작하기<small>진짜 손전등으로 만화 속 방을 밝혀 보세요</small></button><button class="alt" data-a="who">가방 싸고 72시간 버티기<small>AI 6곳의 실제 답을 보며 가방을 싸 보세요</small></button>
+${S.want?`<button class="go" data-a="who">${DZ[S.want].h} 72시간 해 보기<small>${DZ[S.want].base?'':'가족이 보낸 재난입니다. '}가방을 싸면 바로 시작합니다.</small></button>`:''}${resumeLinks()}<button class="${S.want?'alt':'go'}" data-a="drill" data-k="light">우리 집 불 끄고 시작하기<small>진짜 손전등으로 만화 속 방을 밝혀 보세요</small></button><button class="alt" data-a="who">가방 싸고 72시간 버티기<small>직접 싼 뒤 AI 6곳의 추천과 견주어 보세요</small></button>
 <p class="note">손전등이나 카메라가 없어도 할 수 있습니다. 천천히 찾아도 체력은 1칸 늘어납니다.</p>${proof()}${sharedCard()}</div>
 ${twist()}<div class="in pale board">${board()}<button class="alt" data-a="home">${H.have.length?`우리 집 가방 이어서 점검하기 (${H.have.length}가지 있음)`:'우리 집에 있는 것부터 점검하기'}</button>${why()}</div>`,
 done:()=>{const {k,s,cmp}=S.dn,rest=DR.filter(x=>x!==k);return `<div class="who won"><p>진짜 우리 집에서</p><h1 class="big">${s?`${NAME(k)} ${took(s)}`:`${jo(NAME(k),'을','를')} 못 찾았습니다`}</h1><p>${s?(cmp.trim()||'가족과 보관 장소를 정해 두세요.'):'지금 가족과 함께 찾아서 자리를 정해 두세요.'}</p></div><div class="in pale">
