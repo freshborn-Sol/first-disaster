@@ -69,9 +69,9 @@ main에 코드를 올리면 GitHub가 정전 훈련과 공통 가방을 포함�
 
 | 무엇 | 어디 |
 |---|---|
-| 오늘 할 일 하나를 고르고 보내기, 달력에 잇기 | [`nowDo`](src/game.js#L715), [`ask`, `later`](src/game.js#L909) |
+| 오늘 할 일 하나를 고르고 보내기, 달력에 잇기 | [`nowDo`](src/game.js#L715), [`ask`, `later`](src/game.js#L910) |
 | "찾는 연습 0곳"을 세는 규칙과 계산 | [`DRILL`](scripts/fetch_genrank.py#L17), [세는 곳](scripts/fetch_genrank.py#L156) |
-| 첫 화면의 숫자와 AI마다 한 말 | [`intro`](src/game.js#L767), [`proof`](src/game.js#L723) |
+| 첫 화면의 숫자와 AI마다 한 말 | [`intro`](src/game.js#L768), [`proof`](src/game.js#L723) |
 | 손전등 빛을 알아채는 카메라 (영상은 저장하거나 보내지 않음) | [`camOn`](src/game.js#L468) |
 | 위험한 선택이 더 유리하지 않은지 확인 | [`step`](src/game.js#L419), [`check_rules.js`](scripts/check_rules.js) |
 | 장면 사이 시간을 상황에 맞추고 물과 식량을 지난 시간만큼 줄이기 | [`T`](src/game.js#L180), [`pass`](src/game.js#L422) |

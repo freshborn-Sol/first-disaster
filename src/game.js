@@ -749,6 +749,7 @@ function resume(d){
  }
  const common=d.k==='1',snap=saved(common);
  if(!snap)return;
+ if(S.want){S.want=null;history.replaceState(null,'',location.pathname+location.search)}snap.want=null; // 가족이 보낸 주소는 한 번만 쓴다
  previousGame=common?JSON.parse(blank):null;
  S=snap;
  if(S.v==='shine'){
