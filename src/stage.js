@@ -27,6 +27,34 @@ export const shots={
  ['gran sit','gran reach blanket give','gran sit blanket','gran reach mat give','gran reach - ask'],
  ['news','news hold radio signal','blocked stop','news hold phone mail','gran2 hold food','office reach']
  ],
+ // 지진 실전 11장면
+ e:[
+ ['stove','spill reach','stove sit - cushion','under sit'],
+ ['glass','fillup reach','knock shout','glass stand shoes'],
+ ['darkhall','darkstair walk - trip','darkstair walk shoes','spark stop','darkstair walk - sweep'],
+ ['signs','carjam stop','wideroad walk helmet','eaves stop','schoolway walk'],
+ ['voice','voice hold phone','entering reach','voice wipe whistle sound','rescuer shout'],
+ ['brazierout sit','camp sit blanket','brazier lie','camp sit clothes','camp sit mat','camp sit - cold'],
+ ['parklines','parkwater hold water','parkcharge hold phone charge','parkmed sit','parkaid sit aid patch'],
+ ['aptday','parkmed2 hold meds','stairwell reach','aptday hold phone','parkmed3 walk'],
+ ['shoplane','leanwall walk','shop hold cash buy','granwater hold water','parkwait sit'],
+ ['quakehall','exitrush run','quakehall sit helmet','quakehall sit - bag','quakegran sit'],
+ ['news','office reach','news hold radio signal','breaker reach','news hold phone mail','gran2 hold food']
+ ],
+ // 산불 실전 11장면
+ w:[
+ ['porch','bottles hold water','maproute reach','earlygran shout'],
+ ['village hold phone','loadcar reach','lane walk','grancar walk'],
+ ['jam','jamopen','jamroad','jamshut'],
+ ['fork','paddy walk mask','smokelane wipe towel','paddy walk smoke','paddy walk'],
+ ['lines','waterline hold water','blanketline hold mat','plugs hold phone charge','medline sit'],
+ ['ashfloor','ashwipe wipe hygiene','ashmop reach','sweep reach','bydoor sit'],
+ ['court sit','court sit blanket','court sit clothes','court sit mat','court sit - cold'],
+ ['dog','waitdog sit','backlane walk','dogcall hold phone'],
+ ['fridge sit','lunch hold food','fridge sit - ache','ricecake reach','queue'],
+ ['redwin','lookout stop','news hold search loading','news hold radio signal','redwin sit - shoes'],
+ ['news','news hold phone mail','hotash walk','news hold radio signal','gran2 hold food','office reach']
+ ],
  q:[
  ['shake','runout walk','under sit'],
  ['landing','lift stop','stairs reach gloves','stairs walk helmet'],
@@ -52,6 +80,8 @@ export const shots={
  ['news','news hold radio signal','exit run - crowd','office reach']
  ]
 };
+// 실전 편은 바탕이 되는 재난의 하늘과 소리를 따른다
+const BASE={h:'t',e:'q',w:'f'},base=S=>BASE[S.dz]||S.dz,hard=S=>S.dz in BASE;
 const ink='#14110f',yellow='#ffda35',red='#f54a2e',blue='#4772b9',white='#fff8dc',light='#aee8f5',dark='#2a3049';
 const g=(x,y,s,body,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${body}</g>`;
 const path=(d,c='none',w=5,stroke=ink)=>`<path d="${d}" fill="${c}" stroke="${stroke}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -89,9 +119,9 @@ const balloon=(x,y,w,text,size=27,tail=-1,c=ink)=>g(x,y,1,path(`M${-w/2+16}-32H$
 const post=(x,y,text,dir=1,c='#2f8f63')=>g(x,y,1,rect(-6,0,12,175,'#8c93a3')+path(dir>0?'M-82-58H62L96-26L62 6H-82Z':'M82-58H-62L-96-26L-62 6H82Z',c)+say(dir>0?-10:10,-15,text,32,white));
 const wallclock=(x,y,s=.62)=>g(x,y,s,clock);
 // 창밖: 도시와 비, 기운 나무
-const storm=(a,x,y,w,h,night)=>`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${rect(-5,-5,w+10,h+10,night?'#172149':'#4668a8')+wash(`M-9-9H${w+9}V${h*.3}Q${w*.7} ${h*.5} ${w*.45} ${h*.28}T-9 ${h*.36}Z`,night?'#0e1634':'#33508b',1)+
+const storm=(a,x,y,w,h,night)=>`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${rect(-5,-5,w+10,h+10,night?'#172149':base(a.S)==='q'?'#8fc4e0':'#4668a8')+(base(a.S)==='q'?'':wash(`M-9-9H${w+9}V${h*.3}Q${w*.7} ${h*.5} ${w*.45} ${h*.28}T-9 ${h*.36}Z`,night?'#0e1634':'#33508b',1))+
  rect(w*.06,h*.52,w*.2,h,night?'#0e1634':'#3b548c')+rect(w*.3,h*.68,w*.16,h,night?'#111b3f':'#425f9b')+path(`M${w*.72} ${h+9}Q${w*.74} ${h*.66} ${w*.6} ${h*.44}`,'none',9,'#2d2a33')+path(`M${w*.66} ${h*.5}Q${w*.3} ${h*.5} ${w*.32} ${h*.34}Q${w*.46} ${h*.14} ${w*.66} ${h*.26}Q${w*.82} ${h*.4} ${w*.66} ${h*.5}Z`,night?'#1f4a46':'#3f8b6b')+
- `<g stroke="#e8f6f1" stroke-width="2.5" opacity=".7">${repeat(26,i=>`<path d="M${i*53%w} ${i*37%h}l-22 30"/>`)}</g>`}</svg>`;
+ (base(a.S)==='q'?'':`<g stroke="#e8f6f1" stroke-width="2.5" opacity=".7">${repeat(26,i=>`<path d="M${i*53%w} ${i*37%h}l-22 30"/>`)}</g>`)}</svg>`;
 const frameWin=(x,y,w,h)=>`<path d="M${x} ${y}h${w}v${h}h${-w}zM${x+w/2} ${y}v${h}" fill="none" stroke="${ink}" stroke-width="19"/><path d="M${x} ${y}h${w}v${h}h${-w}zM${x+w/2} ${y}v${h}" fill="none" stroke="#fff3d6" stroke-width="10"/>`;
 const curtain=(x,y,h,c,blow=0)=>path(`M${x} ${y}h62Q${x+50+blow} ${y+h*.5} ${x+46+blow*1.6} ${y+h}Q${x+20+blow} ${y+h-9} ${x-4+blow} ${y+h-2}Q${x+6} ${y+h*.5} ${x} ${y}Z`,c)+path(`M${x+22} ${y+6}Q${x+26+blow*.6} ${y+h*.5} ${x+19+blow*1.2} ${y+h-12}M${x+42} ${y+6}Q${x+42+blow*.7} ${y+h*.5} ${x+34+blow*1.3} ${y+h-10}`,'none',3);
 const plant=(x,y,s=1)=>g(x,y,s,path('M-5-36Q-62-70-56-104Q-22-98-4-52Q-22-118 4-142Q28-112 8-52Q32-98 62-96Q58-60 8-34Z','#4f9a68')+path('M-27-38H31L23 0H-19Z','#c8643c'));
@@ -134,6 +164,10 @@ function front(a,b){
  if(b==='alley')return path('M-9 322Q40 304 92 320T196 320T300 320T404 320T508 320T612 320T716 320T820 320V410H-9Z','#3384b6',6)+path('M30 352q34-16 68 0M210 366q34-16 68 0M400 350q34-16 68 0M590 364q34-16 68 0','none',6,'#bfe6f7');
  if(b==='tunnel')return path('M-9 268Q40 246 92 266T196 266T300 266T404 266T508 266T612 266T716 266T820 266V410H-9Z','#3384b6',6)+path('M20 300q34-16 68 0M180 318q34-16 68 0M330 296q34-16 68 0M500 322q34-16 68 0M90 356q40-16 80 0M420 362q40-16 80 0','none',6,'#bfe6f7');
  if(b==='flood'||b==='doorway')return path('M-9 362Q60 346 130 362T270 364T410 360Q470 350 520 318L560 318Q640 322 769 312V410H-9Z','#3384b6',6)+path('M40 384q34-14 68 0M250 386q34-14 68 0M560 350q34-14 68 0','none',6,'#bfe6f7');
+ if(['jam','jamopen','jamshut','jamroad'].includes(b)){
+  const body='#df6439',glass=b==='jamopen'?'':wash('M58 150H470V286H58Z','#bfe6f7',.3)+wash('M110 160L170 160L110 270H70Z','#fff',.4);
+  return glass+path('M-9 290H560Q604 292 604 340V372H-9Z',body)+path('M30 292L70 138H420L520 292M244 138V292','none',17)+path('M30 292L70 138H420L520 292M244 138V292','none',8,body)+rect(270,312,50,11,dark,5)+rect(566,306,36,20,yellow,5)+[110,470].map(x=>dot(x,374,40,dark)+dot(x,374,17,white)).join('')
+ }
  return ''
 }
 function typhoon(a,b,fx){
@@ -161,7 +195,7 @@ function typhoon(a,b,fx){
  case 'desk':return hall('lit',true)+g(646,268,1,npc('#3f9d7c')+rect(-26,-46,52,22,white,3))+g(502,244,1,table)+(fx==='docs'?inset(478,74,rect(-30,-42,60,80,white)+dot(0,-20,12,'#f2b48c')+path('M-19 4H19M-19 18H8','none',5)+g(18,22,.7,path('M-20 0L-6 14L22-18','none',13,'#2f8f63')),'#8fd0ee'):fx==='photo'?inset(478,74,g(-30,-50,1.55,phone)+dot(0,-16,11,'#f2b48c')+path('M-15 14Q0-6 15 14Z',blue)+rect(-14,22,10,12,red)+rect(-14,22,28,12,'none'),'#ffb59c'):g(516,186,.8,rect(0,0,94,70,white,5)+rect(22,-9,50,20,yellow,6)+repeat(2,i=>path(`M15 ${28+i*20}h62`,'none',4)),-6));
  case 'court':return hall('night')+g(486,280,.92,mat)+(fx?'':path('M470 166q-14 16 0 32t0 32M506 152q-14 16 0 32t0 32M674 160q-14 16 0 32t0 32','none',6,'#9fb6ec'))+folk(690,300,'#5b5f94',.9);
  case 'heel':return hall('dawn')+g(462,262,1.1,seat)+g(500,222,.86,shoe,-3)+path('M566 218q8 12 0 20q-8-8 0-20M600 240q8 12 0 20q-8-8 0-20','#7fcdec',3)+(fx?'':inset(648,140,path('M-44-44V2Q-44 34-12 34H40Q52 34 50 20Q46 6 20 2L-6-10V-44Z','#f6c69c')+dot(-32,16,11,red)+g(-44,4,.5,marks,-70),'#ffd9b8',4));
- case 'shop':return street(false)+rect(428,70,312,232,'#2c3a68')+rect(446,140,166,142,'#d9f0f4')+path('M446 190H612M446 236H612','none',6)+g(458,146,.62,P.water)+g(560,192,.62,P.ramen)+rect(632,140,92,162,'#8fb9cc')+path('M678 140V302','none',5)+rect(414,38,338,58,white)+rect(414,82,338,16,'#49b483')+say(583,74,'편의점',38)+g(530,262,1,rect(-66,-34,132,46,red)+say(0,-1,'현금만',31,white))+(S.dz==='h'?'':rain);
+ case 'shop':return street(false)+rect(428,70,312,232,'#2c3a68')+rect(446,140,166,142,'#d9f0f4')+path('M446 190H612M446 236H612','none',6)+g(458,146,.62,P.water)+g(560,192,.62,P.ramen)+rect(632,140,92,162,'#8fb9cc')+path('M678 140V302','none',5)+rect(414,38,338,58,white)+rect(414,82,338,16,'#49b483')+say(583,74,'편의점',38)+g(530,262,1,rect(-66,-34,132,46,red)+say(0,-1,'현금만',31,white))+(hard(S)?'':rain);
 
  case 'carup':return street(false)+path('M-9 366L769 218V410H-9Z','#8b8798')+path('M-9 388L769 240','none',6,white)+g(498,132,.78,auto)+g(690,92,.84,post(0,0,'언덕 위'));
  case 'garage':case 'garageoff':return garage()+g(470,182,.98,auto)+path('M330 340Q430 322 520 338T769 330V410H300Z','#3f8fbf',5)+path('M420 364q30-12 60 0M560 372q34-12 68 0','none',5,'#bfe6f7')+(b==='garageoff'?inset(662,92,path('M0-40A40 40 0 1 0 1-40Z',white)+path('M0-40A40 40 0 1 0 1-40ZM-28-28L28 28','none',11,red),'#ffe9a8',4,116,112):'');
@@ -172,17 +206,18 @@ function typhoon(a,b,fx){
  case 'upper':return home(a,'night',{curtain:'#4b2b45'})+g(520,258,1,rect(0,0,196,24,'#c98a50')+path('M20 24V98M176 24V98','none',11))+g(566,206,.95,path('M-14 50V10Q0-8 14 10V50Z','#ffe98d')+rect(-20,46,40,10,'#59617c'))+wash('M566 200L420 400H712Z','#ffe98d',.22)+balloon(600,86,210,'곧 갑니다, 119',27,-1,blue);
  case 'lines':return hall('lit',true)+g(420,70,1,sign('물',blue))+g(540,70,1,sign('담요','#c8643c'))+g(660,70,1,sign('충전','#2f8f63'))+repeat(3,i=>g(428+i*120,322,.9,npc(['#93adc0','#cab299','#a995aa'][i])));
  case 'waterline':return hall('lit',true)+g(498,244,1,table)+repeat(3,i=>g(512+i*62,166,1.05,P.water))+g(672,70,1,sign('물',blue));
+ case 'medline':return hall('lit')+g(638,290,1.16,medic)+rect(470,215,120,85,'#a0cdc3')+g(530,256,.8,cross)+g(530,70,1,sign('진료','#2f8f63'));
  case 'blanketline':return hall('lit',true)+g(498,244,1,table)+g(540,212,1,folded('#c8643c'))+inset(672,104,say(0,-4,'마지막',29)+say(0,28,'한 장',29,red),'#ffe9a8',4,128,104);
  case 'plugs':return hall('lit')+g(470,210,1,rect(0,0,240,64,white,8)+repeat(4,i=>dot(36+i*56,32,18,'#dfe3ea')+dot(30+i*56,32,3,ink)+dot(42+i*56,32,3,ink)))+path('M506 244Q480 330 420 286M618 244Q640 330 700 340','none',6)+inset(566,120,g(-27,-47,1.45,phone)+rect(-20,18,39,12,'#5fd38a',2)+rect(-20,4,39,12,'#5fd38a',2)+g(8,-26,.9,bolt),'#8fd0ee',4,126,126);
  case 'gate':case 'gatecall':return outdoors(a)+g(470,128,.84,house())+path('M-9 366Q380 300 769 330V410H-9Z','#c9b184')+wash('M300 340q80-14 160 0q-80 16-160 0M520 366q70-12 140 0q-70 14-140 0','#4d8fb8',.8)+(b==='gate'?inset(686,90,path('M-44 30V-8L0-42L44-8V30Z',white)+path('M-44 14q22-12 44 0t44 0','none',7,blue)+say(0,10,'?',34,red),'#ffe9a8',4,120,116):balloon(600,74,232,'점검 신청할게요',28,-1,blue));
  case 'wethome':return home(a,'day',{curtain:'#8a6a52'})+wash('M-4 210H764V290H-4Z','#8a6a3c',.45)+path('M-9 332Q200 318 380 334T769 326V410H-9Z','#8b9a8e',5)+g(590,150,1,rect(-34,-46,68,92,white,5)+rect(-14,-20,28,40,'#dfe3ea',3)+path('M0-12V4','none',7))+g(600,190,1.1,bolt)+g(540,110,1.2,bolt)+boom('찌릿!',610,64,.84,7);
  case 'fridge':return hall('lit')+g(470,262,1,rect(0,0,230,26,'#c98a50')+path('M22 26V96M208 26V96','none',11))+g(488,202,1,path('M0 50Q-6 10 34 6Q78 4 76 50Z','#f09a93')+path('M14 44Q20 24 40 22','none',4,white))+g(584,178,1,path('M0 84V22L14 0H40L54 22V84Z',white)+rect(0,38,54,24,blue)+say(27,57,'우유',18,white))+(fx==='ache'?inset(676,104,path('M-30-34Q24-46 34-6Q40 34-4 38Q-42 34-36 0','#f2b48c')+path('M-22-6q12-14 24 0t24 0M-20 14q12-14 24 0t20 0','none',7,'#a84a3a'),'#ffb59c',4,118,112):g(716,326,.9,npc('#9a92c7')));
  case 'gran':{const warm=fx==='give'||S.picks[S.e]===1&&S.res;return hall('night')+g(476,286,.92,mat)+g(610,300,1.15,granny(warm?(S.res&&S.picks[S.e]===2?'#c8643c':'#cfd8e6'):''))+(S.res?'':path('M540 190q-12 14 0 28t0 28M684 190q12 14 0 28t0 28','none',6,'#9fb6ec'))};
- case 'gran2':return hall('lit')+g(470,300,.95,granny('#cfd8e6'))+g(634,324,1.25,npc('#4f9a68')+armOf('M-34-62L-66-76','#4f9a68'))+balloon(574,70,232,'길이 막혔대요',29,.6,blue);
+ case 'gran2':return hall(S.dz==='w'?'day':'lit')+g(470,300,.95,granny('#cfd8e6'))+g(634,324,1.25,npc('#4f9a68')+armOf('M-34-62L-66-76','#4f9a68'))+balloon(574,70,232,S.dz==='e'?'아직 못 들어가요':'길이 막혔대요',29,.6,blue);
  case 'blocked':return street(false)+g(470,300,1.2,path('M-96 0L-70-34L-38-22L-22-58L20-66L38-30L70-44L100 0Z','#8a765c'))+g(482,236,1.05,path('M12 5L0 91M216 5L228 91','none',12)+rect(-13,0,253,42,yellow)+repeat(5,i=>path(`M${i*49} 39l28-36`,'none',14)))+g(592,196,1,rect(-92,-30,184,54,white)+say(0,10,'통행 금지',36,red))+rain;
- case 'street':return street(false)+g(20,92,1,rect(0,0,216,196,'#8fa3b8')+path('M-14 0L108-52L230 0Z','#54708c')+rect(28,18,160,46,'#2f8f63')+say(108,53,'대피소',34,white)+rect(78,92,62,104,dark))+(S.dz==='h'?'':rain);
+ case 'street':return street(false)+g(20,92,1,rect(0,0,216,196,'#8fa3b8')+path('M-14 0L108-52L230 0Z','#54708c')+rect(28,18,160,46,'#2f8f63')+say(108,53,'대피소',34,white)+rect(78,92,62,104,dark))+(hard(S)?'':rain);
  case 'sink':return washroom(fx==='cloudy'?g(560,172,.95,tap)+path('M470 262H740Q734 322 606 326Q476 322 470 262Z',white)+rect(584,326,44,76,white)+path('M574 238V300','none',16,'#b79a5f')+wash('M492 276Q606 300 718 276Q706 314 606 316Q506 314 492 276Z','#b79a5f',.9)+inset(672,96,path('M-30-34H30L22 40H-22Z','#e9f6f8')+path('M-27-6H27L22 40H-22Z','#d5c08a')+repeat(4,i=>dot(-14+i*9,10+i%2*14,3,'#8a6a34')),'#ffb59c',4,112,112):g(560,172,.95,tap)+path('M470 262H740Q734 322 606 326Q476 322 470 262Z',white)+rect(584,326,44,76,white)+g(573,240,.42,drop)+(fx?'':folk(440,290,'#9a92c7',.01)+path('M632 108q20 12 0 26M652 98q32 20 0 46','none',0)));
- case 'lunch':return hall(S.dz==='h'&&S.e===8?'lit':'day')+g(480,262,1,rect(0,0,212,26,'#c98a50')+path('M22 26V96M190 26V96','none',11))+g(542,198,1.05,P.food)+g(618,208,.84,P.choco)+(S.dz==='h'?'':inset(640,110,path('M-30-34Q24-46 34-6Q40 34-4 38Q-42 34-36 0','#f2b48c')+path('M-22-6q12-14 24 0t24 0M-20 14q12-14 24 0t20 0','none',7,'#a84a3a'),'#ffb59c',4,118,112));
+ case 'lunch':return hall(hard(S)&&S.e===8?'lit':'day')+g(480,262,1,rect(0,0,212,26,'#c98a50')+path('M22 26V96M190 26V96','none',11))+g(542,198,1.05,P.food)+g(618,208,.84,P.choco)+(hard(S)?'':inset(640,110,path('M-30-34Q24-46 34-6Q40 34-4 38Q-42 34-36 0','#f2b48c')+path('M-22-6q12-14 24 0t24 0M-20 14q12-14 24 0t20 0','none',7,'#a84a3a'),'#ffb59c',4,118,112));
  }
 }
 const split=path('M0 0L-21 35L3 41L-20 79L-3 80L-43 155M-18 79L-54 58','none',8);
@@ -210,11 +245,43 @@ function earthquake(a,b,fx){
  const stairBG=rect(-4,-4,768,410,'#c6cfe8')+rect(-4,-4,768,120,'#d9e0f2')+wash('M560-4H764V300L700 260Z','#fff',.35)+stairs+path('M0 240H102M102 264H202M202 288H302M302 312H402M402 336H502M502 360H602M602 384H765','none',9,yellow)+rail;
  const shards=path('M610 372l18-16 10 18zM668 378l12-20 16 18zM556 352l14-10 6 16z','#dff3fb',3.5);
  const city=(tint='#9fb3c8')=>a.sky('#6d9fd0','#f0dfc0')+flats(-6,118,196,'#7688b8')+flats(122,92,130,'#8c9bc4')+rect(-5,286,770,120,'#9a93a0')+path('M-4 322H764','none',5,'#d8d2c8');
+ const dusk=()=>a.sky('#2c3a78','#e59a72')+flats(-6,118,196,'#4a4f86')+flats(122,92,130,'#5b5f98')+rect(-5,286,770,120,'#5d5870')+path('M-4 322H764','none',5,'#8d88a0');
  const facade=(door=true)=>g(470,8,1,rect(0,0,270,286,'#c4967a')+repeat(2,i=>repeat(2,j=>rect(26+j*136,26+i*84,84,54,'#8fc4d8')))+(door?rect(94,186,88,100,dark):'')+crack(212,0,1.16)+path('M24 52l24-22 16 20','none',4,white));
  switch(b){
  case 'shake':return shaky(a)+bookcase+boom('우르르',462,62,.92,-8);
  case 'runout':return shaky(a,{win:false})+g(560,54,1,rect(-16,-12,176,248,'#7a4a30')+rect(0,4,144,232,'#8fb7dc')+path('M0 236V4L62 26V258Z','#a8683f')+dot(48,142,7,yellow))+book(470,196,blue,-24)+book(516,118,yellow,40)+path('M430 92l20-16 6 24zM482 48l14-20 12 22zM520 196l18-12 4 20z','#dff3fb',3.5)+boom('와장창',640,338,.8,-5,'#a8dcff');
  case 'under':return shaky(a)+bookcase+boom('우르르',664,60,.72,7)+rect(17,133,25,223,'#9d533c')+rect(477,133,25,223,'#9d533c')+rect(3,108,513,36,'#c27c44',6)+book(210,88,red,-82)+book(330,84,blue,70);
+ case 'stove':case 'spill':{const pot=path('M-50-40H50V18Q50 30 38 30H-38Q-50 30-50 18Z','#94abc4')+path('M-50-20H-72M50-20H72','none',9);
+  return shaky(a)+g(470,210,1,rect(0,0,214,170,'#eef1f5',6)+rect(20,60,174,92,'#414966',6)+rect(0,0,214,26,'#8f96b2')+repeat(3,i=>dot(48+i*58,43,8,i?dark:red)))+(b==='stove'?g(576,176,1,pot,9)+path('M530 218l8-16 10 14 10-18 10 18 10-16 8 18','none',7,'#4aa1db')+path('M546 126q-14-16 0-32M584 126q-14-16 0-32','none',6,white)+boom('우르르',650,62,.72,7):g(520,166,1,pot,-62)+path('M470 168Q420 190 408 262L440 270Q452 214 500 200Z','#e58a2f')+path('M420 150q-14-16 0-32M454 130q-14-16 0-32','none',7,white)+boom('촤악!',600,74,.86,7,'#ffb59c'));}
+ case 'glass':return home(a,'night',{win:true,sofa:false})+g(330,0,.9,path('M0 0V45')+path('M-27 45H27L53 78H-53Z','#59607f'))+g(470,262,1,rect(0,0,190,58,'#8a5a3a'),9)+wash('M0 290H764V400H0Z','#fff0c0',.16)+shards+path('M130 372l18-16 10 18zM200 384l14-20 14 18zM300 372l12-18 16 20zM420 384l16-16 12 18z','#dff3fb',3.5);
+ case 'fillup':return tiles()+g(500,118,1.15,tap)+path('M470 262H740Q734 322 606 326Q476 322 470 262Z',white)+rect(584,326,44,76,white)+path('M574 196V218','none',12,'#57c8ed')+g(540,206,1.05,P.water)+g(650,196,1.05,P.water)+crack(700,10,.7);
+ case 'knock':return rect(-4,-4,768,300,'#b0bce0')+rect(-4,288,768,118,'#8d93b4')+crack(430,0,.7)+g(560,40,1,rect(-16,-12,190,264,'#59617c')+rect(0,4,158,248,'#2a3049'))+g(640,296,1.25,granny('#8b7aa8'))+balloon(470,66,178,'같이 가요!',31,-1,red);
+ case 'darkhall':case 'spark':return rect(-4,-4,768,300,'#2c3358')+rect(-4,206,768,86,'#232946')+rect(-4,288,768,118,'#1b2040')+crack(70,0,.9,'#0e1330')+g(606,64,1,rect(0,0,160,226,'#12162e')+path('M0 226V190H40V166H80V142H120V118H160V226Z','#4b5588'))+exitSign(598,8,.92)+shards+path('M460 352l16-14 8 16zM410 380l14-18 14 16z','#dff3fb',3.5)+
+  (b==='spark'?g(496,150,1,rect(-24,-34,48,68,white,5)+rect(-9,-14,18,28,'#dfe3ea',3))+path('M496 74L512 118L558 92L532 138L584 154L532 170L556 218L510 190L494 236L480 190L434 216L460 168L408 152L460 138L436 92L480 118Z',yellow,6)+boom('펑!',560,76,.9,8):path('M392 236Q430 196 480 226T570 216T596 250Q540 276 480 258T392 236Z','#b6c77a88',0)+inset(500,106,path('M-34 22Q-44-6-14-10Q-10-36 14-26Q40-28 34-2Q48 18 22 24Z','#c9d67e')+say(0,8,'가스',26),'#ffe9a8',-4,124,112));
+ case 'darkstair':return stairBG+rect(-4,-4,768,410,'#141a3c').replace('/>',' opacity=".56" class="no"/>')+exitSign(548,46,1.1)+shards+(fx==='trip'?inset(650,180,path('M-44-44V2Q-44 34-12 34H40Q52 34 50 20Q46 6 20 2L-6-10V-44Z','#f6c69c')+path('M-50 34H54L44 46H-44Z','#4aa1db')+path('M-6 56L4 22L14 56Z','#dff3fb',4)+path('M-60-4l-8-8M-62 16h-10','none',6,red),'#ffb59c',4,150,136):fx==='sweep'?path('M440 300l18-16 10 18zM474 296l14-22 14 24zM504 304l12-16 14 18z','#dff3fb',3.5)+boom('스윽',640,190,.62,5,'#a8dcff'):'');
+ case 'signs':return dusk()+g(480,84,1,rect(-20,-30,40,8,dark)+rect(-60,-22,120,60,'#e2694a')+say(0,18,'식당',34,white),13)+g(520,216,.84,auto)+boom('덜렁',640,70,.62,7);
+ case 'carjam':return dusk()+g(454,212,.94,auto)+g(648,176,.7,auto)+path('M380 352L440 330L470 360L540 338L590 366L660 344L769 368V410H400Z','#3b3550')+balloon(600,104,170,'빵빵!',34,-1,red);
+ case 'eaves':return dusk()+g(0,0,1,rect(0,40,350,250,'#b98a74')+rect(-10,26,420,26,'#59506e')+crack(60,50,.9))+g(440,128,1,rect(-66,-34,132,68,'#e2694a')+say(0,13,'약국',38,white),24)+path('M372 62l16 40M506 66l24 30M524 130l30 12','none',7)+boom('와르르',600,92,.84,-7);
+ case 'wideroad':return dusk()+path('M-9 352L520 288H700L769 330V410H-9Z','#6b7088')+repeat(6,i=>path(`M${40+i*104} ${372-i*9}l62-6`,'none',9,white))+g(640,110,.9,post(0,0,'공원'));
+ case 'schoolway':return dusk()+path('M-9 352L520 288H700L769 330V410H-9Z','#8b7f6a')+g(520,110,1,rect(0,0,230,178,'#e9dcc0')+repeat(3,i=>rect(18+i*70,24,52,44,light))+rect(86,92,60,86,dark)+rect(46,-34,138,38,'#2f8f63')+say(115,-5,'학교',30,white))+g(590,352,1.15,granny('#8b7aa8'));
+ case 'voice':return dusk()+facade()+(fx?'':balloon(430,70,214,'여기 있어요!',31,1,red));
+ case 'entering':return rect(-4,-4,768,410,'#6e6478')+rect(-4,288,768,118,'#4f4860')+crack(470,0,1.5)+crack(620,0,1.1)+rubble(640,352,1.6)+rubble(500,386,.8,'#a06248')+path('M560-4L700 250M650-4L540 190','none',16,'#9a7a5a')+boom('쩌저적',560,84,.84,-7);
+ case 'rescuer':return dusk()+facade()+g(570,330,1.15,npc('#ef8a2e')+rect(-34,-150,68,24,'#ef8a2e',8)+path('M-34-40H34','none',8,yellow))+balloon(440,66,190,'저기예요!',34,-1,red);
+ case 'brazierout':case 'brazier':return park(a,true)+`<g transform="translate(470 70) scale(4.1)">${P.tent}</g>`+(b==='brazier'?wash('M480 300Q600 120 740 300Z','#ffb347',.5):'')+g(b==='brazier'?610:470,314,1,rect(-46,-20,92,38,dark,7)+path('M-38-20Q-20-46 0-26Q16-50 38-20Z','#fa652b')+path('M-32 18L-40 44M32 18L40 44','none',8))+(b==='brazier'?path('M560 240q-16-18 0-36t0-36M610 236q-16-18 0-36t0-36M660 240q-16-18 0-36t0-36','none',7,'#b9b3c4')+boom('지끈',462,70,.7,-7):'');
+ case 'parklines':return park(a)+g(420,84,1,sign('물',blue))+g(540,84,1,sign('충전','#c8643c'))+g(660,84,1,sign('치료','#2f8f63'))+repeat(3,i=>g(428+i*120,330,.9,npc(['#93adc0','#cab299','#a995aa'][i])));
+ case 'parkwater':return park(a)+g(498,250,1,table)+repeat(3,i=>g(512+i*62,172,1.05,P.water))+g(600,70,1,sign('물',blue));
+ case 'parkcharge':return park(a)+g(490,236,1,rect(0,0,210,100,'#c8643c',8)+rect(18,18,80,52,dark,5)+repeat(2,i=>dot(134+i*42,44,15,white))+path('M14 100V116M196 100V116','none',11))+path('M624 280Q640 340 420 292','none',6)+inset(566,120,g(-27,-47,1.45,phone)+rect(-20,18,39,12,'#5fd38a',2)+rect(-20,4,39,12,'#5fd38a',2)+g(8,-26,.9,bolt),'#8fd0ee',4,126,126);
+ case 'parkmed':case 'parkmed3':return park(a)+g(480,70,1,path('M-20 60L120-10L270 60Z',white)+rect(-4,60,258,16,'#a0cdc3'))+g(600,128,.9,cross)+g(640,320,1.2,medic)+(b==='parkmed'?inset(470,210,path('M-44-44V2Q-44 34-12 34H40Q52 34 50 20Q46 6 20 2L-6-10V-44Z','#f6c69c')+path('M-20-8L-2 36M-2-8L16 36M16 2L30 34','none',13,white),'#bfe9dc',-4,140,124):inset(690,96,g(-41,-41,.76,clock),'#ffb59c',4,112,112));
+ case 'parkaid':return park(a)+g(600,84,1,sign('물',blue))+g(470,250,.9,P.water);
+ case 'parkmed2':return park(a)+inset(640,140,thing(P,'meds',1.5),'#bfe9dc',4,150,140);
+ case 'aptday':return city()+facade()+(fx||a.S.res?balloon(470,84,232,'점검 부탁해요',30,-1,blue):inset(450,120,thing(P,'meds',1.3)+say(0,2,'?',54,red),'#ffe9a8',-5,128,120));
+ case 'shoplane':return dusk()+`<g transform="rotate(-7 470 290)">${brick(430,110,120,180)}</g>`+g(590,120,1,rect(0,0,160,170,'#f2e3b8')+rect(-8,-14,176,36,'#49b483')+say(80,13,'가게',30,white)+rect(20,46,54,124,'#ffe08a')+rect(90,46,52,60,light))+g(468,70,.01,'')+inset(464,64,say(0,10,'3분',38,red),'#ffe9a8',-5,104,76);
+ case 'leanwall':return dusk()+`<g transform="rotate(-15 560 300)">${brick(470,70,190,230)}</g>`+path('M440 92l-30-18 22-22zM404 150l-26-12 20-22zM430 216l-32 4 8-28z','#b9684d',5)+rubble(470,352,.9,'#b9684d')+boom('우르르',640,66,.8,7);
+ case 'granwater':return park(a,true)+g(530,310,1,granny('#8b7aa8'))+g(672,330,1.22,npc('#4f9a68')+armOf('M-34-62L-66-76','#4f9a68'))+g(560,186,1,P.water);
+ case 'parkwait':return park(a,true)+g(566,250,1,path('M-40 50V-20L-20-50H20L40-20V50Z','#dff3f5')+path('M-34 44H34','none',5,blue))+inset(686,96,g(-41,-41,.76,clock),'#ffb59c',4,112,112);
+ case 'quakehall':case 'quakegran':return `<g transform="rotate(-1.6 380 300) translate(-8 -6) scale(1.02)">${hall('night')}</g>`+g(560,-6,1,path('M0 0V46')+path('M-40 46H40L60 82H-60Z',yellow),22)+path('M470 84q10 26 30 38M640 30q24 12 30 34','none',5,white)+boom('우르르',470,160,.78,-7)+(b==='quakegran'?g(560,330,1.15,granny('#8b7aa8')):'');
+ case 'exitrush':return `<g transform="rotate(-1.6 380 300) translate(-8 -6) scale(1.02)">${hall('night')}</g>`+g(600,84,1,rect(0,0,150,206,'#101431')+exitSign(-10,-54,1))+repeat(3,i=>g(470+i*92,336+i%2*12,1,npc(['#9a92c7','#7c9bb4','#c98d8d'][i])+armOf('M-30-58L-58-78M30-58L54-84',['#9a92c7','#7c9bb4','#c98d8d'][i])))+boom('우르르',470,70,.72,-7);
+ case 'breaker':return home(a,'dusk',{win:false,sofa:false})+g(440,70,1,rect(0,0,120,120,white,6)+repeat(3,i=>rect(14+i*34,28,24,60,i===1?red:dark,4)))+g(600,250,1,rect(0,0,110,70,'#8f96b2',7)+repeat(4,i=>path(`M${20+i*24} 12V58`,'none',6,'#fa652b')),17)+a.plume(610,30,.52,'#6a6270')+g(650,214,.6,flame)+boom('치직',500,236,.68,-7);
  case 'landing':return rect(-4,-4,768,300,'#d9e0f2')+rect(-4,206,768,86,'#b0bce0')+rect(-4,288,768,118,'#8d93b4')+crack(70,0,.9)+g(430,64,1,rect(0,0,136,226,'#69819b')+rect(14,14,108,212,'#b6bfd1')+path('M68 14V226','none',6)+rect(146,84,22,46,dark,4)+dot(157,98,4,red))+g(606,64,1,rect(0,0,160,226,'#414966')+path('M0 226V190H40V166H80V142H120V118H160V226Z','#9aa0bd'))+exitSign(598,8,.92)+shards+path('M460 352l16-14 8 16z','#dff3fb',3.5);
  case 'stairs':return stairBG+exitSign(548,46,1.1)+shards;
  case 'lift':return rect(-4,-4,768,410,'#646885')+rect(49,6,481,388,'#b6bfd1')+rect(70,31,439,343,'#3a4166')+wash('M70 31H509V120H70Z','#101431',.5)+path('M289 31V120','none',4)+g(590,70,1,rect(0,0,115,220,'#cad4df',9)+repeat(3,i=>dot(57,48+62*i,19,i===1?red:dark)))+boom('덜컹',628,52,.7,6);
@@ -254,6 +321,23 @@ function fire(a,b,fx){
  const wing=hall('lit',true)+g(638,290,1.16,medic)+rect(520,215,246,85,'#a0cdc3')+g(643,256,.8,cross);
  switch(b){
  case 'porch':return village+g(500,122,1,house())+path('M0 322H470','none',6)+repeat(6,i=>path(`M${i*76+14} 290V336`,'none',9))+path('M0 302H440','none',8);
+ case 'maproute':return village+g(500,122,1,house())+inset(620,150,rect(-74,-60,148,120,'#eef1d0')+path('M-66 40Q-20 30-10-10T56-44','none',9,'#c9b184')+path('M-66 40Q10 52 62 24','none',9,'#2f8f63')+path('M40-60L60-20H20Z','#4d906b',4)+g(56,14,.5,flame.replace('#fa652b','#2f8f63')),'#ffe9a8',4,182,154);
+ case 'earlygran':return village+g(480,112,1.08,house())+g(630,336,1.2,granny('#8b7aa8'))+balloon(480,76,186,'짐을 싸 두세요',26,-1,red);
+ case 'loadcar':return village+a.plume(560,-70,.8,'#6a5a64')+g(480,206,1,auto)+g(440,262,1,rect(0,0,66,52,'#c98a50',3)+path('M0 16H66','none',4))+g(566,150,1,rect(0,0,70,46,'#c98a50',3)+path('M0 14H70','none',4))+inset(700,90,g(-41,-41,.76,clock),'#ffb59c',4,108,108);
+ case 'grancar':return village+path('M-9 366L600 268H700L395 410H-9Z','#ded1a0')+g(600,200,.74,auto)+g(520,346,1.1,granny('#8b7aa8'));
+ case 'jam':case 'jamopen':case 'jamshut':return village+(b==='jam'?path('M420 120q40-30 80 0t80 0 80 0 110 0','none',24,'#8f838c88'):a.plume(560,-70,.8,'#75626a'))+g(560,176,.74,auto)+g(690,160,.5,auto)+(b==='jamopen'?path('M0 190Q120 130 240 186T470 176V250Q320 214 220 246T0 250Z','#8f838cb0',0)+balloon(620,70,170,'콜록콜록',33,-1):b==='jamshut'?inset(672,90,path('M-34 14V-4Q-34-30 0-30T34-4V14','none',10,blue)+path('M20 4L34 22L48 4','none',10,blue)+say(0,40,'순환',26),'#bfe9dc',4,120,124):'');
+ case 'jamroad':return field+path('M-9 388L460 262L769 250V330L300 410H-9Z','#c9b184')+g(620,112,.92,post(0,0,'옛길'));
+ case 'fork':return village+path('M380 410L470 250H560L520 410Z','#8b7f6a')+path('M-9 352L430 300L769 330V410H-9Z','#c9b184')+rect(420,120,62,150,'#a5886b')+rect(560,104,80,166,'#b79a7a')+path('M440 236Q500 190 590 226V270H440Z','#8f838ca8',0)+g(520,92,.78,sign('골목 5분'.slice(0,2),red))+g(690,150,.72,post(0,0,'큰길'));
+ case 'smokelane':return village+rect(430,40,90,260,'#8a6f58')+rect(660,30,110,270,'#7d6450')+path('M300 410L520 250H660L769 410Z','#6e6257')+path('M330 120Q430 60 520 120T700 110T780 150V330Q660 280 560 320T330 290Z','#75696fd0',0)+path('M400 180q40-26 80 0t80 0 80 0','none',8,'#a79aa2')+balloon(560,76,170,'콜록콜록',33,-1);
+ case 'ashfloor':case 'ashwipe':case 'ashmop':case 'sweep':return hall('lit')+(b==='ashfloor'||b==='sweep'?wash('M380 330Q560 290 764 322V400H400Z','#8d8690',.75):wash('M600 340Q680 310 764 330V400H620Z','#8d8690',.6))+(b==='sweep'?path('M420 340Q440 250 520 262Q560 190 630 230Q730 200 740 290Q770 340 700 350Z','#a39ca6d8',5)+path('M392 250L470 352','none',11,'#c98a50')+path('M450 340L500 336L514 376L446 380Z',yellow)+balloon(600,84,170,'콜록콜록',33,-1):b==='ashmop'?path('M392 250L500 356','none',11,'#4f7fb0')+path('M470 350H560L574 378H462Z',light)+g(640,290,1,path('M-36-30H36L26 34H-26Z',blue)+path('M-30-16H30','none',5,light)):b==='ashwipe'?'':g(700,196,1,path('M0-90V60','none',10,'#c98a50')+path('M-24 56H24L34 100H-34Z',yellow))+cloudAsh);
+ case 'bydoor':return hall('lit')+g(520,90,1,rect(0,0,180,200,'#59617c')+rect(14,14,152,186,'#101431')+path('M14 14L70 44V216L14 200Z','#8fa3b8'))+g(600,322,1.05,npc('#9a92c7'))+g(700,330,1,npc('#cab299'));
+ case 'dog':case 'waitdog':return hall('day')+inset(634,160,(b==='waitdog'?g(0,-4,1,clock.replaceAll('54','0')).slice(0,0):'')+path('M-46 52V0Q-50-44 0-46Q50-44 46 0V52Z','#d9a066')+path('M-44-30L-66-52L-60 0ZM44-30L66-52L60 0Z','#8a5a35')+dot(-17,-10,6,ink)+dot(17,-10,6,ink)+path('M-10 10H10L0 22Z',ink,2)+path('M0 22V32M-14 36Q0 26 14 36','none',4)+(b==='waitdog'?'':say(56,-40,'?',54,red)),b==='waitdog'?'#ffb59c':'#ffe9a8',4,190,170)+(b==='waitdog'?g(470,210,.72,clock):'');
+ case 'dogcall':return hall('day')+balloon(560,86,250,'개를 부탁합니다',31,-1,blue)+inset(660,216,path('M-36 44V2Q-40-34 0-36Q40-34 36 2V44Z','#d9a066')+path('M-34-22L-52-40L-48 2ZM34-22L52-40L48 2Z','#8a5a35')+dot(-13,-6,5,ink)+dot(13,-6,5,ink)+path('M-8 10H8L0 20Z',ink,2)+path('M-14 24Q0 38 14 24','none',4),'#bfe9dc',4,140,120);
+ case 'backlane':return village+path('M-9 366L600 268H700L395 410H-9Z','#6e5a4a')+a.plume(560,-80,.8,'#5f5560')+g(470,246,.95,barrier)+repeat(3,i=>g(450+i*110,250,.5,tree));
+ case 'ricecake':return hall('lit')+g(470,262,1,rect(0,0,230,26,'#c98a50')+path('M22 26V96M208 26V96','none',11))+g(520,214,1,rect(-34,20,120,24,white,8)+repeat(3,i=>rect(-26+i*36,-8,32,30,['#9fd3a4','#fff8dc','#f0a8b0'][i],9)))+g(680,330,1.1,granny('#8b7aa8'));
+ case 'redwin':return hall('night')+redWin(480,50,250,180)+(fx==='shoes'?inset(470,262,g(-44,-26,.84,shoe),'#ffd93b',-4,128,104):'');
+ case 'lookout':return village+g(590,10,.5,a.plume(0,0,1,'#554854'))+path('M-9 347L769 163V410H-9Z','#4a3a44')+a.plume(520,-110,.8,'#6b5f6a')+g(650,80,1.1,flame)+boom('휘익',490,70,.74,-7,'#a8dcff');
+ case 'hotash':return village+path('M-9 320L769 290V410H-9Z','#b9b3b8')+repeat(5,i=>g(430+i*70,300+i%2*40,.42+i%3*.14,flame))+repeat(4,i=>path(`M${450+i*84} 290L${456+i*84} ${190-i%2*30}`,'none',13,'#2a2430'))+path('M420 260q-14-16 0-32t0-32M560 250q-14-16 0-32t0-32','none',7,white)+boom('화륵',640,84,.78,7);
  case 'closed':return indoor()+redWin(470,48,250,186)+g(595,142,1,rect(-34,-12,68,24,'#59617c',6)+dot(12,0,7,yellow))+curtain(430,28,226,'#e2694a')+curtain(706,28,226,'#e2694a')+path('M418 28H766','none',9);
  case 'bottles':return indoor({sofa:false})+redWin(560,40,150,112)+rect(430,232,336,26,'#e9dcc0')+rect(444,258,310,100,'#6f9fb8')+path('M548 258V358M650 258V358','none',4)+g(470,162,.9,tap)+g(514,206,.5,drop)+repeat(3,i=>g(560+62*i,160,1.08,P.water));
  case 'village':return village+g(24,139,.69,house())+g(520,128,1,house())+cloudAsh+inset(470,92,path('M-44-30H44V26H-4L-24 46V26H-44Z',white)+path('M-26-14V4M-26 15V16','none',10,red)+path('M-8-12H30M-8 8H20','none',7),'#ffb59c',-5,128,120);
@@ -278,11 +362,11 @@ function fire(a,b,fx){
 function common(a,b,fx,key){
  const {S,P}=a;
  switch(b){
- case 'news':return hall(S.dz==='f'?'day':'lit',true)+folk(716,330,'#8b7aa8',1.25)+(key==='radio'||key==='search'||fx==='mail'?'':g(612,330,1.06,npc('#c98d6a')+armOf('M28-58Q58-76 48-104','#c98d6a')))+
-  (key==='radio'?balloon(590,84,238,'확인된 소식',36,1,blue):fx==='mail'?balloon(590,84,238,'내일 점검합니다',30,1,blue):key==='search'?balloon(600,84,190,'연결 중…',36,1,blue):balloon(576,84,'qh'.includes(S.dz)?276:246,S.dz==='h'?'집에 가도 된대!':S.dz==='t'?'둑이 터졌대!':S.dz==='q'?'더 큰 게 온대!':'불 다 꺼졌대!',38,.5,red));
- case 'queue':return hall('th'.includes(S.dz)?'lit':'day')+line+inset(684,96,g(-41,-41,.76,clock),'#ffb59c',4);
+ case 'news':return hall(base(S)==='f'&&!(S.dz==='w'&&S.e===9)?'day':'lit',true)+folk(716,330,'#8b7aa8',1.25)+(key==='radio'||key==='search'||fx==='mail'?'':g(612,330,1.06,npc('#c98d6a')+armOf('M28-58Q58-76 48-104','#c98d6a')))+
+  (key==='radio'?balloon(590,84,238,'확인된 소식',36,1,blue):fx==='mail'?balloon(590,84,238,S.dz==='w'?'잔불 정리 중':'내일 점검합니다',30,1,blue):key==='search'?balloon(600,84,190,'연결 중…',36,1,blue):balloon(576,84,'qhew'.includes(S.dz)?276:246,S.dz==='h'?'집에 가도 된대!':S.dz==='e'?'전기 들어왔대!':S.dz==='t'?'둑이 터졌대!':S.dz==='q'?'더 큰 게 온대!':'불 다 꺼졌대!',38,.5,red));
+ case 'queue':return hall('thw'.includes(S.dz)?'lit':'day')+line+inset(684,96,g(-41,-41,.76,clock),'#ffb59c',4);
  case 'exit':return a.sky('#2a3a78','#8a86b8')+a.cloud+a.flats(-6,128,178,'#465192',1)+a.flats(138,92,118,'#5964a0',1)+rect(-5,286,770,120,'#5b6078')+g(470,92,1,rect(0,0,300,206,'#8fa3b8')+path('M-16 0L146-58L308 0Z','#54708c')+rect(50,20,196,50,'#2f8f63')+say(148,57,'대피소',36,white)+rect(104,96,90,110,'#ffe08a'))+repeat(3,i=>g(478+i*104,334+i%2*10,.95,npc(['#9a92c7','#7c9bb4','#c98d8d'][i])+armOf('M-30-58L-58-78M30-58L54-84',['#9a92c7','#7c9bb4','#c98d8d'][i])+path('M-14 0L-30 28M14 0L34 22','none',13)))+a.rain;
- case 'office':return hall(S.dz==='f'?'day':'lit',true)+g(604,324,1.35,npc(blue)+rect(-32,-155,64,27,blue,5)+rect(-45,-129,81,7,dark)+rect(-21,-88,42,28,white))+balloon(500,96,112,'확인 중',26,.6,blue);
+ case 'office':return hall(base(S)==='f'?'day':'lit',true)+g(604,324,1.35,npc(blue)+rect(-32,-155,64,27,blue,5)+rect(-45,-129,81,7,dark)+rect(-21,-88,42,28,white))+balloon(500,96,112,'확인 중',26,.6,blue);
  }
 }
 const clock=dot(54,54,50,white)+path('M54 19V54L82 67','none',9);
@@ -318,7 +402,7 @@ function continued(S,b,owns,i){
   key=prev===4?['mask','smoke'].find(k=>owns(i,k)):['smoke','mask'][prev]
  }
  if(!key||!owns(i,key))return '';
- if(['mask','smoke'].includes(key)&&['fields','paddy','ridge','block','dust','detour'].includes(b))return key;
+ if(['mask','smoke'].includes(key)&&['fields','paddy','ridge','block','dust','detour','smokelane'].includes(b))return key;
  if(key==='raincoat'&&['hill','flood','tunnel','outside','alley'].includes(b))return key;
  if(key==='blanket'&&['court','camp','empty','gran'].includes(b))return key;
  return ''
@@ -330,7 +414,7 @@ function cast(a,b,pose,prop,fx){
  const required=choice?.need||choice?.alt;
  const hero=ids.find(i=>!required||owns(i,required))??ids[0];
  const order=[hero,...ids.filter(i=>i!==hero)],n=order.length;
- const scale=[0,1.62,1.44,1.24,1.1][n],lead=[0,262,322,376,404][n],gap=[0,0,124,108,98][n];
+ const scale=b.startsWith('jam')?1.1:[0,1.62,1.44,1.24,1.1][n],car=b.startsWith('jam'),lead=car?[0,330,350,380,404][n]:[0,262,322,376,404][n],gap=[0,0,124,108,98][n];
  const row=order.map((i,j)=>{
   const active=required?owns(i,required):i===hero;
   const item=active&&prop!=='-'?prop:'';
@@ -345,6 +429,8 @@ function cast(a,b,pose,prop,fx){
   if(fx==='sock'&&active)r.sock=light;
 
   if(item==='towel')r.extra=towel;
+  if(fx==='cushion')r.extra=path('M-46-150Q0-176 46-150Q54-132 42-116Q0-136-42-116Q-54-132-46-150Z','#f2a34d')+path('M-28-146Q0-158 28-146','none',3,white);
+  if(fx==='bag')r.extra=path('M-36-176H36L42-138Q0-152-42-138Z','#df6439')+path('M-14-176Q0-192 14-176','none',6);
   if(S.m.wet)r.extra=(r.extra||'')+g(-30,-150,.36,drop)+g(30,-164,.3,drop)+g(40,-60,.34,drop); // 젖은 채로 이어진다
   if(!S.res&&['ash','clinic'].includes(b)||fx==='rub'){
    r.extra=g(43,-142,.45,marks);
@@ -371,7 +457,7 @@ function cast(a,b,pose,prop,fx){
    const x=57+j%2*262,y=309-Math.floor(j/2)*102;
    return stamp(g(x-21,y-26,size,rect(0,0,207,71,fx==='box'?'#c8935f':'#b2d0d4',9))+g(x,y,size,actor,90))
   }
-  const py=b==='ridge'?347-x*.24:b==='paddy'?341-x*.103:b==='hill'?345-(x-65)*.17:['landing','stairs','stairwell'].includes(b)?238+Math.floor(x/100)*24:y;
+  const py=b==='ridge'?347-x*.24:b==='paddy'?341-x*.103:b==='hill'?345-(x-65)*.17:['landing','stairs','stairwell','darkstair'].includes(b)?238+Math.floor(x/100)*24:y;
   return stamp(g(x,py,scale,actor))
  }).reverse().join('');
  return pose==='back'?`<g transform="translate(550 0) scale(-1 1)">${row}</g>`:row

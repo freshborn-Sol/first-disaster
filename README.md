@@ -69,14 +69,15 @@ main에 코드를 올리면 GitHub가 정전 훈련과 공통 가방을 포함�
 
 | 무엇 | 어디 |
 |---|---|
-| 오늘 할 일 하나를 고르고 보내기, 달력에 잇기 | [`nowDo`](src/game.js#L775), [`ask`, `later`](src/game.js#L973) |
+| 오늘 할 일 하나를 고르고 보내기, 달력에 잇기 | [`nowDo`](src/game.js#L888), [`ask`, `later`](src/game.js#L1085) |
 | "찾는 연습 0곳"을 세는 규칙과 계산 | [`DRILL`](scripts/fetch_genrank.py#L17), [세는 곳](scripts/fetch_genrank.py#L156) |
-| 첫 화면의 숫자와 AI마다 한 말 | [`intro`](src/game.js#L828), [`proof`](src/game.js#L783) |
-| 손전등 빛을 알아채는 카메라 (영상은 저장하거나 보내지 않음) | [`camOn`](src/game.js#L527) |
-| 위험한 선택이 더 유리하지 않은지 확인 | [`step`](src/game.js#L474), [`check_rules.js`](scripts/check_rules.js) |
-| 태풍 실전: 결과가 이어지는 11장면과 난이도 | [`lacks`](src/game.js#L476), [`check_hard.js`](scripts/check_hard.js) |
-| 장면 사이 시간을 상황에 맞추고 물과 식량을 지난 시간만큼 줄이기 | [`T`](src/game.js#L235), [`pass`](src/game.js#L481) |
-| 챙긴 물건이 막아 준 손해를 계산해 보여 주기 | [`kept`](src/game.js#L590) |
+| 첫 화면의 숫자와 AI마다 한 말 | [`intro`](src/game.js#L941), [`proof`](src/game.js#L896) |
+| 손전등 빛을 알아채는 카메라 (영상은 저장하거나 보내지 않음) | [`camOn`](src/game.js#L638) |
+| 위험한 선택이 더 유리하지 않은지 확인 | [`step`](src/game.js#L585), [`check_rules.js`](scripts/check_rules.js) |
+| 태풍, 지진, 산불 실전: 결과가 이어지는 11장면씩과 [난이도](docs/scenes.md#실전-난이도-1명-계산한-값) | [`lacks`](src/game.js#L587), [`check_hard.js`](scripts/check_hard.js) |
+| 장면 사이 시간을 상황에 맞추고 물과 식량을 지난 시간만큼 줄이기 | [`T`](src/game.js#L346), [`pass`](src/game.js#L592) |
+| 가방을 쌀 때 AI의 추천은 먼저 숨기고, 버튼을 누르면 추천 수, 측정 주, GenRank 질문 링크 보여 주기 | [추천 보기](src/game.js#L967) |
+| 챙긴 물건이 막아 준 손해를 계산해 보여 주기 | [`kept`](src/game.js#L701) |
 | 고른 행동, 쓴 물건, 장소를 만화로 그리기 | [`shots`, `paint`](src/stage.js#L3), [장면표](docs/scenes.md) |
 | 질문 27개의 쪽 만들기 | [`build.py`](scripts/build.py#L205) |
 | 태블릿, 컴퓨터 배치 | [700px부터](src/style.css#L123), [1040px부터](src/style.css#L131) |

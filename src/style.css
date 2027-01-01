@@ -278,3 +278,6 @@ body[data-v=pack] .top h2{font-size:clamp(17px,5vw,25px)}
 
 /* 태풍 실전: 앞선 선택이 남긴 것 */
 .flags{display:flex;flex-wrap:wrap;gap:6px;margin:0}.flags span{border:2px solid var(--ink);border-radius:3px;background:#fff;padding:1px 8px;font-size:14px;font-weight:700}.flags .wet{background:#bfe3f7}
+
+/* AI 추천은 눌러야 보인다 */
+.ask{padding:12px 20px 0;background:var(--pale,#fff8e3);display:grid;gap:6px}.ask button{width:100%;min-height:48px;font:inherit;font-weight:700;background:#ffda35;color:#14110f;border:3px solid #14110f;cursor:pointer}.ask button[aria-pressed=true]{background:#fff}.ask p{margin:0;font-size:14px;line-height:1.5;color:var(--soft)}

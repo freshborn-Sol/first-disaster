@@ -5,7 +5,7 @@
 const fs=require('fs'),path=require('path'),t=fs.readFileSync(path.join(__dirname,'..','src','game.js'),'utf8');
 const cut=(a,b)=>{const i=t.indexOf(a),j=t.indexOf(b,i);if(i<0||j<0)throw Error(a);return t.slice(i,j)};
 const line=a=>cut(a,'\n');
-const G=new Function(`const HR='',PK='',FDA='',KD='',KIRI='',KMA='',EQ='',YS='',S={n:4},s=x=>x.split(' ');${line('const EACH=')}
+const G=new Function(`const HR='',TF10='',CDQ='',RQ='',CO='',EPA='',ASH='',CDF='',FSG='',FP='',PK='',FDA='',KD='',KIRI='',KMA='',EQ='',YS='',S={n:4},s=x=>x.split(' ');${line('const EACH=')}
 ${cut('const DZ={','const EVS=')}${line('const M={')}
 ${line('function check(')}
 ${line('function step(')}
@@ -14,7 +14,7 @@ ${line('const T=')}
 ${line('const r2=')}
 return{DZ,S,step,pass,check,T,END}`)();
 let n=0,bad=[];
-for(const [key,d] of Object.entries(G.DZ).filter(([k])=>k!=='h'))d.ev.forEach((e,i)=>{
+for(const [key,d] of Object.entries(G.DZ).filter(([,d])=>!d.base))d.ev.forEach((e,i)=>{
   const no=e.ch.filter(c=>c.bad),ok=e.ch.filter(c=>!c.bad);if(!no.length)return;
   for(let body=1;body<=9;body++)for(const water of[0,.5,.75,1.5,3,7])for(const food of[0,1,6])for(const heavy of[false,true])for(const has of[0,1,4]){
     const run=c=>{const m={water,food,batt:3,body},log=[];G.step(m,()=>has,heavy,c,e.ch);const at=G.T[key];G.check(m,at[i],log);const now=m.body;let out=now?null:at[i];
