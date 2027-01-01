@@ -188,7 +188,7 @@ function typhoon(a,b,fx){
  case 'outside':return street(false)+gust+g(560,128,1.2,chair,22)+path('M440 206Q520 178 574 218T690 190','none',9,'#efbc69')+path('M700 62l20 8-10 16zM470 66l18-4-2 18zM640 40l14 10-16 8z','#4f9a68')+boom('휘이잉',470,70,.82,-7,'#a8dcff')+rain;
  case 'inside':return home(a,'dusk',{win:false})+g(560,54,1,rect(-16,-12,176,248,'#7a4a30')+rect(0,4,144,232,'#a8683f')+rect(18,24,108,82,'#8f5634')+rect(18,124,108,94,'#8f5634')+dot(124,122,8,yellow))+g(404,232,1,rect(0,0,148,56,'#6f9fb8',12)+rect(6,-20,52,34,white,10)+path('M60 4V54','none',4))+plant(728,330,.9);
  case 'lit':case 'outage':return home(a,'night',{win:true,curtain:'#4b2b45'})+wash('M460 236H700L752 400H404Z','#5f7fd0',.28)+g(330,0,.9,path('M0 0V45')+path('M-27 45H27L53 78H-53Z','#59607f')+path('M-16 78Q0 108 16 78','#2c3154'))+
-  (fx==='beam'?wash('M360 236L764 84V398H520Z','#ffe98d',.34)+g(566,286,.95,rect(0,0,128,44,'#a8683f')+rect(0,-14,128,18,'#c98a50'))+g(602,212,.94,P.aid):fx==='curtain'?curtain(414,26,232,'#e2694a',-34)+dot(440,150,0,ink):fx==='glow'?'':boom('툭.',486,86,.72,-8));
+  (fx==='beam'?g(566,286,.95,rect(0,0,128,44,'#a8683f')+rect(0,-14,128,18,'#c98a50'))+g(602,212,.94,P.aid):fx==='curtain'?curtain(414,26,232,'#e2694a',-34)+dot(440,150,0,ink):fx==='glow'?'':boom('툭.',486,86,.72,-8));
  case 'flood':return street()+path('M420 330V232Q580 80 740 232V330Z','#171a33')+path('M404 330V226Q580 52 756 226V330','none',15,'#aab2c8')+g(480,116,1,rect(0,0,200,42,yellow)+say(100,32,'지하차도',32))+pole(392,118)+g(96,166,.66,post(0,0,'높은 길',-1))+rain;
  case 'tunnel':return street()+path('M390 400V210Q580 10 770 210V400Z','#12152b')+path('M376 400V204Q580-20 784 204V400','none',17,'#aab2c8')+wash('M560 190Q640 150 720 190V300H560Z','#3e4a86',.6)+g(486,84,1,rect(0,0,200,42,yellow)+say(100,32,'지하차도',32))+boom('쏴아아',612,206,.8,6,'#a8dcff')+rain;
  case 'hill':return street()+path('M-9 366L769 218V410H-9Z','#7f7a8f')+path('M-9 388L769 240','none',6,white)+pole(470,86)+g(636,112,.92,post(0,0,'대피소'))+rain;
@@ -462,14 +462,14 @@ function cast(a,b,pose,prop,fx,from){
   if(['tap','eat','tune','turn','hold','reach','wipe','puff','call','beam','drops','aid'].includes(p.kind)){p.item=item==='tears'?g(-14,-20,.4,P.tears,20):item?inHand(a,item,fx):'';if(p.kind==='beam')p.beam=fx==='glow'?path('M14-7L118-46V34L14 7Z','#fff6a8',0).replace('/>',' class="no" opacity=".6"/>'):j?'':a.BEAM;if(p.kind==='hold'&&!p.item)p.kind='reach'}
   if(p.kind==='sway'&&['ashmop','sweep'].includes(b))p.item=b==='sweep'?broom:mop;
   // 쓰는 것: 마스크, 헬멧, 물안경, 수건, 방석
-  const don=(wear,at,far,keep)=>Object.assign(p,{kind:keep?'keep':'don',wear,at,far});
+  const don=(wear,at,far,keep)=>Object.assign(p,{kind:keep?'keep':'don',wear,at,far,item:''});
   if(['mask','smoke'].includes(item))don(a.faceCover(i,item),[27,-107],item==='smoke'?[36,-118]:null);
   else if(item==='helmet')don(a.hardHat(i),[-14,-136],[42,-132]);
   else if(item==='goggle')don(goggle,[20,-116],[40,-118]);
   else if(item==='towel'){don(towel,[28,-97],null,1)}
   else if(fx==='cushion')don(cushion,[-20,-134],[42,-130],1);
   else if(fx==='bag')don(headbag,[-22,-142],[38,-140],1);
-  else if(prior==='mask'||prior==='smoke')p.wear=a.faceCover(i,prior);
+  else if((prior==='mask'||prior==='smoke')&&!['puff','eat'].includes(p.kind))p.wear=a.faceCover(i,prior);
   else if(['raincoat','blanket'].includes(item)&&!give||item==='clothes'&&fx!=='sock'||item==='mat'&&!give){Object.assign(p,{kind:'wrap',coat:item==='clothes'?jacket:item==='mat'?mantle:a.wrap(item,i),sleeve:SLEEVE[item]})}
   else if(item==='gloves')Object.assign(p,{kind:'reach',to:[48,-84],item:g(-17,-17,.68,P.gloves)});
   if(['raincoat','blanket'].includes(prior)&&!p.coat&&p.kind!=='wrap')Object.assign(p,{coat:a.wrap(prior,i),sleeve:SLEEVE[prior]});
