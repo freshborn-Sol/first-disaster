@@ -86,7 +86,7 @@ t:{n:'태풍·호우',h:'태풍',why:'2013~2022년 자연재난 재산피해의 
   {t:'물티슈로 손과 얼굴을 닦는다',need:'hygiene',r:'개운해졌습니다. 옆 사람에게도 몇 장 건넸습니다.',body:1},
   {t:'체온계로 열을 잰다',need:'thermo',r:'모두 열이 없습니다. 마음이 놓여 푹 쉬었습니다.'},
   {t:'마실 물로 손을 씻는다',r:'깨끗해졌지만 물 0.5L를 썼습니다.',water:-.5},
-  {t:'그대로 밥을 먹는다',r:'밤에 배가 아파 거의 자지 못했습니다.',body:-1}]},
+  {t:'그대로 밥을 먹는다',r:'배가 아파 한참을 누워 있었습니다.',body:-1}]},
  {pic:'rumor',t:'"둑이 터졌대!" 누군가 외칩니다',d:'사람들이 짐을 챙겨 뛰기 시작합니다. 휴대폰은 잘 터지지 않습니다.',ch:[
   {t:'라디오를 켜 확인한다',need:'radio',r:'둑은 멀쩡하고 비가 약해진다고 합니다. 옆 사람들에게도 알려 줬습니다.'},
   {t:'사람들을 따라 뛴다',bad:1,r:'한 시간 뒤 헛소문이었다는 걸 알았습니다. 물을 많이 마셨습니다.',body:-2,water:-.5},
@@ -183,7 +183,7 @@ const TT=()=>T[S.dz];
 const PART=h=>h<6?'새벽':h<11?'아침':h<17?'낮':h<21?'저녁':'밤', DAY=['첫날','둘째 날','셋째 날','넷째 날'];
 const date=h=>{const m=Math.round((AT[S.dz]+h)*60),H=Math.floor(m/60)%24;return{d:DAY[Math.floor(m/1440)],p:PART(H),h:H%12||12,m:m%60}};
 const when=h=>{const x=date(h);return `${x.d} ${x.p} ${x.h}시${x.m?` ${x.m}분`:''}`};
-const long=h=>h<1?`${Math.round(h*60)}분`:`${Math.round(h)}시간`, since=h=>h?`${long(h)}째`:'시작하자마자';
+const long=h=>{const t=Math.round(h*60),H=Math.floor(t/60),m=t%60;return [H&&`${H}시간`,m&&`${m}분`].filter(Boolean).join(' ')||'0분'}, since=h=>h?`${long(h)}째`:'시작하자마자';
 // 다음 장면으로 가는 버튼: 같은 날이면 지나는 시간, 날이 바뀌면 도착하는 때를 쓴다
 const leap=(h,to)=>{if(to>=END)return '72시간째까지 버티기';const a=date(h),b=date(to);return a.d===b.d?`${long(to-h)} 뒤로`:`${b.d} ${b.p}으로`};
 const M={water:['물','L',6],food:['식량','끼',6],batt:['배터리','칸',7],body:['체력','칸',8]};
@@ -419,8 +419,8 @@ function check(m,h,log){for(const k in M){m[k]=Math.min(M[k][2]+1,Math.max(0,m[k
 function step(m,have,heavy,c,ch){const b0=m.body,u=c.need||c.alt,ok=!c.alt||have(c.alt)>0,h=c.walk&&heavy,few=u&&EACH.has(u)&&have(u)>0&&have(u)<S.n;for(const k of['water','batt','body'])m[k]+=c[k]||0;if(c.food)m.food+=c.food;if(!ok)m.body+=c.nob;if(h)m.body-=1;if(few)m.body-=1;if(!c.bad&&ch.some(x=>x.bad))m.body=Math.max(m.body,b0-1,Math.min(b0,1));return{ok,heavy:h,few}}
 // 시간이 흐를 때: 물은 하루 2L를 지난 시간만큼 마신다. 식량, 배터리는 12시간마다 한 칸씩이고, 그때까지 물이나 식량이 없었으면 체력이 준다
 const r2=x=>Math.round(x*100)/100, drank=(h,to)=>r2(r2(to/12)-r2(h/12)), turns=(h,to)=>Math.floor(to/12)-Math.floor(h/12);
-function pass(m,h,to,log){while(h<to){const q=Math.min(to,(Math.floor(h/12)+1)*12),dry=['water','food'].filter(k=>!m[k]).length,w=m.water,use=drank(h,q);m.water=Math.max(0,r2(w-use));if(w&&!m.water){const z=Math.round(h+w*12);if(z<END&&!log.some(l=>l[0]==='water'))log.push(['water',z])}
- if(q%12===0){m.food-=1;m.batt-=1;m.body-=dry}h=q;check(m,h,log);if(!m.body)return h}return null}
+function pass(m,h,to,log,cut){while(h<to){const q=Math.min(to,(Math.floor(h/12)+1)*12),dry=['water','food'].filter(k=>!m[k]),w=m.water,use=drank(h,q);m.water=Math.max(0,r2(w-use));if(w&&!m.water){const z=Math.round(h+w*12);if(z<END&&!log.some(l=>l[0]==='water'))log.push(['water',z])}
+ if(q%12===0){m.food-=1;m.batt-=1;if(cut)for(const k of['water','food'])if(!m[k]&&dry.includes(k)&&m.body)cut[k]+=1;m.body-=dry.length}h=q;check(m,h,log);if(!m.body)return h}return null}
 const score=x=>(x.out??999)*10+x.body;
 const top1=log=>log.length?[...log].sort((a,b)=>a[1]-b[1])[0]:null;
 // AI 가방 하나를 내 선택대로 움직인다. 내가 고른 행동에 필요한 물건이 그 가방에 없으면, 물건 없이 할 수 있는 행동으로 바꾼다.
@@ -526,7 +526,7 @@ function found(ok){if(S.fs.training)put(trainingSlot,null);const {k,back}=S.fs,s
  else{if(back==='end')S.finds.push([k,s]);S.fh=ok?`${jo(NAME(k),'을','를')} ${took(s)} 만에 찾았습니다.${cmp}`:`${jo(NAME(k),'을','를')} 찾지 못했습니다. 찾으면 가방 가까이에 두세요.`}
  S.fs=null;if(back==='ev'&&!S.m.body){S.out=S.h;S.runs.push({n:bagName(),dz:S.dz,out:S.h,body:0});show('end')}else show(back==='intro'?'done':back)}
 setInterval(()=>{const x=$('#tm');if(x&&S.fs)x.textContent=clock()},500);
-function start(k){S.undo=null;S.dz=k;S.secureFirst=false;S.furniture=null;S.losses=[];S.handled=[];S.picks=[];S.out=null;S.away=-1;S.lost=[];S.finds=[];S.out0=false;S.q=null;S.fr='';S.lit=false;S.m=init(any,per('w'),per('f'));S.h=0;S.e=0;S.log=[];S.used=[];S.lack=[];S.split=[];S.few=[];S.res=null;S.me=null;if(S.boost){const [k,s]=S.boost;S.m.body+=1;S.finds.push([k,s]);S.fr=`우리 집 ${jo(NAME(k),'을','를')} ${took(s)} 만에 찾아 체력 1칸을 더 갖고 시작합니다.`;S.had=k;S.boost=null}else S.had='';check(S.m,0,S.log);if(k==='q')ask();show('ev')}
+function start(k){S.undo=null;S.dz=k;S.secureFirst=false;S.furniture=null;S.losses=[];S.dry={water:0,food:0};S.handled=[];S.picks=[];S.out=null;S.away=-1;S.lost=[];S.finds=[];S.out0=false;S.q=null;S.fr='';S.lit=false;S.m=init(any,per('w'),per('f'));S.h=0;S.e=0;S.log=[];S.used=[];S.lack=[];S.split=[];S.few=[];S.res=null;S.me=null;if(S.boost){const [k,s]=S.boost;S.m.body+=1;S.finds.push([k,s]);S.fr=`우리 집 ${jo(NAME(k),'을','를')} ${took(s)} 만에 찾아 체력 1칸을 더 갖고 시작합니다.`;S.had=k;S.boost=null}else S.had='';check(S.m,0,S.log);if(k==='q')ask();show('ev')}
 // 챙긴 물건이 막아 준 손해. 고르기 전 상태의 복사본에서, 물건 없이 하는 안전한 선택(대신 쓸 물건이면 그 물건이 없을 때의 같은 선택)을 같은 규칙으로 계산해 실제 선택과 비교한다
 function kept(c,ch,b,ok){const u=c.need||(ok&&c.alt);if(!u||c.bad||['thermo','goggle'].includes(u))return ''; // 체온계와 수경은 규칙으로는 이득이지만 이유를 설명할 수 없어 적지 않는다
 
@@ -539,7 +539,7 @@ function act(i){const e=EVS()[S.e],c=e.ch[i],b={...S.m},ov=over().filter(([,i])=
  if(few&&!S.few.includes(u))S.few.push(u);check(S.m,S.h,S.log);
  if(b.body>S.m.body)S.losses.push({e:S.e,h:S.h,t:c.t,loss:b.body-S.m.body,bad:!!c.bad});
  S.res={kept:kept(c,e.ch,b,ok),r:(ok?c.r:c.no)+(few?` 그런데 ${jo(NAME(u),'은','는')} ${here(u)}명 몫뿐이라 나머지는 고생했습니다.`:'')+(heavy?` ${S.n>1?ov.map(([,i])=>nm(i)).join(', ')+'의 가방이':'가방이'} 너무 무거워 자주 쉬어야 했습니다.`:''),src:c.src,d:Object.keys(M).filter(k=>S.m[k]!==b[k]).map(k=>`${M[k][0]} ${S.m[k]>b[k]?'+':'-'}${won(Math.abs(S.m[k]-b[k]))}${M[k][1]}`).join(', ')};draw();$('#next')?.focus({preventScroll:true});scrollTo(0,0)}
-function next(){S.ending='choice';if(S.m.body){const to=TT()[S.e+1]??END;S.h=pass(S.m,S.h,to,S.log)??to;if(!S.m.body)S.ending=!S.m.water&&!S.m.food?'물과 식량':!S.m.water?'물':'식량'}S.e++;S.res=null;leave();ask();if(S.m.body&&S.e<TT().length)personal();
+function next(){S.ending='choice';if(S.m.body){const to=TT()[S.e+1]??END;S.dry||={water:0,food:0};S.h=pass(S.m,S.h,to,S.log,S.dry)??to;if(!S.m.body)S.ending=!S.m.water&&!S.m.food?'물과 식량':!S.m.water?'물':'식량'}S.e++;S.res=null;leave();ask();if(S.m.body&&S.e<TT().length)personal();
  if(!S.m.body||S.e>=TT().length){S.out=S.m.body?null:S.h;const f=first();S.runs.push({n:bagName(),dz:S.dz,out:S.out,body:S.m.body,h:f?f[1]:END,k:f&&f[0]});S.fh='';S.hm='';S.om='';show('end')}else show('ev')}
 const first=()=>top1(S.log);
 // 보완할 것: 떨어진 것, 내 상황에 빠진 것, 게임에서 아쉬웠던 것, AI 다수가 말한 것 순서
@@ -557,15 +557,16 @@ function fixes(){const o=[],L=[...S.log].sort((a,b)=>a[1]-b[1]),at=k=>L.find(l=>
  return o}
 // 물을 더 넣을 자리가 없는 사람의 가방에서 먼저 뺄 만한 것: 이번에 꺼내지 않았고 AI도 적게 말한 무거운 물건
 function waterOption(){
+ const needed=new Set(EVS().flatMap(e=>e.ch.filter(c=>!c.bad).map(c=>c.need||c.alt))); // 이번 재난에서 쓰는 물건은 빼자고 하지 않는다
  if(sum('w')>=6*S.n||over().length)return null;
  const options=[];
  mem().forEach((m,i)=>{
-  const keys=m.has.filter(k=>!mine().includes(k)&&!['food','light','power','aid','helmet','smoke','clothes','mask','meds'].includes(k))
+  const keys=m.has.filter(k=>!needed.has(k)&&!mine().includes(k)&&!['food','light','power','aid','helmet','smoke','clothes','mask','meds','battery'].includes(k))
    .sort((a,b)=>Number(b in J)-Number(a in J)||Number(S.used.includes(a))-Number(S.used.includes(b))||W[b][1]-W[a][1]);
   let space=free(m),drop=[];
   while(space<.999&&keys.length){const k=keys.shift();drop.push(k);space+=W[k][1]}
   const liters=Math.min(6*S.n-sum('w'),Math.floor(space+.001),12-m.w);
-  if(liters>0)options.push({i,drop,liters})
+  if(liters>0&&drop.length<3)options.push({i,drop,liters})
  });
  return options.sort((a,b)=>a.drop.length-b.drop.length||b.liters-a.liters)[0]
 }
@@ -680,6 +681,12 @@ function worst(){
  const priority=x=>!x.bad?0:({t:{3:4,1:3,2:2},q:{0:4,6:4,1:3},f:{2:4,3:4,1:3,5:2}}[S.dz][x.e]||1);
  return S.losses.reduce((a,b)=>!a||b.loss>a.loss||b.loss===a.loss&&priority(b)>priority(a)?b:a,null)
 }
+// 물이나 식량이 모자라 잃은 체력이 선택 하나로 잃은 것보다 크면 그것을 먼저 말한다. 위험한 선택으로 끝난 판은 그 선택이 먼저다
+function thirst(){
+ const d=S.dry||{water:0,food:0},n=d.water+d.food;
+ if(n<=(worst()?.loss||0)||S.out!==null&&S.ending==='choice')return null;
+ return {n,w:d.water&&d.food?'물과 식량이':d.water?'물이':'식량이'}
+}
 function nextAction(x){
  if(x.bad)return advice[S.dz][x.e];
  const tips={
@@ -691,13 +698,15 @@ function nextAction(x){
 }
 function lesson(){
  const x=worst();
- if(!x||(!x.bad&&S.ending!=='choice'))return null;
+ if(thirst()||!x||(!x.bad&&S.ending!=='choice'))return null;
  return {k:'@route',t:nextAction(x),why:'가족과 함께 이 상황에서 할 행동을 정해 보세요.',icon:'radio'}
 }
 function cause(){
  const x=worst(),risks=S.picks.filter((p,i)=>EVS()[i]?.ch[p]?.bad).length;
  const count=risks?`위험한 선택 ${risks}회 · `:'';
  const end=S.out!==null&&S.ending!=='choice'?S.ending+' 부족으로 체력이 다했습니다. ':'';
+ const dry=thirst();
+ if(dry)return `<p class="cause">${end}${dry.w} 모자라 체력 −${dry.n}칸${risks?` · 위험한 선택 ${risks}회`:''}</p>`;
  if(!x)return end||risks?`<p class="cause">${end}${risks?'위험한 선택 '+risks+'회':''}</p>`:'';
  const tip=nextAction(x);
  return `<p class="cause">${end}${count}${when(x.h)} ‘${x.t}’에서 체력 −${x.loss}칸 · ${tip}</p>`

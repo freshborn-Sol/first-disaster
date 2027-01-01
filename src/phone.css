@@ -45,6 +45,7 @@
  body[data-v=ev] .g4{padding:5px 14px 8px;gap:8px}
  body[data-v=ev] .g4 b{font-size:16px}
  body[data-v=ev] .in{padding:10px 14px 16px;gap:8px}
+ body[data-v=ev] .panel:has(~.in #res):has(~.in .miss:not(#res)) .pic{height:16svh}
  body[data-v=ev] .ch{gap:7px}
  body[data-v=ev] .ch button{font-size:15px;line-height:1.25;min-height:44px;padding:6px 10px;border-width:2px;box-shadow:2px 2px var(--ink)}
  body[data-v=ev] .ch small{display:inline;margin-left:6px;font-size:13px}

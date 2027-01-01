@@ -211,7 +211,7 @@ function fire(a,b,fx){
  const village=a.sky('#f77c45','#ffe48b')+dot(221,91,49,'#ffe695')+ridgeFire+path('M-9 288L769 262V410H-9Z','#8a765c')+wash('M-9 300L769 272V300L-9 332Z','#ffcf7a',.3);
  const indoor=(o)=>home(a,'dusk',{win:false,...o});
  const redWin=(x,y,w,h)=>`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 262 190">${rect(-5,-5,272,200,'#ff9a55')+path('M-9 130L60 76L120 112L190 60L270 120V200H-9Z','#853d3a')+g(84,58,.5,flame)+g(170,20,.62,flame)}</svg>`+frameWin(x,y,w,h);
- const field=outdoors(a)+plume(600,-98,.74,'#75626a')+path('M-9 291L460 200L769 227V410H-9Z','#93b83f')+path('M0 340L690 217M152 403L760 250M340 408L760 291','none',9,'#5f8a33');
+ const field=a.sky('#f58a4c','#ffe6a6')+dot(137,85,46,'#ffe695')+path('M0 204L115 142L350 226L600 118L760 208V320H0Z','#9a6a4a')+rect(-5,279,770,128,'#a8a05a')+plume(600,-98,.74,'#75626a')+path('M-9 291L460 200L769 227V410H-9Z','#a3a840')+path('M0 340L690 217M152 403L760 250M340 408L760 291','none',9,'#5f8a33');
  const wing=hall('lit',true)+g(638,290,1.16,medic)+rect(520,215,246,85,'#a0cdc3')+g(643,256,.8,cross);
  switch(b){
  case 'porch':return village+g(500,122,1,house())+path('M0 322H470','none',6)+repeat(6,i=>path(`M${i*76+14} 290V336`,'none',9))+path('M0 302H440','none',8);
@@ -279,7 +279,7 @@ function continued(S,b,owns,i){
   key=prev===4?['mask','smoke'].find(k=>owns(i,k)):['smoke','mask'][prev]
  }
  if(!key||!owns(i,key))return '';
- if(['mask','smoke'].includes(key)&&['fields','paddy','ridge','block','dust'].includes(b))return key;
+ if(['mask','smoke'].includes(key)&&['fields','paddy','ridge','block','dust','detour'].includes(b))return key;
  if(key==='raincoat'&&['hill','flood','tunnel','outside'].includes(b))return key;
  if(key==='blanket'&&['court','camp','empty'].includes(b))return key;
  return ''
