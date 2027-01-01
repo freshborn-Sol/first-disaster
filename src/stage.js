@@ -329,7 +329,7 @@ function fire(a,b,fx){
  case 'jamroad':return field+path('M-9 388L460 262L769 250V330L300 410H-9Z','#c9b184')+g(620,112,.92,post(0,0,'옛길'));
  case 'fork':return village+path('M380 410L470 250H560L520 410Z','#8b7f6a')+path('M-9 352L430 300L769 330V410H-9Z','#c9b184')+rect(420,120,62,150,'#a5886b')+rect(560,104,80,166,'#b79a7a')+path('M440 236Q500 190 590 226V270H440Z','#8f838ca8',0)+g(520,92,.78,sign('골목 5분'.slice(0,2),red))+g(690,150,.72,post(0,0,'큰길'));
  case 'smokelane':return village+rect(430,40,90,260,'#8a6f58')+rect(660,30,110,270,'#7d6450')+path('M300 410L520 250H660L769 410Z','#6e6257')+path('M330 120Q430 60 520 120T700 110T780 150V330Q660 280 560 320T330 290Z','#75696fd0',0)+path('M400 180q40-26 80 0t80 0 80 0','none',8,'#a79aa2')+balloon(560,76,170,'콜록콜록',33,-1);
- case 'ashfloor':case 'ashwipe':case 'ashmop':case 'sweep':return hall('lit')+(b==='ashfloor'||b==='sweep'?wash('M380 330Q560 290 764 322V400H400Z','#8d8690',.75):wash('M600 340Q680 310 764 330V400H620Z','#8d8690',.6))+(b==='sweep'?path('M420 340Q440 250 520 262Q560 190 630 230Q730 200 740 290Q770 340 700 350Z','#a39ca6d8',5)+path('M392 250L470 352','none',11,'#c98a50')+path('M450 340L500 336L514 376L446 380Z',yellow)+balloon(600,84,170,'콜록콜록',33,-1):b==='ashmop'?path('M392 250L500 356','none',11,'#4f7fb0')+path('M470 350H560L574 378H462Z',light)+g(640,290,1,path('M-36-30H36L26 34H-26Z',blue)+path('M-30-16H30','none',5,light)):b==='ashwipe'?'':g(700,196,1,path('M0-90V60','none',10,'#c98a50')+path('M-24 56H24L34 100H-34Z',yellow))+cloudAsh);
+ case 'ashfloor':case 'ashwipe':case 'ashmop':case 'sweep':return hall('lit')+(b==='ashfloor'||b==='sweep'?wash('M380 330Q560 290 764 322V400H400Z','#8d8690',.75):wash('M600 340Q680 310 764 330V400H620Z','#8d8690',.6))+(b==='sweep'?path('M420 340Q440 250 520 262Q560 190 630 230Q730 200 740 290Q770 340 700 350Z','#a39ca6d8',5)+balloon(600,84,170,'콜록콜록',33,-1):b==='ashmop'?g(640,290,1,path('M-36-30H36L26 34H-26Z',blue)+path('M-30-16H30','none',5,light)):b==='ashwipe'?'':g(700,196,1,path('M0-90V60','none',10,'#c98a50')+path('M-24 56H24L34 100H-34Z',yellow))+cloudAsh);
  case 'bydoor':return hall('lit')+g(520,90,1,rect(0,0,180,200,'#59617c')+rect(14,14,152,186,'#101431')+path('M14 14L70 44V216L14 200Z','#8fa3b8'))+g(600,322,1.05,npc('#9a92c7'))+g(700,330,1,npc('#cab299'));
  case 'dog':case 'waitdog':return hall('day')+inset(634,160,(b==='waitdog'?g(0,-4,1,clock.replaceAll('54','0')).slice(0,0):'')+path('M-46 52V0Q-50-44 0-46Q50-44 46 0V52Z','#d9a066')+path('M-44-30L-66-52L-60 0ZM44-30L66-52L60 0Z','#8a5a35')+dot(-17,-10,6,ink)+dot(17,-10,6,ink)+path('M-10 10H10L0 22Z',ink,2)+path('M0 22V32M-14 36Q0 26 14 36','none',4)+(b==='waitdog'?'':say(56,-40,'?',54,red)),b==='waitdog'?'#ffb59c':'#ffe9a8',4,190,170)+(b==='waitdog'?g(470,210,.72,clock):'');
  case 'dogcall':return hall('day')+balloon(560,86,250,'개를 부탁합니다',31,-1,blue)+inset(660,216,path('M-36 44V2Q-40-34 0-36Q40-34 36 2V44Z','#d9a066')+path('M-34-22L-52-40L-48 2ZM34-22L52-40L48 2Z','#8a5a35')+dot(-13,-6,5,ink)+dot(13,-6,5,ink)+path('M-8 10H8L0 20Z',ink,2)+path('M-14 24Q0 38 14 24','none',4),'#bfe9dc',4,140,120);
@@ -375,21 +375,38 @@ const badge=(body)=>g(525,116,1,rect(0,0,190,150,white,26)+body);
 const envelope=rect(0,0,116,80,white,6)+path('M1 2L58 46L114 2');
 const towel=path('M7-113L37-116L45-84L11-93Z','#78c6de',3);
 const phoneKeys=['phone','text','off','search'];
-function armFor(a,key,pose,fx){
- const {limb,P}=a;
- const [x,y]=pose==='wipe'?[32,-103]:pose==='shout'?[33,-108]:pose==='reach'?[57,-91]:[45,-79];
- return c=>{
-  const icon=phoneKeys.includes(key)?phone+(fx==='charge'?bolt:''):P[key];
-  const hand=dot(x,y,7,key==='gloves'?'#df6039':'#ffce98');
-  const reach=limb(`M6-84Q19 ${pose==='reach'?-74:-54} ${x} ${y}`,c,11);
-  const tool=key==='radio'?g(29,-112,.72,P.radio):key==='light'?g(43,-91,.49,P.light):key==='whistle'?g(30,-116,.43,P.whistle):
-   key==='thermo'?g(35,-113,.51,P.thermo):key==='tears'?g(41,-137,.4,P.tears,20):
-   key==='hygiene'?rect(24,-113,20,21,white,3):
-   key==='gloves'?g(46,-107,.44,P.gloves):
-   ['goggle','candle','pain','tumbler','paper','toilet','power'].includes(key)?'':
-   icon?g(x-(phoneKeys.includes(key)?9:17),y-29,.61,icon):'';
-  return reach+tool+(key==='gloves'?'':hand)
- }
+const note=rect(-15,-22,30,38,white,2)+path('M-9-13H9M-9-5H9M-9 3H4','none',3);
+// 손에 든 물건. (0,0)이 손이다
+function inHand(a,key,fx){
+ const {P}=a,u=(k,s,x,y,r=0)=>g(x*s,y*s,s,P[k],r);
+ if(phoneKeys.includes(key))return g(-9,-29,.61,phone+(fx==='charge'?bolt:''));
+ if(key==='light')return a.TORCH;
+ if(key==='docs')return note;
+ if(['candle','lamp','pain','tumbler','paper','toilet','power','gloves','mat','tent','blanket','clothes'].includes(key)&&fx!=='give')return '';
+ if(key==='radio')return u('radio',.72,-22,-48);
+ if(key==='whistle')return u('whistle',.43,-12,-30);
+ if(key==='thermo')return u('thermo',.51,-10,-32);
+ if(key==='hygiene')return rect(-9,-12,20,21,white,3);
+ return P[key]?u(key,.61,-28,-47):''
+}
+// 바닥까지 닿는 비와 걸레. 손을 따라 움직인다
+const broom=path('M-9-26L26 58','none',6,'#c98a50')+path('M15 56L36 50L50 72L14 76Z',yellow,4),mop=path('M-9-26L30 62','none',6,'#4f7fb0')+path('M12 60H54L60 74H8Z',light,4);
+// 도구와 자세를 손동작으로 바꾼다. actor.js의 kind와 손의 마지막 자리
+function deedOf(a,b,pose,key,fx){
+ if(['ashmop','sweep','ashwipe','sink'].includes(b)&&pose!=='stand')return{kind:'sway',to:[44,-76]};
+ if(b==='under')return{kind:'table',to:[56,-82]};
+ if(key==='tears')return{kind:'drops',to:[40,-131]};
+ if(fx==='rub')return{kind:'wipe',to:[29,-113]};
+ if(key==='aid')return{kind:'aid',to:[33,-42]};
+ if(key==='whistle')return{kind:'puff',to:[36,-103]};
+ if(key==='light'||fx==='glow')return{kind:'beam',to:[44,-82]};
+ if(pose==='call')return{kind:'call'};
+ if(pose==='shout')return{kind:'shout',to:[35,-106]};
+ if(pose==='wipe')return{kind:'wipe',to:[32,-103]};
+ if(pose==='reach')return{kind:'reach',to:[53,-89]};
+ if(key==='shoes'&&pose!=='walk')return{kind:'stoop'};
+ if(pose==='hold'&&key!=='-'||upright.includes(pose)&&key!=='-'&&key!=='shoes')return phoneKeys.includes(key)?{kind:'tap',to:[43,-84]}:['food','choco'].includes(key)?{kind:'eat',to:[42,-80]}:key==='radio'?{kind:'tune',to:[40,-84]}:key==='tool'?{kind:'turn',to:[38,-78]}:{kind:'hold',to:[45,-79]};
+ return{}
 }
 const upright=['walk','back','run'];
 // 새로고침과 재시도 모두 원래 선택 기록으로 재구성한다. 장소가 달라지면 벗는다.
@@ -407,60 +424,71 @@ function continued(S,b,owns,i){
  if(key==='blanket'&&['court','camp','empty','gran'].includes(b))return key;
  return ''
 }
-function cast(a,b,pose,prop,fx){
- const {S,choice,one,P}=a;
+// 어른과 어린이의 옷. 몸에 두르는 것은 wrap 동작으로 걸친다
+const jacket=path('M-15-96L2-100L11-86L25-97L32-38H-16Z','#4699e1',4)+path('M10-85V-39M-12-54H28','none',3,white);
+const mantle=path('M-19-98Q2-106 20-98L39-24Q4-12-37-24Z','#c8643c',4)+path('M-28-50Q2-40 31-50M2-98V-20','none',3,white);
+const cushion=path('M-46-150Q0-176 46-150Q54-132 42-116Q0-136-42-116Q-54-132-46-150Z','#f2a34d')+path('M-28-146Q0-158 28-146','none',3,white);
+const headbag=path('M-36-176H36L42-138Q0-152-42-138Z','#df6439')+path('M-14-176Q0-192 14-176','none',6);
+const goggle=path('M-13-122L12-120','none',6)+rect(7,-128,36,19,'#53ceefba',7)+path('M16-124L21-116','none',3,white);
+const wetDrops=g(-30,-150,.36,drop)+g(30,-164,.3,drop)+g(40,-60,.34,drop); // 젖은 채로 이어진다
+const SLEEVE={raincoat:'#ffcf22',blanket:'#e7f7ff',clothes:'#4699e1',mat:'#c8643c'};
+// 사람들을 세우고 저마다 할 일을 정한다. 움직임은 actor.js가 만든다
+function cast(a,b,pose,prop,fx,from){
+ const {S,choice,P,rig}=a;
  const ids=S.mem.slice(0,S.n).map((_,i)=>i).filter(i=>i!==S.away);
  const owns=(i,key)=>S.mem[i].has.includes(key)&&!S.lost.includes(key);
  const required=choice?.need||choice?.alt;
  const hero=ids.find(i=>!required||owns(i,required))??ids[0];
  const order=[hero,...ids.filter(i=>i!==hero)],n=order.length;
  const scale=b.startsWith('jam')?1.1:[0,1.62,1.44,1.24,1.1][n],car=b.startsWith('jam'),lead=car?[0,330,350,380,404][n]:[0,262,322,376,404][n],gap=[0,0,124,108,98][n];
- const row=order.map((i,j)=>{
+ const sit=pose==='sit'||pose==='lie',lie=pose==='lie',walk=upright.includes(pose);
+ const wasSit=['sit','lie'].includes(from);
+ const slope=b==='ridge'?-.24:b==='paddy'?-.103:b==='hill'?-.17:['landing','stairs','stairwell','darkstair'].includes(b)?.24:0;
+ const people=order.map((i,j)=>{
   const active=required?owns(i,required):i===hero;
   const item=active&&prop!=='-'?prop:'';
-  const prior=continued(S,b,owns,i);
-  const key=item==='mat'?'':['raincoat','blanket','helmet','light'].includes(item)&&fx!=='give'?item:fx==='give'?'':prior;
-  const sit=pose==='sit'||pose==='lie',lying=pose==='lie',walk=upright.includes(pose);
-  const mood=S.res?choice.bad?'wince':choice.nob&&!active?'tired':lying?(choice.body<0?'tired':'sleep'):pose==='shout'?'shout':choice.body<0?'tired':'calm':['court','camp','empty','gran'].includes(b)?'cold':S.m.body<=3?'tired':'worry';
-  const r={face:mood,walk,run:pose==='run',gear:key,rest:sit,sit:sit&&!lying,lying,call:pose==='call'&&active};
-  r.mask=['mask','smoke'].includes(item)?item:prior==='mask'||prior==='smoke'?prior:'';
-  if(item==='clothes'&&fx!=='sock')r.coat=path('M-15-96L2-100L11-86L25-97L32-38H-16Z','#4699e1',4)+path('M10-85V-39M-12-54H28','none',3,white);
-  if(item==='mat'&&fx!=='give')r.coat=path('M-19-98Q2-106 20-98L39-24Q4-12-37-24Z','#c8643c',4)+path('M-28-50Q2-40 31-50M2-98V-20','none',3,white);
-  if(fx==='sock'&&active)r.sock=light;
-
-  if(item==='towel')r.extra=towel;
-  if(fx==='cushion')r.extra=path('M-46-150Q0-176 46-150Q54-132 42-116Q0-136-42-116Q-54-132-46-150Z','#f2a34d')+path('M-28-146Q0-158 28-146','none',3,white);
-  if(fx==='bag')r.extra=path('M-36-176H36L42-138Q0-152-42-138Z','#df6439')+path('M-14-176Q0-192 14-176','none',6);
-  if(S.m.wet)r.extra=(r.extra||'')+g(-30,-150,.36,drop)+g(30,-164,.3,drop)+g(40,-60,.34,drop); // 젖은 채로 이어진다
-  if(!S.res&&['ash','clinic'].includes(b)||fx==='rub'){
-   r.extra=g(43,-142,.45,marks);
-   const y=b==='clinic'?-133:-110;
-   r.arm=c=>a.limb(`M0-80Q46-55 28 ${y}`,c,10)+dot(28,y,8,'#fac798')
-  }
-  if(item==='goggle')r.extra=path('M-13-122L12-120','none',6)+rect(7,-128,36,19,'#53ceefba',7)+path('M16-124L21-116','none',3,white);
-  if(item==='aid')r.arm=c=>a.limb('M7-82Q15-58 32-42',c,11)+dot(32,-42,7,'#fac798');
-  if(item==='light'&&j)r.arm=armFor(a,item,'hold',fx);
-  if(item==='gloves')r.arm=c=>a.limb('M9-80L34-63L48-81',c,12)+g(29,-104,.68,P.gloves);
-  if(b==='under')r.arm=c=>a.limb('M3-85L25-62L58-79',c,12)+dot(58,-79,8,'#ffd29d');
-  if((['reach','hold','shout','wipe','call'].includes(pose)||walk&&item)&&active&&!r.call&&!['light','raincoat','helmet','shoes','mask','smoke','gloves'].includes(item))
-   r.arm=armFor(a,item,pose,fx);
-  if((item==='light'||item==='phone'&&fx==='glow')&&!j){
-   const hand=armFor(a,item,'hold',fx);
-   r.arm=c=>path(`M52-87L${fx==='glow'?'150-128V-52':'349-172V-37'}Z`,'#fff99988',0)+hand(c)
-  }
-  const x=(b==='under'&&n===1?381:lead)-j*gap*scale,y=343;
-  const beside=sit&&!lying?`<g opacity="1">${a.pack(a.bagOf(i),i)}</g>`:'';
-  const actor=beside+one(i,0,0,1,S.c,0,r)+(item==='shoes'?g(0,0,S.mem[i].lim===5?.7:1,g(-22,-20,.37,shoe)):'')+(fx==='patch'&&active?g(0,0,S.mem[i].lim===5?.7:1,rect(29,-19,12,16,white,2)):'');
-  const stamp=body=>`<g data-actor="${i}" data-item="${item}">${body}</g>`;
-  if(lying){
-   const size=[0,1.46,1.22,1.06,.94][n];
-   const x=57+j%2*262,y=309-Math.floor(j/2)*102;
-   return stamp(g(x-21,y-26,size,rect(0,0,207,71,fx==='box'?'#c8935f':'#b2d0d4',9))+g(x,y,size,actor,90))
-  }
-  const py=b==='ridge'?347-x*.24:b==='paddy'?341-x*.103:b==='hill'?345-(x-65)*.17:['landing','stairs','stairwell','darkstair'].includes(b)?238+Math.floor(x/100)*24:y;
-  return stamp(g(x,py,scale,actor))
- }).reverse().join('');
- return pose==='back'?`<g transform="translate(550 0) scale(-1 1)">${row}</g>`:row
+  const prior=continued(S,b,owns,i),give=fx==='give';
+  const mood=S.res?choice.bad?'wince':choice.nob&&!active?'tired':lie?(choice.body<0?'tired':'sleep'):pose==='shout'?'shout':choice.body<0?'tired':'calm':['court','camp','empty','gran'].includes(b)?'cold':S.m.body<=3?'tired':'worry';
+  const p=a.build(i),old=['court','camp','empty','gran'].includes(b)?'cold':'worry';
+  p.kit.face=q=>a.eyes(p.kit.hot&&!S.res?'tired':q.u<.5?old:mood,q,i);
+  // 물건이 필요 없는 행동은 대표가 하고, 나머지는 지켜본다
+  Object.assign(p,{i,z:scale*(p.child?.7:1),dir:1,act:'do',seat:sit&&!lie,lower:S.res&&!wasSit,bare:sit,lie,over:S.m.wet?wetDrops:'',flinch:S.res&&choice.bad,
+   move:walk&&S.res?(pose==='run'?'run':'walk'):pose==='stop'&&S.res?'stop':''},active||b==='under'?deedOf(a,b,pose,item||(required?'-':prop),fx):{});
+  if(sit)p.lean*=.4;
+  if(b==='heel'||fx==='patch')p.foot='#f6c69c';
+  if(fx==='sock'&&active)p.foot=light;
+  if(fx==='patch'&&active)p.patch=1;
+  if(item==='shoes')p.shoes='#df6439';
+  if(['tap','eat','tune','turn','hold','reach','wipe','puff','call','beam','drops','aid'].includes(p.kind)){p.item=item==='tears'?g(-14,-20,.4,P.tears,20):item?inHand(a,item,fx):'';if(p.kind==='beam')p.beam=fx==='glow'?path('M14-7L118-46V34L14 7Z','#fff6a8',0).replace('/>',' class="no" opacity=".6"/>'):j?'':a.BEAM;if(p.kind==='hold'&&!p.item)p.kind='reach'}
+  if(p.kind==='sway'&&['ashmop','sweep'].includes(b))p.item=b==='sweep'?broom:mop;
+  // 쓰는 것: 마스크, 헬멧, 물안경, 수건, 방석
+  const don=(wear,at,far,keep)=>Object.assign(p,{kind:keep?'keep':'don',wear,at,far});
+  if(['mask','smoke'].includes(item))don(a.faceCover(i,item),[27,-107],item==='smoke'?[36,-118]:null);
+  else if(item==='helmet')don(a.hardHat(i),[-14,-136],[42,-132]);
+  else if(item==='goggle')don(goggle,[20,-116],[40,-118]);
+  else if(item==='towel'){don(towel,[28,-97],null,1)}
+  else if(fx==='cushion')don(cushion,[-20,-134],[42,-130],1);
+  else if(fx==='bag')don(headbag,[-22,-142],[38,-140],1);
+  else if(prior==='mask'||prior==='smoke')p.wear=a.faceCover(i,prior);
+  else if(['raincoat','blanket'].includes(item)&&!give||item==='clothes'&&fx!=='sock'||item==='mat'&&!give){Object.assign(p,{kind:'wrap',coat:item==='clothes'?jacket:item==='mat'?mantle:a.wrap(item,i),sleeve:SLEEVE[item]})}
+  else if(item==='gloves')Object.assign(p,{kind:'reach',to:[48,-84],item:g(-17,-17,.68,P.gloves)});
+  if(['raincoat','blanket'].includes(prior)&&!p.coat&&p.kind!=='wrap')Object.assign(p,{coat:a.wrap(prior,i),sleeve:SLEEVE[prior]});
+  if(!S.res&&['ash','clinic'].includes(b)){p.over+=g(43,-142,.45,marks);Object.assign(p,{kind:'wipe',to:b==='clinic'?[26,-131]:[29,-113]})}
+  if(fx==='rub')p.over+=g(43,-142,.45,marks);
+  const x=(b==='under'&&n===1?381:lead)-j*gap*scale;
+  const y=b==='ridge'?347-x*.24:b==='paddy'?341-x*.103:b==='hill'?345-(x-65)*.17:slope?238+Math.floor(x/100)*24:343;
+  Object.assign(p,{x,y,slope:slope&&p.move?slope:0,dist:p.move?(p.move==='stop'?[0,120,95,80,70]:[0,200,160,130,115])[n]*(p.child?.9:1):0});
+  let wrap=body=>body;
+  if(lie){const size=[0,1.46,1.22,1.06,.94][n],mx=57+j%2*262,my=309-Math.floor(j/2)*102;
+   Object.assign(p,{x:0,y:0,z:p.child?.7:1,seat:0,lower:0,kind:'',foot:white});
+   wrap=body=>g(mx-21,my-26,size,rect(0,0,207,71,fx==='box'?'#c8935f':'#b2d0d4',9))+g(mx,my,size,body,90)}
+  else if(sit){const pack=g(x,y,scale,a.pack(a.bagOf(i),i));wrap=body=>pack+body}
+  return{p,stamp:body=>`<g data-actor="${i}" data-item="${item}">${wrap(body)}</g>`}
+ });
+ rig.plan(people.map(x=>x.p));
+ const html=t=>{const row=people.map(({p,stamp})=>stamp(rig.figure(p,t,p.kit))).reverse().join('');return pose==='back'?`<g transform="translate(550 0) scale(-1 1)">${row}</g>`:row};
+ a.crew={end:rig.length(people.map(x=>x.p)),html};
+ return `<g data-part="people">${html(a.start)}</g>`
 }
 function props(a,b,pose,key,fx){
  const {P,S,choice}=a;
@@ -502,5 +530,5 @@ export function paint(a){
  const b=loc==='.'?row[0].split(' ')[0]:loc;
  const bg=common(a,b,fx,key)??typhoon(a,b,fx)??earthquake(a,b,fx)??fire(a,b,fx);
  const floor=fx==='paper'?g(45,300,1,rect(0,0,390,67,white)+repeat(3,i=>path('M9 '+(20+i*16)+'h372'))):fx==='box'?path('M20 290H533L578 359H3Z','#c8935f')+path('M197 290L181 359M411 290L457 359'):'';
- return bg+a.dots(.105)+floor+cast(a,b,pose,key,fx)+front(a,b)+props(a,b,pose,key,fx)
+ return bg+a.dots(.105)+floor+cast(a,b,pose,key,fx,S.res&&loc==='.'?'':row[0].split(' ')[1])+front(a,b)+`<g class="pop">${props(a,b,pose,key,fx)}</g>`
 }

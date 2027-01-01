@@ -131,7 +131,7 @@ DIST.mkdir()
 for f in ("style.css", "phone.css", "load.js", "game.js", "stage.js", "actor.js", "og.png", "icon.svg"):
     shutil.copy(ROOT / "src" / f, DIST / f)
 game = DIST / "game.js"
-game.write_text(game.read_text("utf-8").replace("__ART__", ver("stage.js")).replace("__RIG__", ver("actor.js")), "utf-8")
+game.write_text(game.read_text("utf-8").replace("__ART__", ver("stage.js")), "utf-8")
 shutil.copytree(ROOT / "src" / "og", DIST / "og")
 (DIST / "data").mkdir()
 shutil.copy(ROOT / "data" / "genrank.json", DIST / "data" / "genrank.json")
@@ -146,7 +146,7 @@ sets = [set(b["has"]) - {"water"} for b in D["bags"]]
 common = f'<section class="common"><h3>AI {len(sets)}곳이 말한 {len(set.union(*sets))}가지 중<br>모두가 말한 건 {len(set.intersection(*sets))}가지</h3><p class="wk">물 제외 · {WEEK} 주 · <a href="{Q}disaster-survival-bags">GenRank.com 생존 가방 원문</a></p><button class="alt" data-a="common">공통 준비물로 72시간 버텨 보기</button></section>'
 intro = intro.replace('</details>', '</details>' + common, 1)
 page("", f"{NAME} | 72시간 비상 가방 게임", "지금 정전되면 손전등을 찾을 수 있나요? 가족과 비상 가방을 싸고, 진짜 집에서 물건을 찾아오며 태풍, 지진, 산불의 72시간을 겪어 보세요. 무엇을 더 챙길지 알려 줍니다.",
-     f'<main id="app" tabindex="-1">{intro}</main><noscript><p class="page">게임을 하려면 브라우저에서 자바스크립트를 켜 주세요. 물건별 안내는 아래에서 바로 읽을 수 있습니다.</p></noscript>', "", f'<script src="load.js?v={ver("load.js")}" defer></script>\n<script src="game.js?v={ver("game.js")}{ver("stage.js")}" defer></script>')
+     f'<main id="app" tabindex="-1">{intro}</main><noscript><p class="page">게임을 하려면 브라우저에서 자바스크립트를 켜 주세요. 물건별 안내는 아래에서 바로 읽을 수 있습니다.</p></noscript>', "", f'<script src="load.js?v={ver("load.js")}" defer></script>\n<script src="actor.js?v={ver("actor.js")}" defer></script>\n<script src="game.js?v={ver("game.js")}{ver("stage.js")}" defer></script>')
 
 for k, (name, use) in ITEM.items():
     n = named(k)

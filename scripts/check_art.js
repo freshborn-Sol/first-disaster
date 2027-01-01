@@ -20,7 +20,7 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert')
  for(const dz of types){
  const before=[],cards=[],table=[];
  for(const n of [1,4]){
- await p.emulateMedia({reducedMotion:n===4?'reduce':'no-preference'});
+ await p.emulateMedia({reducedMotion:'reduce'}); // 움직임이 끝난 마지막 모습을 찍는다
  for(let e=0,len=10;e<len;e++){
   const count=await p.evaluate(({dz,e,n})=>{
    const {s,mem,start,EVS,T}=test;s.n=n;s.boost=null;start(dz);
@@ -39,10 +39,7 @@ scrollTo(0,0);
    if(!i&&n===1)before.push(state);
    if(!i&&state.bottom>629)console.log('choices below',dz,n,e+1,state.bottom);
    if(!i&&n===1&&dz==='f'&&e===2)await p.screenshot({path:out+'/fork-before.png'});
-   // 움직임이 있는 산불 3장면은 마지막 모습을 찍는다
-   const moves=dz==='f'&&e===2&&n===1;if(moves)await p.emulateMedia({reducedMotion:'reduce'});
    await p.locator('[data-a=act][data-i="'+i+'"]').click({timeout:2500});
-   if(moves)await p.emulateMedia({reducedMotion:'no-preference'});
    const v=await p.evaluate(()=>{
     const {s,EVS}=test,c=EVS()[s.e].ch[s.picks[s.e]];
     const svg=document.querySelector('.panel svg'),r=document.querySelector('#res');

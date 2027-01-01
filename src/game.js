@@ -363,23 +363,18 @@ const dots=(o=.13)=>`<rect class="no" width="760" height="400" fill="url(#ht)" o
 const boom=(w,x,y,k=1,rot=-6,c='#ffd93b')=>{const n=22,a=30+w.length*23,b=56,p=Array.from({length:n},(_,i)=>{const q=i%2?.72:1+(i%3)*.09,h=i/n*6.283;return `${(Math.cos(h)*a*q).toFixed(1)} ${(Math.sin(h)*b*q).toFixed(1)}`}).join('L');return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"><g class="boom"><path d="M${p}z" transform="translate(6 7)" fill="${INK}"/><path d="M${p}z" fill="${c}"/><text class="sfx" text-anchor="middle" y="16" font-size="46">${w}</text></g></g>`};
 const bag=(c,x=0,y=0,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M28 14c0-16 28-16 28 0" fill="none" stroke="${INK}" stroke-width="7"/><rect x="6" y="12" width="72" height="80" rx="17" fill="${c}" stroke="${INK}" stroke-width="5"/><path class="no" d="M60 15q15 3 15 18v38q0 16-15 18z" fill="${INK}" opacity=".28"/><path d="M15 26q4-7 12-7" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M7 42q35 13 70 0" stroke="${INK}" stroke-width="4.5" fill="none"/><rect x="18" y="57" width="46" height="26" rx="6" fill="#fff8e3" stroke="${INK}" stroke-width="4"/><path d="M18 66h46" stroke="${INK}" stroke-width="3"/><rect x="36" y="41" width="12" height="14" rx="2" fill="#ffd93b" stroke="${INK}" stroke-width="3"/></g>`;
 // 먹선이 있는 팔다리: 굵은 먹선 위에 색을 얹는다
+const rig=window.RIG; // src/actor.js
 const limb=(d,c,w=12)=>`<path d="${d}" stroke="${INK}" stroke-width="${w+7}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
 // 표정. 눈썹, 눈, 입을 함께 바꾼다
 const FACE={worry:['M12-131l9-3M28-134l9 4','','M19-106q5-4 10 0'],calm:['','','M18-109q6 5 12 0'],joy:['','M14-119q4-7 8 0M26-119q4-7 8 0','M16-111q8 12 16 0z'],tired:['M12-130l10 4M36-130l-8 4','','M18-105q6-7 12 0'],
  wince:['M12-131l10 5M37-131l-9 5','M14-123l8 4-8 4M35-123l-8 4 8 4','M17-106l4-3 4 3 4-3 4 3'],cold:['M12-131l9-3M28-134l9 4','','M16-107l4-3 4 3 4-3 4 3'],shout:['M12-132l9-2M28-134l9 2','','M19-111q5-4 10 0 2 11-5 11t-5-11z'],sleep:['','M13-118q5 5 9 0M26-118q5 5 9 0','M21-107q3 2 6 0'],firm:['M12-130l10 2M37-130l-9 2','','M19-107h10']};
 const face=f=>{const [brow,eye,mouth]=FACE[f]||FACE.worry,l=(d,w=3.5,c='none')=>d?`<path d="${d}" stroke="${INK}" stroke-width="${w}" fill="${c}" stroke-linecap="round" stroke-linejoin="round"/>`:'';return l(brow,3)+(eye?l(eye):`<ellipse class="no" cx="18" cy="-119" rx="3.4" ry="4.6" fill="${INK}"/><ellipse class="no" cx="30" cy="-119" rx="3.4" ry="4.6" fill="${INK}"/>`)+l(mouth,3.5,f==='joy'?'#fff':f==='shout'?'#8f2408':'none')};
 const HAIR=['#2b2320','#7a3b1d','','#a8642a'];
-// 사람 한 명. o: 옷 색, 가방 크기, 머리 모양, 무거우면 땀. 다리와 몸은 걷는 동작으로 움직인다
-// 장면의 주인공과 해당 물건을 실제로 가진 가족을 일치시킨다.
-function gear(i){
- if(S.v==='shine'&&S.fs?.on&&i===0)return 'light';
- if(S.v!=='ev'||S.away===i)return '';
- return ''
-}
 const hardHat=i=>`<g data-gear="helmet" data-owner="${i}" stroke="#14110f" stroke-width="4" stroke-linejoin="round">
  <path d="M-20-130Q-19-161 10-161T40-132L51-128V-123H-22Z" fill="#ffbf18"/>
  <path d="M4-137V-162H15V-137M-20-132H40" fill="#ffea72"/>
  <path d="M-11-144L-6-150" stroke="#fff" stroke-linecap="round"/></g>`;
+// 몸에 두르는 것
 const wrap=(key,i)=>key==='raincoat'?`<g data-gear="raincoat" data-owner="${i}" stroke="#14110f" stroke-width="4" stroke-linejoin="round">
  <path fill="#ffcf22" d="M-23-99Q-4-116 27-98L44-33H-32Z"/>
  <path fill="#eb8e16" d="M-23-99L-7-82L13-99L26-81L28-99Z"/>
@@ -389,11 +384,7 @@ const wrap=(key,i)=>key==='raincoat'?`<g data-gear="raincoat" data-owner="${i}" 
  <path d="M-25-98L29-67L7-23L-4-60Z" fill="#effbff"/>
  <path d="M34-99L-14-73L-24-47L19-61Z" fill="#fff"/>
  <path d="M-7-32L-21-66L-11-57M25-40L35-75L40-46" fill="#6e91bf" stroke="none"/></g>`:'';
-const torch=i=>`<g data-gear="light" data-owner="${i}" transform="translate(54 -87) rotate(-8)">
- <path class="no" d="M21-6L355-99V87L21 6Z" fill="#fff1a1" opacity=".68"/>
- <path d="M-9-6H10L14-11H26V11H14L10 6H-9Z" fill="#ff6137" stroke="#14110f" stroke-width="4"/>
- <path d="M22-8V8" stroke="#fff9c0" stroke-width="6"/></g>`;
-// 산불 3장면에서 먼저 시험하는 옆면. 등판을 x=-10에 고정하고 바깥쪽으로 늘린다.
+// 가방의 옆면. 등판을 x=-10에 고정하고 바깥쪽으로 늘린다.
 const sidePack=(c,s)=>`<g data-pack="side" transform="translate(-9 -72) scale(${.55+.52*s} ${.72+.3*s})" stroke="#14110f" stroke-width="4" stroke-linejoin="round">
  <path d="M-21-29Q-24-47-9-34L-6-28" fill="none"/>
  <path d="M2-29Q-43-43-43-12L-42 22Q-42 33-27 33H1Z" fill="${c}"/>
@@ -417,20 +408,34 @@ function faceCover(i,key){
   <path d="M10-113L35-116L41-109L31-97Q17-96 10-103Z" fill="#f8ffff"/>
   <path d="M16-109L34-111M18-104L31-105" stroke="#6994b8" stroke-width="2"/>`}</g>`
 }
-const callHand=a=>`<g data-gear="call"><rect x="0" y="-131" width="16" height="33" rx="4" transform="rotate(-13 8 -115)" fill="#33384d"/>
- <circle cx="5" cy="-125" r="2" fill="white" stroke="none"/>${limb('M5-83Q32-57 12-106',a,12)}
- <circle cx="12" cy="-106" r="8" fill="#f6c69c"/></g>`;
-const kid=(x,y,c,k=1,lean=0,o={})=>{const {a='#ffd93b',b='#e0a312',s=.92,hair=0,hot=0}=o,joy=S.v==='end'&&S.out===null||S.v==='shine'&&S.fs?.on,calm=S.v==='ev'&&S.m.body>5&&S.res&&!EVS()[S.e].ch[S.picks[S.e]].bad&&!S.losses.some(x=>x.e===S.e)||S.v==='who'||S.v==='pack'||S.v==='end'&&S.out===null,L=`stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"`;
- // 발끝은 같은 좌표에 두고 골반과 무릎만 내린다.
- const pose=o.route||{},bend=Math.max(0,Math.min(1,lean/17)),hip=pose.sit?29:9*bend;
- const leg=n=>`<g class="leg${n}" transform="rotate(${pose.run?(n?-32:31):pose.walk?(n?-14:13):0} 0 -44)"><g transform="translate(${n?6:-2} -44)">${limb(n?`M0 ${hip}L${8+9*bend} 24L5 40`:`M0 ${hip}L${-4+12*bend} 23L-13 40`,'#23335f',12)}<path d="${n?'M-2 38h15q8 0 8 9H-3z':'M-20 38h15q8 0 8 9h-24z'}" fill="#fff" ${L}/></g></g>`;
- return `<g transform="translate(${x} ${y}) scale(${k})">${pose.lying?'':`<ellipse class="no" cx="4" cy="4" rx="50" ry="7" fill="${INK}" opacity=".35"/>`}${pose.sit?limb('M-11-18L24-17L44-5','#23335f',16)+limb('M37-6H52',pose.sock||'#f6c69c',8):leg(0)+leg(1)}<g transform="translate(0 ${hip}) rotate(${lean} 0 -44)"><g class="bob">${hair===1?`<path d="M-14-132q-20 26-12 66q18 6 30-2l-2-56z" fill="${HAIR[1]}" ${L}/>`:''}${o.route?.rest?'':sidePack(c,s)}<path d="M-11-99q22-9 38 3l3 58h-43z" fill="${a}" ${L}/><path class="no" d="M17-96q8 2 8 9l3 46h-13z" fill="${b}"/>${o.route?.rest?'':shoulder()}${wrap(o.gear,o.owner)}${pose.coat||''}${pose.call||pose.arm?'':`<g class="arm">${o.gear==='light'?torch(o.owner):''}${limb('M11-84Q26-68 44-80',o.gear==='raincoat'?'#ffcf22':o.gear==='blanket'?'#e7f7ff':a,11)}<circle cx="48" cy="-82" r="7" fill="#f6c69c" ${L}/></g>`}<circle cx="10" cy="-123" r="26" fill="#f6c69c" ${L}/>${hair===2?`<path d="M-18-124q0-30 29-30 26 0 26 27l14 4H-17z" fill="#2f7fd1" ${L}/>`:`<path d="M-18-118q-6-40 30-38 28 2 27 29-14-13-30-11-8 14-20 17z" fill="${HAIR[hair]}" ${L}/>`}${o.gear==='helmet'?hardHat(o.owner):''}${face(pose.face||(joy?'joy':hot?'tired':calm?'calm':'worry'))}${o.route?faceCover(o.owner,o.route.mask):''}${pose.call?callHand(a):pose.arm?.(a)||''}${pose.extra||''}${hot&&S.v!=='end'?`<path d="M46-146q9 13 0 17-9-4 0-17zM58-128q7 9 0 13-7-4 0-13z" fill="#5cc8ee" stroke="${INK}" stroke-width="3"/>`:''}</g></g></g>`};
 // 고른 인원수만큼 그린다. 가방은 실제 담은 무게만큼 커지고, 멜 수 있는 무게에 가까울수록 몸이 숙여진다. 5kg을 고른 사람은 어린이
 const LOOK=[['#ffd93b','#e0a312',0,''],['#ff8fab','#d95579',1,'#2f9b4a'],['#7fe0b0','#3faa78',2,'#2f7fd1'],['#b9a5ff','#8468dd',3,'#f5a524']];
-const one=(i,x,y,k,c,lean,route)=>{const m=S.mem[i],w=wt(m),q=w/m.lim,L=LOOK[i],child=m.lim===5,fresh=S.v==='intro'||S.v==='who';return kid(x,y,i?L[3]:c,k*(child?.7:1),fresh?lean:S.v==='end'?0:Math.min(17,Math.max(S.v==='ev'&&S.m.body<=3?13:0,(q-.3)*17)),{route,a:L[0],b:L[1],hair:L[2],gear:route?.gear||gear(i),owner:i,s:fresh?.92:Math.min(1.25,.5+w/(child?9:15)*.65),hot:!fresh&&S.v!=='end'&&(q>1||S.v==='ev'&&S.m.body<=3)})};
+// 사람의 생김새를 관절 인물(actor.js)에 넘긴다. c: 대표의 가방 색
+const clamp1=v=>Math.max(0,Math.min(1,v));
+const build=(i,c=S.c)=>{const m=S.mem[i],w=wt(m),q=w/m.lim,L=LOOK[i],child=m.lim===5,ev=S.v==='ev',fresh=['intro','who'].includes(S.v),weak=ev&&S.m.body<=3,lean=fresh?0:S.v==='end'?0:Math.min(17,Math.max(weak?13:0,(q-.3)*17)),hot=!fresh&&S.v!=='end'&&(q>1||weak),
+  ink=`stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"`,hair=L[2];
+ return{child,lean:lean*.7,bend:clamp1(lean/17),kit:{limb,a:L[0],b:L[1],cover:faceCover,strap:shoulder(),pack:sidePack(i?L[3]:c,fresh?.92:Math.min(1.25,.5+w/(child?9:15)*.65)),
+  back:hair===1?`<path d="M-14-132q-20 26-12 66q18 6 30-2l-2-56z" fill="${HAIR[1]}" ${ink}/>`:'',
+  hair:hair===2?`<path d="M-18-124q0-30 29-30 26 0 26 27l14 4H-17z" fill="#2f7fd1" ${ink}/>`:`<path d="M-18-118q-6-40 30-38 28 2 27 29-14-13-30-11-8 14-20 17z" fill="${HAIR[hair]}" ${ink}/>`,
+  sweat:hot?`<path d="M46-146q9 13 0 17-9-4 0-17zM58-128q7 9 0 13-7-4 0-13z" fill="#5cc8ee" stroke="${INK}" stroke-width="3"/>`:'',hot,
+  face:q=>eyes(hot?'tired':'worry',q,i)}}};
+// 표정을 그리고, 멈춰 있을 때만 눈을 깜빡인다
+const eyes=(f,q,i)=>face(f).replaceAll('<ellipse class="no"',`<ellipse class="no${q.idle?' blink':''}" style="--w:${-i*1.3}s"`);
+// 장면 그림이 아닌 곳(첫 화면, 가방 싸기, 결과)의 사람. crew에 담아 두면 roll이 움직인다
+let crew=null;
+const mood=()=>S.v==='end'&&S.out===null||S.v==='shine'&&S.fs?.on?'joy':['who','pack','pick'].includes(S.v)?'calm':'worry';
+const person=(i,x,y,k,c,lean=0,o={})=>{const b=build(i,c),f=mood();if(['intro','dim'].includes(S.v))b.lean=lean;b.kit.face=q=>eyes(b.kit.hot?'tired':f==='joy'&&q.u<.3?'calm':f,q,i);return{...b,i,x,y,z:k*(b.child?.7:1),dir:1,act:'do',...o}};
+const one=(i,x,y,k,c,lean)=>{const p=person(i,x,y,k,c,lean);return rig.figure(rig.plan([p])[0],1e6,p.kit)};
+const here4=()=>[...Array(S.n).keys()].filter(i=>!(S.v==='ev'&&i===S.away));
+const troop=ps=>{rig.plan(ps);const html=t=>ps.map(p=>rig.figure(p,t,p.kit)).reverse().join('');crew={end:rig.length(ps),html};return `<g data-part="people">${html(film?0:1e6)}</g>`};
 // 탁자 아래에 웅크린 사람들. 고른 인원수만큼 그린다.
-const duck=()=>{const g=[...Array(S.n).keys()].filter(i=>!(S.v==='ev'&&i===S.away)),n=g.length,z=n>1?.78:1,gap=n>1?Math.min(74,216/n):0;return g.map((i,a)=>{const L=LOOK[i],k=z*(S.mem[i].lim===5?.76:1),x=n>1?255+((n-1)/2-a)*gap:250;return (n>1?bag(i?L[3]:S.c,x-38*k,326-66*k,.62*k):bag(S.c,170,244,.8))+`<g transform="translate(${x} 326) scale(${k})"><path d="M-40 0q-4-52 34-54 38 4 40 54z" fill="${L[0]}"/><circle cx="6" cy="-60" r="21" fill="#f3c7a2"/>${L[2]===2?'<path d="M-17-62q0-24 24-24 20 0 20 20l11 4h-55z" fill="#3b86a5"/>':`<path d="M-16-60q-2-28 24-26 20 2 20 22-24-10-44 4z" fill="${HAIR[L[2]]}"/>`}${gear(i)==='helmet'?`<g transform="translate(-2 42) scale(.8)">${hardHat(i)}</g>`:''}${limb('M-26-30q-10-30 10-44M34-30q12-30-8-46',L[1],11)}</g>`}).reverse().join('')};
-const fam=(x,y,c,k=1,lean=0,floor)=>{const g=[...Array(S.n).keys()].filter(i=>!(S.v==='ev'&&i===S.away)),n=g.length;if(n<2&&!floor)return g.map(i=>one(i,x,y,k,c,lean)).join('');const z=n>2?k*.86:k*.95,d=Math.min(128*z,600/Math.max(1,n-1)),lead=Math.min(690,Math.max(x+(n-1)*d/2,90+(n-1)*d));return g.map((i,a)=>[i,lead-a*d]).reverse().map(([i,px])=>one(i,px,floor?floor(px):y,z,c,lean)).join('')};
+const duck=()=>{const g=here4(),n=g.length,z=n>1?.86:1.2,gap=n>1?Math.min(74,216/n):0;return troop(g.map((i,a)=>person(i,(n>1?262+((n-1)/2-a)*gap:258),326,z,S.c,0,{seat:1,bare:1,kind:'table',to:[40,-98]})))};
+const fam=(x,y,c,k=1,lean=0,floor)=>{const g=here4(),n=g.length,z=n<2&&!floor?k:n>2?k*.86:k*.95,d=Math.min(128*z,600/Math.max(1,n-1)),lead=n<2&&!floor?x:Math.min(690,Math.max(x+(n-1)*d/2,90+(n-1)*d)),glow=S.v==='shine'&&S.fs?.on,cover=S.v==='intro',win=S.v==='end'&&S.out===null,fell=S.v==='end'&&!win;
+ // 표지에서는 맨 앞사람의 손이 불 켠 휴대폰을 쥔다
+ if(cover)return troop(g.map((i,a)=>person(i,390-49*z-a*88,y,z,c,lean,i?{}:{kind:'hold',to:[57,-142/z]})));
+ return troop(g.map((i,a)=>person(i,lead-a*d,floor?floor(lead-a*d):y,z,c,lean,glow&&!i?{kind:'beam',to:[44,-84],item:TORCH,beam:BEAM}:win||glow?{kind:'cheer'}:fell?{seat:1,lower:1}:{})))};
+// 손전등과 빛줄기. (0,0)이 손이다
+const TORCH='<g stroke="#14110f" stroke-width="4" stroke-linejoin="round"><path d="M-12-6H8L13-11H25V11H13L8 6H-12Z" fill="#ff6137"/><path d="M21-8V8" stroke="#fff9c0" stroke-width="6"/></g>',BEAM='<path class="no" d="M22-7L620-160V141L22 7Z" fill="#fff6a8" opacity=".6"/>';
 const rain=`<g class="rain" stroke="#e8f6f1" stroke-width="2" opacity=".55" stroke-linecap="round">${Array.from({length:62},(_,i)=>{const x=(i*97)%780,y=(i*61)%430-20;return `<path d="M${x} ${y}l-9 30"/>`}).join('')}</g>`;
 const flats=(x,w,h,c,lit)=>`<g transform="translate(${x} ${320-h})"><rect width="${w}" height="${h}" fill="${c}"/><rect x="${w*.76}" width="${w*.24}" height="${h}" fill="#14110f" opacity=".22"/><g class="thin">${Array.from({length:Math.floor(h/30)*3},(_,i)=>`<rect x="${10+(i%3)*(w-20)/3}" y="${12+Math.floor(i/3)*30}" width="${(w-20)/3-7}" height="15" fill="${lit&&(i*7)%5<2?'#ffd93b':'#3a56a5'}"/>`).join('')}</g></g>`;
 const sky=(a,b)=>`<defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="760" height="400" fill="url(#sk)"/>`;
@@ -450,15 +455,6 @@ function plume(x,y,k,color){
  return `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 300Q-32 238 36 210Q-23 126 61 94Q39 9 135 30Q179-45 246 17Q312-19 365 39V460H0Z" fill="${color}"/>
  <path d="M56 204Q79 154 122 177Q113 98 191 107M210 52Q248 32 265 78" stroke="#fff" stroke-width="7" opacity=".19" fill="none"/></g>`
 }
-// 사람의 생김새를 관절 인물(actor.js)에 넘긴다
-const build=i=>{const m=S.mem[i],w=wt(m),q=w/m.lim,L=LOOK[i],child=m.lim===5,weak=S.m.body<=3,lean=Math.min(17,Math.max(weak?13:0,(q-.3)*17)),hot=q>1||weak,
-  ink=`stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"`,hair=L[2];
- return{child,lean:lean*.7,bend:clamp1(lean/17),kit:{limb,a:L[0],b:L[1],cover:faceCover,strap:shoulder(),pack:sidePack(i?L[3]:S.c,Math.min(1.25,.5+w/(child?9:15)*.65)),
-  back:hair===1?`<path d="M-14-132q-20 26-12 66q18 6 30-2l-2-56z" fill="${HAIR[1]}" ${ink}/>`:'',
-  hair:hair===2?`<path d="M-18-124q0-30 29-30 26 0 26 27l14 4H-17z" fill="#2f7fd1" ${ink}/>`:`<path d="M-18-118q-6-40 30-38 28 2 27 29-14-13-30-11-8 14-20 17z" fill="${HAIR[hair]}" ${ink}/>`,
-  sweat:hot?`<path d="M46-146q9 13 0 17-9-4 0-17zM58-128q7 9 0 13-7-4 0-13z" fill="#5cc8ee" stroke="${INK}" stroke-width="3"/>`:'',
-  face:q=>face(hot?'tired':'worry').replaceAll('<ellipse class="no"',`<ellipse class="no${q.idle?' blink':''}" style="--w:${-i*1.3}s"`)}}};
-const clamp1=v=>Math.max(0,Math.min(1,v));
 // t: 선택한 뒤 지난 시간(ms). 비우면 마지막 모습
 function forkParts(t=1e6){
  const [,pose,mask]=forkShot(),walk=pose==='walk',call=pose==='call',stop=pose==='stop',act=walk?'go':pose;
@@ -494,13 +490,15 @@ function forkScene(){
 // 고른 직후 한 번만 움직인다. 버튼은 처음부터 눌리고, 다음 화면으로 가면 바로 멈춘다
 let film=null;
 const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function seek(t){const q=k=>document.querySelector(`.panel [data-part=${k}]`),box=q('people');if(!box||!atFork()||!S.res)return false;
+function seek(t){const q=k=>document.querySelector(`.pic [data-part=${k}]`),box=q('people');if(!box)return false;
+ if(!atFork()){if(!crew)return false;box.innerHTML=crew.html(t);return t<crew.end}
+ if(!S.res)return false;
  const f=forkParts(t);box.innerHTML=f.people;for(const [k,x] of [['far',f.far],['ground',f.ground],['sign',f.ground],['smoke',f.edge]])q(k)?.setAttribute('transform',slide(x));q('veil')?.setAttribute('opacity',clamp1((f.go-.35)/.65));return t<f.end}
 function roll(){if(!film)return;const me=film,step=now=>{if(film!==me)return;me.at??=now;if(seek(now-me.at))requestAnimationFrame(step);else film=null};requestAnimationFrame(step)}
 const pic={fork:forkScene,
  quake:()=>`<rect width="760" height="400" fill="#ffe08a"/><g class="quake"><g transform="rotate(-3 380 200)"><path d="M-20 320h800v110H-20z" fill="#b5783f"/><path d="M380-20v70" stroke="#14110f" stroke-width="4"/><g transform="rotate(24 380 50)"><path d="M346 50h68l22 44H324z" fill="#e0a93b"/><circle cx="380" cy="100" r="11" fill="#fff6dc"/></g><g transform="rotate(13 640 320)"><path d="M560 90h140v230H560z" fill="#7a5f45"/><path d="M572 104h116v58H572zM572 174h116v58H572zM572 244h116v62H572z" fill="#4d3a29"/><path d="M578 118h14v44h-14zM622 124h14v38h-14z" fill="#d8482a"/><path d="M596 122h12v40h-12zM600 190h14v42h-14z" fill="#5487b8"/></g><g><path d="M520 210l34-12 10 26-34 12z" fill="#3f9d7c"/><path d="M492 268l36 8-6 26-36-8z" fill="#d8482a"/><path d="M548 296l30-16 12 22-30 16z" fill="#e0a93b"/></g><path d="M120 216h270v20H120z" fill="#6e4423"/><path d="M136 236h18v90h-18zM356 236h18v90h-18z" fill="#6e4423"/><g stroke="#14110f" stroke-width="4" fill="none" opacity=".55"><path d="M60 70q-14 14 0 28t0 28M90 60q-14 14 0 28t0 28M716 50q14 14 0 28t0 28"/></g>${duck()}</g></g>`+boom('쿠르릉!',200,84,1.1,-5),
  fire:()=>sky('#7a2f22','#f0a25a')+`<circle cx="610" cy="96" r="34" fill="#ffd9a0" opacity=".75"/><path d="M0 0h760v44q-70 40-150 8-60 44-140 8-80 44-160 6-70 40-150 2-80 34-160-8z" fill="#4d2a28" opacity=".75"/><path d="M0 250L120 150l90 70 110-110 120 120 90-80 230 130v150H0z" fill="#4a2320"/><g class="sway">${[[70,196,.9],[150,170,1.1],[250,190,.8],[318,118,1.2],[392,190,.9],[470,206,1],[540,160,1.1],[630,216,.9],[710,252,1]].map(([x,y,k])=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M0-52q26 26 20 48 12-6 12-20 18 34-6 50h-52q-26-22-4-52 4 14 12 16-4-26 18-42z" fill="#ff5b35"/><path d="M0-22q14 16 10 30 8 14-4 18h-12q-14-8-4-24 6-8 10-24z" fill="#ffe3a0"/></g>`).join('')}</g><path d="M0 306q190-26 380-4t380-10v108H0z" fill="#2e3f36"/><path d="M0 350q190-14 380 0t380-6v56H0z" fill="#25332d"/><g fill="#f6e3cf" opacity=".85">${Array.from({length:34},(_,i)=>`<rect x="${(i*113)%760}" y="${(i*71)%330}" width="7" height="4" transform="rotate(${i*37%90} ${(i*113)%760} ${(i*71)%330})"/>`).join('')}</g>`+fam(420,376,S.c,1.35,5)+boom('휘이잉',640,150,.8,6,'#a8dcff'),
- hero:()=>`<rect class="no" x="-300" y="-400" width="1360" height="1040" fill="#243a9c"/><rect class="no" x="-300" y="-400" width="1360" height="1040" fill="url(#ht)" opacity=".22"/><g transform="translate(0 226)"><rect x="40" y="-22" width="236" height="206" fill="#18204a"/><svg x="40" y="-22" width="236" height="206" viewBox="0 130 330 288"><rect class="no flash" y="100" width="330" height="330" fill="#fff6c9"/>${flats(10,96,150,'#3a56a5')+flats(118,86,96,'#4b68bd')+flats(216,104,176,'#3a56a5')+rain}</svg><path class="no" d="M158-22v206M40 70h236" stroke="${INK}" stroke-width="10"/><path d="M28 182h260v16H28z" fill="#6f8fe0"/><path d="M-300 354h1360v70H-300z" fill="#18204a"/><rect x="506" y="138" width="216" height="222" rx="4" fill="#8a5428"/><path d="M520 152h188v54H520zM520 296h188v54H520z" fill="#b5783f"/><circle cx="614" cy="180" r="8" fill="#ffd93b"/><circle cx="614" cy="324" r="8" fill="#ffd93b"/><path d="M500 238h198l24 50H474z" fill="${INK}"/><path d="M536 266l14-18 40 4-8 20z" fill="#a8dcff"/><g class="beam"><path class="no" d="M392 250L790 60v330H540z" fill="#ffe873" opacity=".5"/></g><g transform="translate(612 230) rotate(-16)"><rect width="52" height="21" rx="4" fill="#ff5b35"/><path d="M50-5h20v31H50z" fill="#fff8e3"/></g><path d="M474 270h248v32H474z" fill="#d99a4e"/><circle cx="598" cy="286" r="8" fill="#ffd93b"/>`+fam(290,376,'#ff5b35',1.7,5)+`<rect x="368" y="216" width="25" height="42" rx="5" fill="#fff"/><circle cx="393" cy="234" r="8" fill="#ffd93b"/>${boom('팟!',636,58,1.1,8)}</g>`,
+ hero:()=>`<rect class="no" x="-300" y="-400" width="1360" height="1040" fill="#243a9c"/><rect class="no" x="-300" y="-400" width="1360" height="1040" fill="url(#ht)" opacity=".22"/><g transform="translate(0 226)"><rect x="40" y="-22" width="236" height="206" fill="#18204a"/><svg x="40" y="-22" width="236" height="206" viewBox="0 130 330 288"><rect class="no flash" y="100" width="330" height="330" fill="#fff6c9"/>${flats(10,96,150,'#3a56a5')+flats(118,86,96,'#4b68bd')+flats(216,104,176,'#3a56a5')+rain}</svg><path class="no" d="M158-22v206M40 70h236" stroke="${INK}" stroke-width="10"/><path d="M28 182h260v16H28z" fill="#6f8fe0"/><path d="M-300 354h1360v70H-300z" fill="#18204a"/><rect x="506" y="138" width="216" height="222" rx="4" fill="#8a5428"/><path d="M520 152h188v54H520zM520 296h188v54H520z" fill="#b5783f"/><circle cx="614" cy="180" r="8" fill="#ffd93b"/><circle cx="614" cy="324" r="8" fill="#ffd93b"/><path d="M500 238h198l24 50H474z" fill="${INK}"/><path d="M536 266l14-18 40 4-8 20z" fill="#a8dcff"/><g class="beam"><path class="no" d="M392 250L790 60v330H540z" fill="#ffe873" opacity=".5"/></g><g transform="translate(612 230) rotate(-16)"><rect width="52" height="21" rx="4" fill="#ff5b35"/><path d="M50-5h20v31H50z" fill="#fff8e3"/></g><path d="M474 270h248v32H474z" fill="#d99a4e"/><circle cx="598" cy="286" r="8" fill="#ffd93b"/>`+fam(0,376,'#ff5b35',1.7,3)+`<rect x="368" y="216" width="25" height="42" rx="5" fill="#fff"/><circle cx="393" cy="234" r="8" fill="#ffd93b"/>${boom('팟!',636,58,1.1,8)}</g>`,
  lamp:()=>`<rect width="760" height="400" fill="#ffe7a3"/><rect x="60" y="70" width="190" height="150" fill="#3a56a5" stroke="#14110f" stroke-width="8"/><path d="M155 70v150M60 145h190" stroke="#14110f" stroke-width="7"/><rect x="560" y="190" width="150" height="170" fill="#b5783f"/><path d="M572 204h126v62H572zM572 280h126v62H572z" fill="#d99a4e"/><circle cx="635" cy="235" r="7" fill="#ffd93b"/><circle cx="635" cy="311" r="7" fill="#ffd93b"/><path d="M380 0v46" stroke="#14110f" stroke-width="6"/><path d="M330 88q50-84 100 0z" fill="#ff5b35"/><circle cx="380" cy="92" r="13" fill="#fff8e3"/><path d="M0 356h760v44H0z" fill="#d99a4e"/>`+fam(330,372,S.c,1.35)+(S.fs?.on?boom('팟!',520,110,1.1,8):''),
  road:()=>sky('#3f66c4','#a8dcff')+cloud+flats(0,110,170,'#6f8fe0')+flats(640,120,190,'#6f8fe0')+`<path d="M420 320q90-110 340-130v50q-190 10-250 90z" fill="#ffe9a8"/><path d="M60 190h300v150H60z" fill="#8f9ec4"/><path d="M96 340v-70q114-90 228 0v70z" fill="#18204a"/><path d="M130 180h160v30H130z" fill="#f4d35e"/><text x="210" y="202" text-anchor="middle" font-size="20" font-weight="700" fill="#14110f">지하차도</text><path d="M0 318q95-16 190 0t190 0 190 0 190-4v86H0z" fill="#2f7fd1"/><path d="M0 346q95-12 190 0t190 0 190 0 190-4" stroke="#d5f0ff" stroke-width="4" fill="none"/>`+fam(480,356,S.c,1.1,6)+rain+boom('쏴아아',640,118,.9,7,'#a8dcff'),
  rest:()=>sky('#495676','#c3c9d4')+flats(30,105,180,'#747c96')+flats(620,100,155,'#747c96')+`<path fill="#404961" d="M0 315h760v85H0z"/>`+fam(380,363,S.c,1.25,0),
@@ -554,12 +552,12 @@ ext:'<path d="M20 24q0-8 12-8t12 8v30q0 4-4 4H24q-4 0-4-4z" fill="#d8482a"/><pat
 kit:'<rect x="4" y="24" width="56" height="32" rx="4" fill="#e0a93b"/><path d="M4 38h56" stroke="#8a4a10" stroke-width="3"/><path d="M22 24v-9h20v9" stroke="#24454f" stroke-width="5" fill="none"/><path d="M26 34h12v9H26z" fill="#24454f"/>'});
 const spr=k=>`<svg class="spr" viewBox="-2 -2 68 68" aria-hidden="true"><ellipse class="no" cx="32" cy="61" rx="24" ry="3" fill="#14110f" opacity=".25"/>${P[k]}</svg>`;
 // 배경 위에 망점을 얹는다. 표지(hero)는 제목 자리만큼 더 높다
-let painter,rig,artLoad,artRetry=0;
+let painter,artLoad,artRetry=0;
 function loadArt(){
  if(artLoad)return;
  const again=artRetry?'&retry='+artRetry:'';
- artLoad=Promise.all([import('./stage.js?v=__ART__'+again),import('./actor.js?v=__RIG__'+again)]).then(([{paint},actor])=>{
-  painter=paint;rig=actor;
+ artLoad=import('./stage.js?v=__ART__'+again).then(({paint})=>{
+  painter=paint;
   if(S.v==='ev')draw()
  }).catch(err=>{console.error(err);artLoad=null;artRetry++;
   if(S.v==='ev')document.querySelector('.panel')?.insertAdjacentHTML('beforeend','<button class="alt" data-a="retryArt">그림을 불러오지 못했습니다. 다시 받기</button>')})
@@ -567,7 +565,7 @@ function loadArt(){
 function frame(){
  if(!painter)return '<div class="miss" role="status">그림을 준비하고 있습니다.</div>';
  if(atFork())return svg('fork');
- const body=painter({S,P,one,limb,boom,bagOf:i=>i?LOOK[i][3]:S.c,pack:(c,i)=>{const k=S.mem[i].lim===5?.44:.6;return bag(c,-96*(k/.6),-86*k,k)},sky,dots,flats,rain,cloud,plume,choice:S.res?EVS()[S.e].ch[S.picks[S.e]]:null});
+ crew=null;const a={S,P,rig,build,eyes,wrap,hardHat,faceCover,TORCH,BEAM,start:film?0:1e6,limb,boom,bagOf:i=>i?LOOK[i][3]:S.c,pack:(c,i)=>{const k=S.mem[i].lim===5?.44:.6;return bag(c,-96*(k/.6),-86*k,k)},sky,dots,flats,rain,cloud,plume,choice:S.res?EVS()[S.e].ch[S.picks[S.e]]:null},body=painter(a);crew=a.crew;
  return `<svg class="pic" viewBox="0 0 760 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${HT}${body}</svg>`
 }
 const scene=k=>HT+pic[k]().replace(/<rect width="760" height="400"[^>]*\/>/,m=>m+dots());
@@ -580,7 +578,7 @@ const jo=(w,a,b)=>{if(w==='나'&&b==='가')return '내가';
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let S={ver:11,lost:[],finds:[],v:'intro',c:'#ff5b35',who:[],n:1,cur:0,away:-1,mem:[0,1,2,3].map(()=>({lim:10,has:[],w:0,f:0})),dz:'t',room:0,said:'',runs:[],picks:[],out:null}, H=Object.assign({n:2,have:[],w:0,dz:'t',wd:'',fd:''},get('jaenan-home',{}));H.rec??={};H.did??=[];H.nx??='';H.ms??={1:'light',2:'aid',3:'mask'};H.city??='';H.n=Math.min(4,H.n);if(!DZ[H.dz])H.dz='t';H.f??=H.have.includes('food')?3:0;
 const $=q=>document.querySelector(q), app=$('#app');
-const show=v=>{S.v=v;draw();scrollTo(0,0);app.focus({preventScroll:true})};
+const show=v=>{S.v=v;film=v==='end'&&!still()?{}:null;draw();scrollTo(0,0);app.focus({preventScroll:true});roll()};
 // ---------- 가족과 가방 ----------
 const possess=i=>i?nm(i)+'의':'내';
 const mem=()=>S.mem.slice(0,S.n), nm=i=>i?`가족 ${i}`:'나', wt=m=>kg(m.has,m.w,m.f), top=m=>m.lim+5, room=m=>top(m)-wt(m), free=m=>m.lim-wt(m);
@@ -698,7 +696,7 @@ async function camOn(){
    }
    const up=b-me.ref,x=Math.max(0,Math.min(1,up/.05));$('#shine').style.setProperty('--r',`${Math.round(x*46)}%`);
    me.hit=x>=1?me.hit+1:0;if(me.n===110)$('#cm').textContent='아직 어둡습니다. 손전등을 카메라 바로 앞까지 가져와 보세요.';if(me.hit>=3)shone()},100)}catch{fail()}}
-function shone(){camOff();if(S.fs.on)return;const f=S.fs;f.on=1;keep();navigator.vibrate?.(80);setTimeout(()=>{if(S.v==='shine'&&S.fs===f)found(true)},2300)}
+function shone(){camOff();if(S.fs.on)return;const f=S.fs;f.on=1;film=still()?null:{};keep();roll();navigator.vibrate?.(80);setTimeout(()=>{if(S.v==='shine'&&S.fs===f)found(true)},2300)}
 addEventListener('pagehide',camOff);document.addEventListener('visibilitychange',()=>{if(document.hidden&&cam){camOff();if($('#retryCam'))$('#retryCam').hidden=false;const m=$('#cm');if(m)m.textContent='카메라를 껐습니다. 아래 버튼을 눌러 이어 가세요.'}});
 function find(k,back,who=0){S.fs={k,back,who,t0:Date.now()};show('find')}
 // 가족에게 보내는 임무 링크. 주소에는 물건과 순서만 들어가고 이름이나 기록은 보내지 않는다
@@ -727,7 +725,7 @@ function act(i){const e=EVS()[S.e],c=e.ch[i],b={...S.m},ov=over().filter(([,i])=
  for(const x of e.ch){const k=x.need||x.alt;if(!k||k in J||here(k)||S.lost.includes(k))continue;const L=any(k)?S.split:S.lack;if(!L.includes(k)&&(x.need||x===c))L.push(k)}
  if(few&&!S.few.includes(u))S.few.push(u);check(S.m,S.h,S.log);
  if(b.body>S.m.body)S.losses.push({e:S.e,h:S.h,t:c.t,loss:b.body-S.m.body,bad:!!c.bad});
- S.res={kept:kept(c,e.ch,b,ok),r:(ok?c.r:c.no)+(few?` 그런데 ${jo(NAME(u),'은','는')} ${here(u)}명 몫뿐이라 나머지는 고생했습니다.`:'')+(heavy?` ${S.n>1?ov.map(([,i])=>nm(i)).join(', ')+'의 가방이':'가방이'} 너무 무거워 자주 쉬어야 했습니다.`:'')+(chill?' 젖은 옷이 몸의 열을 빼앗아 밤새 떨었습니다.':'')+(sore?{cut:' 다친 발이 욱신거려 더 힘들었습니다.',lung:' 연기를 마신 탓에 기침이 멎지 않았습니다.'}[c.hit]:''),src:c.src,url:c.url,d:Object.keys(M).filter(k=>S.m[k]!==b[k]).map(k=>`${M[k][0]} ${S.m[k]>b[k]?'+':'-'}${won(Math.abs(S.m[k]-b[k]))}${M[k][1]}`).join(', ')};film=rig&&atFork()&&!still()?{}:null;draw();roll();$('#next')?.focus({preventScroll:true});scrollTo(0,0)}
+ S.res={kept:kept(c,e.ch,b,ok),r:(ok?c.r:c.no)+(few?` 그런데 ${jo(NAME(u),'은','는')} ${here(u)}명 몫뿐이라 나머지는 고생했습니다.`:'')+(heavy?` ${S.n>1?ov.map(([,i])=>nm(i)).join(', ')+'의 가방이':'가방이'} 너무 무거워 자주 쉬어야 했습니다.`:'')+(chill?' 젖은 옷이 몸의 열을 빼앗아 밤새 떨었습니다.':'')+(sore?{cut:' 다친 발이 욱신거려 더 힘들었습니다.',lung:' 연기를 마신 탓에 기침이 멎지 않았습니다.'}[c.hit]:''),src:c.src,url:c.url,d:Object.keys(M).filter(k=>S.m[k]!==b[k]).map(k=>`${M[k][0]} ${S.m[k]>b[k]?'+':'-'}${won(Math.abs(S.m[k]-b[k]))}${M[k][1]}`).join(', ')};film=painter&&!still()?{}:null;draw();roll();$('#next')?.focus({preventScroll:true});scrollTo(0,0)}
 function next(){S.ending='choice';if(S.m.body){const to=TT()[S.e+1]??END;S.dry||={water:0,food:0};S.h=pass(S.m,S.h,to,S.log,S.dry)??to;if(!S.m.body)S.ending=!S.m.water&&!S.m.food?'물과 식량':!S.m.water?'물':'식량'}S.e++;S.res=null;leave();ask();if(S.m.body&&S.e<TT().length)personal();
  if(!S.m.body||S.e>=TT().length){S.out=S.m.body?null:S.h;const f=first();S.runs.push({n:bagName(),dz:S.dz,out:S.out,body:S.m.body,h:f?f[1]:END,k:f&&f[0]});S.fh='';S.hm='';S.om='';show('end')}else show('ev')}
 const first=()=>top1(S.log);
