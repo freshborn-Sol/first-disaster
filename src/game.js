@@ -571,6 +571,31 @@ const twist=()=>`<section class="in twist"><h2>실제 재난을 보면 더 챙�
 // 첫 화면의 숫자를 AI마다 어떤 말에서 셌는지 보여 준다. 매주 새 답에서 다시 뽑는다
 const proof=()=>`<details class="proof" id="o-proof"><summary>AI마다 뭐라고 했을까요?</summary><ul>${B.map(b=>`<li><b>${b.ai}</b><span>${b.lampq?`"${b.lampq}"`:'조명을 말하지 않음'}</span><small>찾는 연습 ${b.drill?'권함':'없음'}</small></li>`).join('')}</ul><p class="note">「${BQ.text}」의 답에서 뽑은 말입니다. 챙길 물건을 물었으니 연습 이야기는 빠질 수 있습니다. 다른 방재용품 질문까지 모두 <span data-n="all">${D0.answers}편</span>을 봐도 찾는 연습을 권한 답은 <span data-n="said">${D0.said}편</span>이었습니다. 원문: ${D0.qs.slice(1).map((q,i)=>`<a href="${GQ+q}">${['방연 마스크','소화기','화재 감지기'][i]}</a>`).join(', ')}</p></details>`;
 let previousGame;
+const slot=common=>'jaenan-play-v2-'+(common?'shared':'own');
+const blank=JSON.stringify(S);
+function saved(common){
+ const x=get(slot(common),null);
+ return x?.ver===S.ver&&x.mem?.length===4&&['pack','pick','ev','find','shine'].includes(x.v)?x:null
+}
+function checkpoint(){
+ const key=slot(!!previousGame);
+ if(S.v==='end'){put(key,null);return}
+ if(['pack','pick','ev'].includes(S.v)||(['shine','find'].includes(S.v)&&S.fs?.back==='ev'))put(key,S)
+}
+function resumeLinks(){
+ return [false,true].map(c=>saved(c)?`<button class="alt" data-a="resume" data-k="${+c}">${c?'공통 준비물':'내 가방'} 이어서 하기</button>`:'').join('')
+}
+function resume(d){
+ const common=d.k==='1',snap=saved(common);
+ if(!snap)return;
+ previousGame=common?JSON.parse(blank):null;
+ S=snap;
+ if(S.v==='shine'){
+  if(S.fs.on)return found(true);
+  S.v='find';delete S.fs.t1
+ }
+ show(S.v)
+}
 function openCommon(){
  previousGame=S;
  S={...S,n:1,cur:0,room:0,boost:null,who:[],runs:[],lost:[],away:-1,better:5,mem:S.mem.map(()=>({lim:10,has:[],w:0,f:0}))};
@@ -583,7 +608,7 @@ intro:()=>`<div class="cover">${svg('hero')}<h1><span>이번 생에</span> <span
 <div class="gap"><div class="line"><p>손전등이나 랜턴을 챙기라고 한 AI</p>${six('light')}<b data-n="light">${cnt('light')}곳</b></div><div class="line zero"><p>집에서 미리 찾아보라고 한 AI</p>${six(DW)}<b data-n="who">${DW.length}곳</b></div></div>
 <p class="wk">${WEEK} 주, GenRank.com의 생존 가방 답 <b data-n="ans">${BQ.answers}편</b>. <a href="${Q}">원문</a></p>
 <button class="go" data-a="drill" data-k="light">우리 집 불 끄고 시작하기<small>손전등을 비추면 만화 속 방에 불이 켜집니다</small></button><button class="alt" data-a="who">가방 싸고 72시간 버티기<small>가족과 겪어 보고, 빠뜨린 물건을 찾습니다</small></button>
-<p class="note">손전등이나 카메라가 없어도 할 수 있습니다. 천천히 찾아도 체력은 1칸 늘어납니다.</p>${proof()}${sharedCard()}</div>
+<p class="note">손전등이나 카메라가 없어도 할 수 있습니다. 천천히 찾아도 체력은 1칸 늘어납니다.</p>${resumeLinks()}${proof()}${sharedCard()}</div>
 ${twist()}<div class="in pale board">${board()}<button class="alt" data-a="home">${H.have.length?`우리 집 가방 이어서 점검하기 (${H.have.length}가지 있음)`:'우리 집에 있는 것부터 점검하기'}</button>${why()}</div>`,
 done:()=>{const {k,s,cmp}=S.dn,rest=DR.filter(x=>x!==k);return `<div class="who won"><p>진짜 우리 집에서</p><h1 class="big">${s?`${NAME(k)} ${took(s)}`:`${jo(NAME(k),'을','를')} 못 찾았습니다`}</h1><p>${s?(cmp.trim()||'가족과 보관 장소를 정해 두세요.'):'지금 가족과 함께 찾아서 자리를 정해 두세요.'}</p></div><div class="in pale">
 <p>AI 6곳 중 ${D0.place}곳은 비상 가방을 <b>현관이나 신발장 근처</b>에 두라고 권했습니다. <span class="wk">${WEEK} 주, 생존 가방 답 6편. <a href="${Q}">원문</a></span></p>
@@ -674,7 +699,7 @@ const foot=()=>`<p class="src">출처: GenRank.com (<a href="${Q}">생존 가방
 const veil=()=>{if(S.v!=='ev'||S.res||S.q||S.lit)return '';const e=EVS()[S.e];return e.pic==='dark'&&!here('light')?'dark':e.ch.some(c=>c.need==='smoke')&&!here('smoke')&&!here('mask')?'fog':''};
 let spot=[innerWidth/2,innerHeight*.42],from=spot;
 const beam=(x,y)=>{spot=[x,y];const v=$('#veil');if(v){v.style.setProperty('--x',x+'px');v.style.setProperty('--y',y+'px')}};
-function draw(){if(cam&&cam.view!==S.v)camOff();document.body.dataset.v=S.v;const vl=veil();app.innerHTML=V[S.v]()+(vl?`<div id="veil" class="${vl}"></div><div class="veilbar"><p>${vl==='dark'?'손전등이 없어 캄캄합니다. 화면을 문질러 보세요.':'마스크가 없어 앞이 흐립니다. 화면을 문질러 보세요.'}</p><button data-a="lit">그냥 밝게 보기</button></div>`:'')+(['find','mission','shine','prep','dim'].includes(S.v)?'':foot());beam(...spot);app.querySelectorAll('a[href^=http]').forEach(a=>{a.target='_blank';a.rel='noopener'})}
+function draw(){checkpoint();if(cam&&cam.view!==S.v)camOff();document.body.dataset.v=S.v;const vl=veil();app.innerHTML=V[S.v]()+(vl?`<div id="veil" class="${vl}"></div><div class="veilbar"><p>${vl==='dark'?'손전등이 없어 캄캄합니다. 화면을 문질러 보세요.':'마스크가 없어 앞이 흐립니다. 화면을 문질러 보세요.'}</p><button data-a="lit">그냥 밝게 보기</button></div>`:'')+(['find','mission','shine','prep','dim'].includes(S.v)?'':foot());beam(...spot);app.querySelectorAll('a[href^=http]').forEach(a=>{a.target='_blank';a.rel='noopener'})}
 const ksOf=()=>[...Object.keys(I),...Object.keys(N),...mine().filter(k=>k in X)].filter(k=>k!=='food');
 const BAG=['처음 싼 가방','보완한 가방','우리 집 가방','다시 싼 가방','', '공통 준비물 가방'], bagName=()=>S.better===4?`${S.bagAI}의 가방`:BAG[S.better||0];
 const keep=()=>{if(S.v==='home')put('jaenan-home',H);const y=scrollY,id=document.activeElement?.id,a=document.activeElement?.dataset;const sel=id?'#'+id:a?.a?`[data-a="${a.a}"]${a.k?`[data-k="${a.k}"]`:''}`:'';const op=[...app.querySelectorAll('details[id][open]')].map(x=>x.id);draw();op.forEach(x=>{const o=$('#'+x);if(o)o.open=true});scrollTo(0,y);if(sel)$(sel)?.focus({preventScroll:true})};
@@ -682,7 +707,7 @@ const keep=()=>{if(S.v==='home')put('jaenan-home',H);const y=scrollY,id=document
 const giveTo=k=>{if(S.n<2||(EACH.has(k)&&k!=='water'))return -1;const w=k==='water'?1:W[k][1];for(let d=1;d<S.n;d++){const i=(S.cur+d)%S.n,m=S.mem[i];if(room(m)>=w&&(k==='water'?m.w<12:!m.has.includes(k)))return i}return -1};
 // [날짜, 제목, 설명]을 달력 파일로 내려받는다. 그날 오전 9시에 알린다
 const cal=(ev,name)=>{const z=x=>`${x.getFullYear()}${String(x.getMonth()+1).padStart(2,'0')}${String(x.getDate()).padStart(2,'0')}`,l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//first-disaster//KO\r\n'+ev.map(([t,s,d],i)=>`BEGIN:VEVENT\r\nUID:${z(t)}-${name}-${i}@first-disaster\r\nDTSTAMP:${z(new Date())}T000000Z\r\nDTSTART;VALUE=DATE:${z(t)}\r\nSUMMARY:${s}\r\nDESCRIPTION:${d}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${s}\r\nTRIGGER:PT9H\r\nEND:VALARM\r\nEND:VEVENT\r\n`).join('')+'END:VCALENDAR\r\n'],{type:'text/calendar'}));l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),9000)};
-const A={retryCam(){camOn()},common:openCommon,
+const A={resume,retryCam(){camOn()},common:openCommon,
  dim(){show('dim');camOn()},
  manual(){S.fs.manual=S.fs.denied||S.v==='prep'||!navigator.mediaDevices?.getUserMedia;blackout()},
  stop(){camOff();S.fs=null;show('intro')},
