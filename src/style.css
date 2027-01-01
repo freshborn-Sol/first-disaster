@@ -248,3 +248,19 @@ summary small{display:block;font-weight:400;font-size:14px;color:var(--soft);pad
 .common details p{font-size:15px}
 
 #retryCam[hidden]{display:none}
+
+body[data-v=end] main>.pic{height:min(24svh,235px);width:100%;background:#293148}
+body[data-v=end] main>.pic :is(.leg0,.leg1,.bob,.arm){animation:none}
+.recap{gap:5px;padding:12px 18px}
+.recap h1{font-size:clamp(25px,7vw,38px);line-height:1.18}
+.recap .cause{font-weight:700;line-height:1.4;text-wrap:pretty}
+.recap summary{display:flex;align-items:center;min-height:44px;font-size:14px;cursor:pointer}
+.recap summary:before{content:'＋';margin-right:5px}
+.recap details[open] summary:before{content:'−'}
+.one{padding:14px 18px;gap:7px}
+.one h2{font-size:clamp(24px,6.7vw,34px);line-height:1.25;text-wrap:pretty}
+.one .spr{width:58px;height:58px}
+@media(prefers-reduced-motion:no-preference){
+ .sunup{animation:sunup 1.2s ease-out both}
+ @keyframes sunup{from{transform:translateY(70px);opacity:.45}}
+}
