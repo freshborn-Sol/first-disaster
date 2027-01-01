@@ -1,6 +1,18 @@
 // 각 행은 선택 전, 이후에는 화면의 선택지 순서. 각 칸은 장소 / 자세 / 도구 / 배경 소품.
 // 점(.)은 같은 장소, -는 도구 없음. 계산은 game.js에서만 한다.
 export const shots={
+ q:[
+ ['shake','runout walk','under sit'],
+ ['landing','lift stop','stairs reach gloves','stairs walk helmet'],
+ ['dust','dust hold mask','dust hold smoke','dust wipe towel','dust shout - cough'],
+ ['block','block wipe whistle sound','detour walk','block shout - voice'],
+ ['camp sit','camp sit blanket','camp sit clothes','camp sit tent','camp sit - paper'],
+ ['cans','cans hold tool opened','canline hold food','give reach food'],
+ ['crack','stairwell reach','barrier'],
+ ['wc','cubicle hold toilet','other walk paper','ration hold water','queue'],
+ ['offline hold phone','online hold power','sent hold off','offline call - fail'],
+ ['news','news hold radio signal','news hold search loading']
+ ],
  t:[
  ['bath','bath reach - fill','home hold phone charge','balcony reach rope tie'],
  ['window','outside reach - chair','inside walk','window stand - crack'],
@@ -78,6 +90,50 @@ function typhoon(a,b,fx){
  case 'lunch':return hall('night')+g(514,249,1,table)+g(564,145,1.6,P.food);
  }
 }
+const split=path('M0 0L-21 35L3 41L-20 79L-3 80L-43 155M-18 79L-54 58','none',8);
+const gate=rect(0,0,184,207,'#69819b')+rect(16,13,152,194,'#414966')+path('M92 15V207')+dot(93,-23,23,yellow)+path('M83-26L93-15L103-26','none',6);
+const warning=path('M-22-22L22 22M-22 22L22-22','none',13,red);
+const barrier=path('M12 5L0 91M216 5L228 91','none',12)+rect(-13,0,253,42,yellow)+repeat(5,i=>path(`M${i*49} 39l28-36`,'none',14));
+const wc=rect(0,0,202,273,'#387a91',8)+rect(23,95,156,178,'#abd5d1')+dot(147,187,8,ink)+
+ dot(74,25,11,white)+dot(129,25,11,white)+path('M57 80L74 42L91 80ZM116 42H141V79H116Z',white);
+const can=rect(0,0,104,101,'#dd593b',12)+rect(1,28,102,48,yellow)+dot(54,52,16,white)+
+ '<ellipse cx="52" cy="8" rx="52" ry="14" fill="#dedccf"/>'+path('M22 8H71');
+const park=(a,night=false)=>outdoors(a,night)+g(75,271,.92,tree)+g(684,278,1.28,tree)+g(504,224,1.1,seat);
+const dust=repeat(28,i=>dot((i*93)%750,59+(i*61)%190,3+i%6,'#c3aa88'))+
+ path('M0 210Q120 172 236 217T467 225T760 151','none',22,'#e9cf9d9c');
+const stairs=path('M0 240H102V264H202V288H302V312H402V336H502V360H602V384H765V410H0Z','#a7afcf');
+const rail=path('M0 145L748 325M70 165V237M313 226V309M600 292V359','none',12,'#393249');
+function earthquake(a,b,fx){
+ const {P,flats}=a;
+ const bookcase=g(512,38,1,rect(0,0,177,259,'#ad7757')+repeat(3,i=>g(0,i*78,1,rect(8,72,161,12,'#fcbe78')+repeat(4,j=>rect(15+j*36,15,24,57,[blue,yellow,red,light][j])))),9);
+ const stairBG=rect(0,0,760,400,'#b0bce0')+stairs+rail;
+ const gap=outdoors(a)+g(497,17,1,rect(0,0,233,285,'#c4967a')+rect(61,146,113,139,dark)+rect(107,37,85,74,light)+g(64,0,.98,split));
+ switch(b){
+ case 'shake':return hall('day')+bookcase+g(425,225,1.06,seat)+g(459,94,1,marks)+path('M17 84L42 126L22 170M728 116L707 159L728 190');
+ case 'runout':return hall('day')+g(330,39,1,rect(173,12,179,238,blue)+g(200,94,1.23,arrow))+g(-316,64,.88,bookcase,6);
+ case 'under':return hall('day')+bookcase+rect(17,123,25,233,'#9d533c')+rect(477,123,25,233,'#9d533c')+rect(3,100,513,36,'#c27c44',6)+g(194,68,1,rect(0,0,112,27,red),-8);
+ case 'landing':return stairBG+g(532,72,1,gate);
+ case 'stairs':return stairBG+g(579,114,1.13,arrow,21);
+ case 'lift':return rect(0,0,760,400,'#646885')+rect(49,6,481,378,'#b6bfd1')+rect(70,31,439,333,dark)+g(584,59,1,rect(0,0,115,245,'#cad4df',9)+repeat(4,i=>dot(55,41+54*i,16,i===1?red:dark))+g(56,96,1.29,warning));
+ case 'dust':return park(a)+dust+path('M0 122Q70 93 142 134T282 128T445 119T599 105T780 116','none',24,'#ffecd199');
+ case 'block':return outdoors(a)+rect(493,0,267,285,'#ae725a')+repeat(6,i=>path('M493 '+45*i+'h266m-119 0v45'))+g(498,213,1,rect(0,0,104,59,'#b57955'),-17)+g(533,255,.91,barrier);
+ case 'detour':return outdoors(a)+path('M0 305L613 185H730L436 400H0Z','#837e80')+g(506,131,1.5,arrow,-21);
+ case 'camp':return park(a,true)+repeat(7,i=>dot(202+i*62,34+(i%3)*31,3,white))+g(490,256,.83,mat);
+ case 'cans':return park(a)+g(510,251,1,table)+g(593,120,1.11,can)+(fx==='opened'?g(597,125,1,path('M0 0L64-65L111-49L53 3Z','#ddd9c6')):'');
+ case 'canline':return park(a)+line+g(515,60,.6,can)+g(598,42,.84,clock);
+ case 'give':return park(a)+g(633,326,1.33,npc())+g(503,184,.85,can)+g(469,104,.63,arrow);
+ case 'crack':return gap+g(653,191,.94,marks);
+ case 'stairwell':return stairBG+g(600,0,1.8,split)+g(493,135,1.4,marks);
+ case 'barrier':return gap+g(490,247,1,barrier);
+ case 'wc':return hall('day')+g(536,28,.98,wc)+g(635,165,1.8,warning)+g(140,14,.53,line);
+ case 'cubicle':return hall('day')+g(516,36,1,wc)+g(513,159,1,rect(0,0,179,122,'#429295')+path('M18 0V119M90 0V119M160 0V119'));
+ case 'other':return outdoors(a)+g(573,79,.85,wc)+g(464,131,.8,arrow);
+ case 'ration':return hall('day')+badge(g(57,10,1.93,P.water)+g(97,71,1.68,warning));
+ case 'offline':case 'online':case 'sent':return hall('dawn')+g(534,54,4.1,phone)+
+  (b==='offline'?g(608,166,1.57,warning)+g(544,113,.72,waves):g(551,112,1,envelope))+
+  (b==='online'?g(444,220,1.42,P.power)+path('M495 296Q503 359 618 318'):fx==='fail'?g(535,98,.8,marks)+g(502,155,.86,waves):'');
+ }
+}
 function common(a,b,fx){
  const {S,P}=a;
  switch(b){
@@ -133,20 +189,21 @@ function cast(a,b,pose,prop,fx){
   
   
   if(item==='towel')r.extra=towel;
-  if(['reach','hold','shout','wipe','call'].includes(pose)&&active&&!r.call&&!['light','raincoat','helmet','shoes'].includes(item))
+  if(b==='under')r.arm=c=>a.limb('M3-85L25-62L58-79',c,12)+dot(58,-79,8,'#ffd29d');
+  if(['reach','hold','shout','wipe','call'].includes(pose)&&active&&!r.call&&!['light','raincoat','helmet','shoes','mask','smoke'].includes(item))
    r.arm=armFor(a,item,pose,fx);
   if(item==='light'||item==='phone'&&fx==='glow'){
    const hand=armFor(a,item,'hold',fx);
    r.arm=c=>path('M52-87L349-172V-37Z','#fff99988',0)+hand(c)
   }
-  const x=lead-j*132*scale,y=343;
+  const x=(b==='under'&&n===1?381:lead)-j*132*scale,y=343;
   const actor=one(i,0,0,1,S.c,0,r)+(item==='shoes'?g(-22,-20,.37,shoe):'')+(fx==='patch'&&active?g(0,0,S.mem[i].lim===5?.7:1,rect(29,-19,12,16,white,2)):'');
   const stamp=body=>`<g data-actor="${i}" data-item="${item}">${body}</g>`;
   if(lying){
    const size=[0,1.46,1.22,1.06,.94][n];
    return stamp(g(92+j%2*268,283-Math.floor(j/2)*123,size,actor,90))
   }
-  const py=b==='hill'?345-(x-65)*.17:b==='stairs'?239+x*.24:y;
+  const py=b==='hill'?345-(x-65)*.17:['landing','stairs','stairwell'].includes(b)?238+Math.floor(x/100)*24:y;
   return stamp(g(x,py,scale,actor))
  }).reverse().join('');
  return pose==='back'?`<g transform="translate(550 0) scale(-1 1)">${row}</g>`:row
@@ -157,6 +214,13 @@ function props(a,b,pose,key,fx){
  if(!ok)return '';
  if(key==='candle')return g(486,120,2.5,P.candle);
  if(key==='tent')return g(484,100,3.85,P.tent);
+ if(key==='gloves')return g(528,89,1.48,P.gloves);
+ if(key==='paper')return g(486,165,1.19,P.paper);
+ if(key==='toilet')return g(546,160,1.8,P.toilet);
+ if(fx==='loading')return g(387,87,.78,clock);
+ if(fx==='sound')return g(485,80,.86,P.whistle)+g(545,84,.7,waves)+g(591,152,.72,npc(blue));
+ if(fx==='voice')return g(471,123,1.72,waves)+g(435,90,.75,marks);
+ if(fx==='cough')return g(422,173,.76,marks);
  if(fx==='signal')return g(429,110,.88,waves);
  if(fx==='patch')return g(486,121,1.66,P.aid);
  if(fx==='sock')return g(534,84,1.25,path('M0 0H60V70L107 100Q126 145 73 139L0 107Z',light)+path('M0 19H60'));
@@ -175,7 +239,7 @@ export function paint(a){
  const raw=row[S.res?S.picks[S.e]+1:0];
  const [loc,pose='stand',key='-',fx='']=raw.split(' ');
  const b=loc==='.'?row[0].split(' ')[0]:loc;
- const bg=common(a,b,fx)??typhoon(a,b,fx);
- const floor=fx==='box'?path('M20 290H533L578 359H3Z','#c8935f')+path('M197 290L181 359M411 290L457 359'):'';
+ const bg=common(a,b,fx)??typhoon(a,b,fx)??earthquake(a,b,fx);
+ const floor=fx==='paper'?g(45,300,1,rect(0,0,390,67,white)+repeat(3,i=>path('M9 '+(20+i*16)+'h372'))):fx==='box'?path('M20 290H533L578 359H3Z','#c8935f')+path('M197 290L181 359M411 290L457 359'):'';
  return bg+a.dots(.105)+floor+props(a,b,pose,key,fx)+cast(a,b,pose,key,fx)
 }
