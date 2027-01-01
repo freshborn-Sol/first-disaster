@@ -10,9 +10,9 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert')
  });
  await p.goto(url);await p.waitForFunction(()=>window.test);
  await p.evaluate(()=>test.start('t'));await p.waitForFunction(()=>test.ready,null,{timeout:12000});
- const gallery=await b.newPage();
+ const gallery=await b.newPage({deviceScaleFactor:2});
  async function sheet(name,cards,cols,width,labels){
-  const html=cards.map(v=>`<div>${v.svg}${labels?'<p>'+v.title+'</p>':''}</div>`).join('');
+  const html=cards.map((v,i)=>`<div>${v.svg.replaceAll('"sk"','"sk'+i+'"').replaceAll('#sk)','#sk'+i+')')}${labels?'<p>'+v.title+'</p>':''}</div>`).join('');
   await gallery.setViewportSize({width:cols*width,height:100});
   await gallery.setContent(`<meta charset="UTF-8"><style>body{background:#15110e;display:grid;grid-template-columns:repeat(${cols},1fr);margin:0;font:bold 15px sans-serif}div{border:3px solid #15110e;background:#ffdc42}svg.pic{width:100%;display:block;aspect-ratio:1.9}p{margin:6px}.pic :is(path,rect,circle,ellipse):not([stroke],[opacity],.no,g[stroke] *){stroke:#14110f;stroke-width:4;stroke-linejoin:round}</style>${html}`);
   await gallery.screenshot({path:out+'/'+name+'.png',fullPage:true});
@@ -25,7 +25,7 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert')
   const count=await p.evaluate(({dz,e,n})=>{
    const {s,mem,start,EVS,T}=test;s.n=n;s.boost=null;start(dz);
    const row=EVS()[e];
-   Object.assign(s,{e,h:T[e],q:null,lit:true,picks:Array(e).fill(0),m:{water:4,batt:3,food:5,body:7}});
+   Object.assign(s,{e,h:T[s.dz][e],q:null,lit:true,picks:Array(e).fill(0),m:{water:4,batt:3,food:5,body:7}});
    mem().forEach((m,i)=>Object.assign(m,{lim:i%2?5:10,w:i%2?1:3,f:1,has:['food',...row.ch.map(c=>c.need||c.alt).filter(Boolean)]}));
    window.base=JSON.stringify(s);return row.ch.length
   },{dz,e,n});
