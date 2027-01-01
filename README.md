@@ -6,13 +6,13 @@ AI 6곳은 모두 비상 가방에 손전등이나 랜턴을 챙기라고 합니
 
 방의 불을 끄면 정전 훈련이 시작됩니다. 카메라는 소등과 손전등 빛을 감지할 때만 사용하고 영상은 저장하거나 보내지 않습니다. 낮이나 카메라 없이도 버튼으로 진행할 수 있습니다.
 
-찾기 훈련은 시간에 관계없이 성공하면 체력 +1칸입니다. 시간은 지난 기록과 비교할 때만 씁니다.
+내 가방과 공통 가방은 이 기기에서 따로 이어 할 수 있습니다. 찾기 훈련은 시간과 관계없이 성공하면 체력 한 칸을 얻습니다. 지진 편에서는 잠자리 쪽으로 넘어질 가구를 눈으로만 확인합니다. [도쿄소방청 부상 통계](https://www.tfd.metro.tokyo.lg.jp/content/000010466.pdf) · [가구 고정 방법](https://www.tfd.metro.tokyo.lg.jp/content/000010484.pdf)
 
 **작품: https://freshborn-sol.github.io/first-disaster/** (무료, 로그인 없음)
 
-| 첫 화면 | 손전등을 비춰 불 켜기 | 정전 장면 | 끝나면 오늘 할 일 하나 |
+| 첫 화면 | 손전등을 비춰 불 켜기 | 선택 장면 | 끝나면 오늘 할 일 하나 |
 |---|---|---|---|
-| ![휴대폰 첫 화면](docs/phone.png) | ![손전등을 비추자 방에 불이 켜진 화면](docs/phone-shine.png) | ![휴대폰 정전 장면](docs/phone-scene.png) | ![끝 화면 맨 위의 오늘 할 일과 가족에게 보내기, 달력에 넣기 버튼](docs/phone-end.png) |
+| ![휴대폰 첫 화면](docs/phone.png) | ![손전등을 비추자 방에 불이 켜진 화면](docs/phone-shine.png) | ![휴대폰 선택 장면](docs/phone-scene.png) | ![72시간을 버틴 가족과 오늘 할 일](docs/phone-end.png) |
 
 ## 자료를 못 받으면 화면에서 알립니다
 
@@ -50,7 +50,7 @@ python3 scripts/fetch_genrank.py
 
 [![화면과 규칙 확인](https://github.com/freshborn-Sol/first-disaster/actions/workflows/check.yml/badge.svg)](https://github.com/freshborn-Sol/first-disaster/actions/workflows/check.yml)
 
-main에 코드를 올리면 GitHub가 정전 훈련과 공통 가방을 포함해 휴대폰 여섯 크기(폭 320~430px)에서 화면을 검사합니다. 가로 넘침이 있거나, 버튼이 44px보다 작거나, 글씨가 13px보다 작으면 실패로 표시합니다. 실행 기록을 열면 아래 Annotations에 크기마다 잰 값이 나옵니다. 실제 휴대폰이 아니라 브라우저의 휴대폰 보기로 잰 값입니다. [재는 코드](scripts/measure_phone.js), [휴대폰 배치](src/phone.css), [최근 표](docs/phone-check.md)
+main에 코드를 올리면 GitHub가 정전 훈련과 공통 가방을 포함해 휴대폰 일곱 크기(폭 320~430px)에서 화면을 검사합니다. 가로 넘침이 있거나, 버튼이 44px보다 작거나, 글씨가 13px보다 작으면 실패로 표시합니다. 실행 기록을 열면 아래 Annotations에 크기마다 잰 값이 나옵니다. 실제 휴대폰이 아니라 브라우저의 휴대폰 보기로 잰 값입니다. [재는 코드](scripts/measure_phone.js), [휴대폰 배치](src/phone.css), [최근 표](docs/phone-check.md)
 
 | 태블릿 (820px) | 컴퓨터 (1366px) |
 |---|---|
@@ -69,12 +69,12 @@ main에 코드를 올리면 GitHub가 정전 훈련과 공통 가방을 포함�
 
 | 무엇 | 어디 |
 |---|---|
-| 오늘 할 일 하나를 고르고 보내기, 달력에 잇기 | [`nowDo`](src/game.js#L496), [`ask`, `later`](src/game.js#L627) |
+| 오늘 할 일 하나를 고르고 보내기, 달력에 잇기 | [`nowDo`](src/game.js#L586), [`ask`, `later`](src/game.js#L777) |
 | "찾는 연습 0곳"을 세는 규칙과 계산 | [`DRILL`](scripts/fetch_genrank.py#L17), [세는 곳](scripts/fetch_genrank.py#L156) |
-| 첫 화면의 숫자와 AI마다 한 말 | [`intro`](src/game.js#L513), [`proof`](src/game.js#L504) |
-| 손전등 빛을 알아채는 카메라 (영상은 저장하거나 보내지 않음) | [`camOn`](src/game.js#L377) |
-| 위험한 선택이 더 유리하지 않은지 확인 | [`step`](src/game.js#L329), [`check_rules.js`](scripts/check_rules.js) |
-| 질문 27개의 쪽 만들기 | [`build.py`](scripts/build.py#L183) |
+| 첫 화면의 숫자와 AI마다 한 말 | [`intro`](src/game.js#L638), [`proof`](src/game.js#L594) |
+| 손전등 빛을 알아채는 카메라 (영상은 저장하거나 보내지 않음) | [`camOn`](src/game.js#L382) |
+| 위험한 선택이 더 유리하지 않은지 확인 | [`step`](src/game.js#L335), [`check_rules.js`](scripts/check_rules.js) |
+| 질문 27개의 쪽 만들기 | [`build.py`](scripts/build.py#L186) |
 | 태블릿, 컴퓨터 배치 | [700px부터](src/style.css#L122), [1040px부터](src/style.css#L130) |
 
 써 보는 순서, 답을 센 방법, 게임이 정한 숫자, 참고한 자료는 [자세한 설명](docs/more.md)에 있습니다.

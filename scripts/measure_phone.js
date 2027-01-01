@@ -2,7 +2,7 @@
 //   python3 scripts/build.py && python3 -m http.server -d dist 8000
 //   node scripts/measure_phone.js http://localhost:8000/     (Playwright 필요)
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
-const W=[[320,568],[360,640],[375,667],[390,664],[412,732],[430,740]], U=process.argv[2]||'http://localhost:8000/';
+const W=[[320,568],[360,640],[375,629],[375,667],[390,664],[412,732],[430,740]], U=process.argv[2]||'http://localhost:8000/';
 (async()=>{
   const b=await chromium.launch();
   const rows=await Promise.all(W.map(async([w,h])=>{
