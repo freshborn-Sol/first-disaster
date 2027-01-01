@@ -245,7 +245,7 @@ const callHand=a=>`<g data-gear="call"><rect x="0" y="-131" width="16" height="3
 const kid=(x,y,c,k=1,lean=0,o={})=>{const {a='#ffd93b',b='#e0a312',s=.92,hair=0,hot=0}=o,joy=S.v==='end'&&S.out===null||S.v==='shine'&&S.fs?.on,calm=S.v==='ev'&&S.m.body>5&&S.res&&!EVS()[S.e].ch[S.picks[S.e]].bad&&!S.losses.some(x=>x.e===S.e)||S.v==='who'||S.v==='pack'||S.v==='end'&&S.out===null,L=`stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"`;
  // 발끝은 같은 좌표에 두고 골반과 무릎만 내린다.
  const pose=o.route||{},bend=Math.max(0,Math.min(1,lean/17)),hip=pose.sit?29:9*bend;
- const leg=n=>`<g class="leg${n}" transform="rotate(${o.route?.walk?(n?-14:13):0} 0 -44)"><g transform="translate(${n?6:-2} -44)">${limb(n?`M0 ${hip}L${8+9*bend} 24L5 40`:`M0 ${hip}L${-4+12*bend} 23L-13 40`,'#23335f',12)}<path d="${n?'M-2 38h15q8 0 8 9H-3z':'M-20 38h15q8 0 8 9h-24z'}" fill="#fff" ${L}/></g></g>`;
+ const leg=n=>`<g class="leg${n}" transform="rotate(${pose.run?(n?-32:31):pose.walk?(n?-14:13):0} 0 -44)"><g transform="translate(${n?6:-2} -44)">${limb(n?`M0 ${hip}L${8+9*bend} 24L5 40`:`M0 ${hip}L${-4+12*bend} 23L-13 40`,'#23335f',12)}<path d="${n?'M-2 38h15q8 0 8 9H-3z':'M-20 38h15q8 0 8 9h-24z'}" fill="#fff" ${L}/></g></g>`;
  return `<g transform="translate(${x} ${y}) scale(${k})">${pose.lying?'':`<ellipse class="no" cx="4" cy="4" rx="50" ry="7" fill="${INK}" opacity=".35"/>`}${pose.sit?limb('M-11-18L24-17L44-5','#23335f',16)+limb('M37-6H52',pose.sock||'#f6c69c',8):leg(0)+leg(1)}<g transform="translate(0 ${hip}) rotate(${lean} 0 -44)"><g class="bob">${hair===1?`<path d="M-14-132q-20 26-12 66q18 6 30-2l-2-56z" fill="${HAIR[1]}" ${L}/>`:''}${o.route?.rest?'':sidePack(c,s)}<path d="M-11-99q22-9 38 3l3 58h-43z" fill="${a}" ${L}/><path class="no" d="M17-96q8 2 8 9l3 46h-13z" fill="${b}"/>${o.route?.rest?'':shoulder()}${wrap(o.gear,o.owner)}${pose.coat||''}${pose.call||pose.arm?'':`<g class="arm">${o.gear==='light'?torch(o.owner):''}${limb('M11-84Q26-68 44-80',o.gear==='raincoat'?'#ffcf22':o.gear==='blanket'?'#e7f7ff':a,11)}<circle cx="48" cy="-82" r="7" fill="#f6c69c" ${L}/></g>`}<circle cx="10" cy="-123" r="26" fill="#f6c69c" ${L}/>${hair===2?`<path d="M-18-124q0-30 29-30 26 0 26 27l14 4H-17z" fill="#2f7fd1" ${L}/>`:`<path d="M-18-118q-6-40 30-38 28 2 27 29-14-13-30-11-8 14-20 17z" fill="${HAIR[hair]}" ${L}/>`}${o.gear==='helmet'?hardHat(o.owner):''}<ellipse class="no" cx="18" cy="-119" rx="3.4" ry="4.6" fill="${INK}"/><ellipse class="no" cx="30" cy="-119" rx="3.4" ry="4.6" fill="${INK}"/>${hot?`<path d="M12-130l10 4M36-130l-8 4" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>`:''}<path d="${joy?'M16-111q8 12 16 0z':calm?'M18-109q6 5 12 0':hot?'M18-105q6-7 12 0':'M19-106q5-4 10 0'}" stroke="${INK}" stroke-width="3.5" fill="${joy?'#fff':'none'}" stroke-linecap="round" stroke-linejoin="round"/>${o.route?faceCover(o.owner,o.route.mask):''}${pose.call?callHand(a):pose.arm?.(a)||''}${pose.extra||''}${hot&&S.v!=='end'?`<path d="M46-146q9 13 0 17-9-4 0-17zM58-128q7 9 0 13-7-4 0-13z" fill="#5cc8ee" stroke="${INK}" stroke-width="3"/>`:''}</g></g></g>`};
 // 고른 인원수만큼 그린다. 가방은 실제 담은 무게만큼 커지고, 멜 수 있는 무게에 가까울수록 몸이 숙여진다. 5kg을 고른 사람은 어린이
 const LOOK=[['#ffd93b','#e0a312',0,''],['#ff8fab','#d95579',1,'#2f9b4a'],['#7fe0b0','#3faa78',2,'#2f7fd1'],['#b9a5ff','#8468dd',3,'#f5a524']];
@@ -358,13 +358,13 @@ ext:'<path d="M20 24q0-8 12-8t12 8v30q0 4-4 4H24q-4 0-4-4z" fill="#d8482a"/><pat
 kit:'<rect x="4" y="24" width="56" height="32" rx="4" fill="#e0a93b"/><path d="M4 38h56" stroke="#8a4a10" stroke-width="3"/><path d="M22 24v-9h20v9" stroke="#24454f" stroke-width="5" fill="none"/><path d="M26 34h12v9H26z" fill="#24454f"/>'});
 const spr=k=>`<svg class="spr" viewBox="-2 -2 68 68" aria-hidden="true"><ellipse class="no" cx="32" cy="61" rx="24" ry="3" fill="#14110f" opacity=".25"/>${P[k]}</svg>`;
 // 배경 위에 망점을 얹는다. 표지(hero)는 제목 자리만큼 더 높다
-let painter,artLoad;
+let painter,artLoad,artRetry=0;
 function loadArt(){
  if(artLoad)return;
- artLoad=import('./stage.js').then(({paint})=>{
+ artLoad=import('./stage.js?v=__ART__'+(artRetry?'&retry='+artRetry:'')).then(({paint})=>{
   painter=paint;
   if(S.v==='ev')draw()
- }).catch(err=>{console.error(err);artLoad=null;
+ }).catch(err=>{console.error(err);artLoad=null;artRetry++;
   if(S.v==='ev')document.querySelector('.panel')?.insertAdjacentHTML('beforeend','<button class="alt" data-a="retryArt">그림을 불러오지 못했습니다. 다시 받기</button>')})
 }
 function frame(){
