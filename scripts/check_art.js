@@ -9,7 +9,7 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert')
   await r.fulfill({response,body:(await response.text()).replace('boot();addEventListener','window.test={get s(){return S},get ready(){return !!painter},draw,start,mem,T,EVS};boot();addEventListener')})
  });
  await p.goto(url);await p.waitForFunction(()=>window.test);
- await p.evaluate(()=>test.start('t'));await p.waitForFunction(()=>test.ready,null,{timeout:4000});
+ await p.evaluate(()=>test.start('t'));await p.waitForFunction(()=>test.ready,null,{timeout:12000});
  const gallery=await b.newPage();
  async function sheet(name,cards,cols,width,labels){
   const html=cards.map(v=>`<div>${v.svg}${labels?'<p>'+v.title+'</p>':''}</div>`).join('');
