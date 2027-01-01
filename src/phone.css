@@ -34,3 +34,21 @@
   .first .line b{font-size:34px}
   .first .note{font-size:14px;line-height:1.4}
 }
+
+@media(max-width:699px){
+ body[data-v=ev] .panel .pic{height:clamp(100px,21svh,190px);width:100%;background:#151a37}
+ body[data-v=ev] .panel .cap{font-size:16px;padding:5px 12px;border-width:3px 0}
+ body[data-v=ev] .cap small{display:none}
+ body[data-v=ev] .top{padding:5px 14px}
+ body[data-v=ev] .top .big{font-size:23px}
+ body[data-v=ev] .clock{padding:3px 14px 6px}
+ body[data-v=ev] .g4{padding:5px 14px 8px;gap:8px}
+ body[data-v=ev] .g4 b{font-size:16px}
+ body[data-v=ev] .in{padding:10px 14px 16px;gap:8px}
+ body[data-v=ev] .ch{gap:7px}
+ body[data-v=ev] .ch button{font-size:15px;line-height:1.25;min-height:44px;padding:6px 10px;border-width:2px;box-shadow:2px 2px var(--ink)}
+ body[data-v=ev] .ch small{display:inline;margin-left:6px;font-size:13px}
+ body[data-v=ev] .say,body[data-v=ev] .miss{font-size:15px;line-height:1.4;margin:0}
+ body[data-v=ev] .miss{padding:6px 10px}
+ body[data-v=ev] .panel:has(~.in .ch button:nth-child(5)) .pic{height:16svh}
+}
