@@ -4,7 +4,7 @@ AI 6곳은 모두 비상 가방에 손전등이나 랜턴을 챙기라고 합니
 
 [생존 가방 답변](https://www.genrank.com/ko-kr/q/disaster-survival-bags) 6편의 물품 22종 중 공통 6종으로 도전합니다(2026-12-27 주, 물 제외). 매주 합집합과 교집합을 다시 세며 물은 1인 하루 2L씩 넣습니다. 결과는 실제 생존 시간이 아닙니다.
 
-방의 불을 끄면 정전 훈련이 시작됩니다. 카메라는 소등과 손전등 빛을 감지할 때만 사용하고 영상은 저장하거나 보내지 않습니다. 낮이나 카메라 없이도 버튼으로 진행할 수 있습니다.
+열자마자 정전된 방이 나오고, 휴대폰 불빛, 양초, 손전등 가운데 하나를 누르면 바로 결과가 보입니다. 손전등을 비추면 방이 켜지고, 그다음에 진짜 우리 집 손전등을 찾거나 가방을 싸고 72시간을 버팁니다. 카메라는 불을 끄는 순간과 손전등 빛을 감지할 때만, 원하는 사람만 씁니다. 영상은 저장하거나 보내지 않습니다.
 
 내 가방과 공통 가방은 이 기기에서 따로 이어 할 수 있습니다. 찾기 훈련은 시간과 관계없이 성공하면 체력 한 칸을 얻습니다. 지진 편에서는 잠자리 쪽으로 넘어질 가구를 눈으로만 확인합니다. [도쿄소방청 부상 통계](https://www.tfd.metro.tokyo.lg.jp/content/000010466.pdf) · [가구 고정 방법](https://www.tfd.metro.tokyo.lg.jp/content/000010484.pdf)
 
@@ -69,15 +69,16 @@ main에 코드를 올리면 GitHub가 정전 훈련과 공통 가방을 포함�
 
 | 무엇 | 어디 |
 |---|---|
-| 오늘 할 일 하나를 고르고 보내기, 달력에 잇기 | [`nowDo`](src/game.js#L905), [`ask`, `later`](src/game.js#L1102) |
+| 오늘 할 일 하나를 고르고 보내기, 달력에 잇기 | [`nowDo`](src/game.js#L906), [`ask`, `later`](src/game.js#L1116) |
 | "찾는 연습 0곳"을 세는 규칙과 계산 | [`DRILL`](scripts/fetch_genrank.py#L17), [세는 곳](scripts/fetch_genrank.py#L156) |
-| 첫 화면의 숫자와 AI마다 한 말 | [`intro`](src/game.js#L958), [`proof`](src/game.js#L913) |
-| 손전등 빛을 알아채는 카메라 (영상은 저장하거나 보내지 않음) | [`camOn`](src/game.js#L655) |
-| 위험한 선택이 더 유리하지 않은지 확인 | [`step`](src/game.js#L602), [`check_rules.js`](scripts/check_rules.js) |
-| 태풍, 지진, 산불 실전: 결과가 이어지는 11장면씩과 [난이도](docs/scenes.md#실전-난이도-1명-계산한-값) | [`lacks`](src/game.js#L604), [`check_hard.js`](scripts/check_hard.js) |
-| 장면 사이 시간을 상황에 맞추고 물과 식량을 지난 시간만큼 줄이기 | [`T`](src/game.js#L346), [`pass`](src/game.js#L609) |
-| 가방을 쌀 때 AI의 추천은 먼저 숨기고, 버튼을 누르면 추천 수, 측정 주, GenRank 질문 링크 보여 주기 | [추천 보기](src/game.js#L984) |
-| 챙긴 물건이 막아 준 손해를 계산해 보여 주기 | [`kept`](src/game.js#L718) |
+| 열자마자 하나를 골라 보는 정전 장면과 그 결과 | [`opening`](src/game.js#L923) |
+| 첫 화면의 숫자와 AI마다 한 말 | [`intro`](src/game.js#L972), [`proof`](src/game.js#L914) |
+| 손전등 빛을 알아채는 카메라 (영상은 저장하거나 보내지 않음) | [`camOn`](src/game.js#L656) |
+| 위험한 선택이 더 유리하지 않은지 확인 | [`step`](src/game.js#L603), [`check_rules.js`](scripts/check_rules.js) |
+| 태풍, 지진, 산불 실전: 결과가 이어지는 11장면씩과 [난이도](docs/scenes.md#실전-난이도-1명-계산한-값) | [`lacks`](src/game.js#L605), [`check_hard.js`](scripts/check_hard.js) |
+| 장면 사이 시간을 상황에 맞추고 물과 식량을 지난 시간만큼 줄이기 | [`T`](src/game.js#L346), [`pass`](src/game.js#L610) |
+| 가방을 쌀 때 AI의 추천은 먼저 숨기고, 버튼을 누르면 추천 수, 측정 주, GenRank 질문 링크 보여 주기 | [추천 보기](src/game.js#L997) |
+| 챙긴 물건이 막아 준 손해를 계산해 보여 주기 | [`kept`](src/game.js#L719) |
 | 고른 행동, 쓴 물건, 장소를 만화로 그리기 | [`shots`, `paint`](src/stage.js#L3), [관절로 움직이는 인물 `figure`, 손동작 `deed`](src/actor.js), [장면표](docs/scenes.md) |
 | 질문 27개의 쪽 만들기 | [`build.py`](scripts/build.py#L205) |
 | 태블릿, 컴퓨터 배치 | [700px부터](src/style.css#L123), [1040px부터](src/style.css#L131) |
@@ -86,4 +87,4 @@ main에 코드를 올리면 GitHub가 정전 훈련과 공통 가방을 포함�
 
 ## 출처와 AI를 쓴 범위
 
-출처: GenRank.com. 날씨 예보는 [Open-Meteo](https://open-meteo.com/) (CC BY 4.0), 글꼴은 Black Han Sans와 IBM Plex Sans KR (OFL)입니다. 주제, 게임 흐름, 화면 문구의 방향은 팀이 정하고 고쳤습니다. 코드, 그림(SVG), 장면 글의 초안은 Claude로 만들었습니다.
+출처: GenRank.com. 날씨 예보는 [Open-Meteo](https://open-meteo.com/) (CC BY 4.0), 글꼴은 Black Han Sans와 IBM Plex Sans KR (OFL)입니다. 주제, 게임 흐름, 화면 문구의 방향은 팀이 정하고 고쳤습니다. 코드, 그림(SVG), 장면 글의 초안은 Claude로 만들었습니다. 정전 훈련과 재난 장면 그림의 일부 구현, 완성도 의견에는 GPT(Codex)도 썼습니다.

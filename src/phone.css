@@ -7,7 +7,7 @@
   .first .line b{font-size:40px}
   .dots svg{width:20px;height:23px}
   .wk{font-size:13px}
-  .cover .pic{width:100%;height:clamp(150px,29vh,300px);aspect-ratio:auto}
+  .cover .pic{width:100%;height:clamp(160px,35vh,320px);aspect-ratio:auto}
   .cover h1{font-size:min(13.4vw,10.4vh)}
   .cover .cap{display:none}
   /* 엄지로 누르는 곳은 44px 이상, 입력 칸은 확대되지 않게 16px 이상 */
@@ -26,6 +26,7 @@
   .first{gap:8px;padding-top:11px}
   .aim{font-size:20px}
   .dots{display:none}
+  .pick0 svg{width:40px;height:40px}
 }
 /* 폭이 아주 좁으면 숫자 옆 글을 조금 줄여 낱말 하나만 다음 줄로 넘어가지 않게 한다 */
 @media (max-width:359px) {

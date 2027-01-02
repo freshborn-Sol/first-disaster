@@ -12,7 +12,7 @@ const WANT=[['slow','AI의 답을 받고 있습니다',4000],['timeout','AI의 �
     if(!ok||!again)bad++;console.log(ok&&again?'통과':'실패',name,text);out.push(`| ${text} | ${ok&&again?'통과':'실패'} |`);
     await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:path.join(__dirname,'..','docs',`state-${name}.png`)});await p.close();
   }));
-  const p=await b.newPage();await p.goto(U);const ok=await p.waitForSelector('main:not([aria-busy]) [data-a=drill]',{timeout:9000}).then(()=>true,()=>false),none=!await p.$('#notice');
+  const p=await b.newPage();await p.goto(U);const ok=await p.waitForSelector('main:not([aria-busy]) [data-a=first]',{timeout:9000}).then(()=>true,()=>false),none=!await p.$('#notice');
   if(!ok||!none)bad++;console.log(ok&&none?'통과':'실패','정상일 때는 안내가 뜨지 않음');
   await b.close();
   if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,`## 느린 응답, 빈 결과, 오류 안내\n\n| 화면의 안내 | 결과 |\n|---|---|\n${out.join('\n')}\n`);
